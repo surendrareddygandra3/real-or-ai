@@ -1,0 +1,18 @@
+# Settings for the code checker (ruff) and the tests (pytest)
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["prototype"]
+
+[tool.ruff.lint]
+# E/F: errors, I: import order, B: common bugs, D1: missing docstrings
+select = ["E", "F", "I", "B", "D1"]
+# The class description already explains __init__
+ignore = ["D107"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
