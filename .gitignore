@@ -1,0 +1,42 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Images: too big for GitHub. data/sources.csv records where they came from.
+data/original/*
+data/prepared/*
+!data/original/.gitkeep
+!data/prepared/.gitkeep
+
+# Trained models: kept on the laptop, with a backup copy
+*.pt
+*.pth
+*.onnx
+*.onnx.data
+
+# Logs and local databases
+logs/
+*.log
+*.db
+*.sqlite3
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+kaggle.json
+
+# Website
+node_modules/
+dist/
+
+# Computer and editor files
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+.DS_Store

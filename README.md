@@ -1,1 +1,68 @@
-# Image-Detection-CNN-Trasnformer
+# Deepfake and AI-Generated Image Detection
+
+An app that tells real photos from AI-generated ones. Two models check every photo, and the app shows both answers.
+
+| Model | How it works |
+|---|---|
+| Model 1: CNN | EfficientNet-B0. Looks at small details such as skin texture and edges. |
+| Model 2: CNN + Transformer | EfficientNet-B0 followed by a Transformer. Also compares distant parts of the photo. |
+
+## Folders
+
+```
+.github/       Template for merge requests
+backend/       Server that checks photos (FastAPI, Phase 6)
+data/          Images (not on GitHub) and sources.csv, which records where each one came from
+docs/          Git workflow and logging guide
+frontend/      Website (React, Phase 7)
+logs/          Log files, created when a program runs (not on GitHub)
+models/        Trained models (not on GitHub)
+notebooks/     Kaggle notebooks for training
+prototype/     Clickable demo of the app, without real AI
+results/       Test scores, tables and graphs
+scripts/       Programs you run from the terminal
+src/           Main code
+  common/      Shared settings, paths and logging
+  data/        Collecting and preparing images
+  models/      Model 1 and Model 2
+  training/    Training code
+  evaluation/  Testing and comparing the models
+tests/         Automatic tests
+```
+
+## Set up
+
+You need Windows and Python 3.11. Run these in PowerShell, inside this folder:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m scripts.check_setup
+```
+
+The last command should end with `Setup OK`.
+
+## Check the code
+
+This runs the style checks, the tests and the setup check, and shows each result:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run_checks.ps1
+```
+
+## Working on the project
+
+- [Git workflow](docs/git-workflow.md): branches, commits and merge requests
+- [Logging](docs/logging.md): where the logs are and how to read them
+
+## Phases
+
+1. Set up the project
+2. Small trial with 500 images
+3. Collect and prepare 20,000 images
+4. Train both models
+5. Test, compare and choose the best
+6. Backend
+7. Website
+8. Full testing and delivery
+9. Report, slides and paper
