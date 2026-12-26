@@ -35,7 +35,8 @@ class Settings:
     backbone_rate: float = 1e-4
     new_layers_rate: float = 1e-3
     weight_decay: float = 1e-2
-    patience: int = 5  # stop after this many rounds without a better score
+    # Stop after this many rounds without a better score. None = always do every round
+    patience: int | None = None
     seed: int = SEED
     pretrained: bool = True
     limit: int | None = None  # use only some images, for a quick test
@@ -220,14 +221,17 @@ def _rate_at(step: int, total_steps: int) -> float:
     return 0.5 * (1 + math.cos(math.pi * min(1.0, progress)))
 
 
-def _should_stop(history: list[dict], patience: int) -> bool:
-    return bool(history) and history[-1]["epoch"] - best_round(history)["epoch"] >= patience
+def _should_stop(history: list[dict], patience: int | None) -> bool:
+    if patience is None or not history:
+        return False
+    return history[-1]["epoch"] - best_round(history)["epoch"] >= patience
 
 
 def _continue(last_file: Path, settings: Settings, parts: dict) -> list[dict]:
     """Load a training that was stopped, and return its history."""
     saved = torch.load(last_file, map_location="cpu", weights_only=True)
-    if saved["settings"] != asdict(settings):
+    # Patience only decides when to stop. It does not change the rounds already done
+    if saved["settings"] | {"patience": None} != asdict(settings) | {"patience": None}:
         raise ValueError(
             f"{last_file.name} was made with other settings. Use another output folder, "
             "or delete it to start again"

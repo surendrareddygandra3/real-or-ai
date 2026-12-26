@@ -140,12 +140,26 @@ def test_continuing_with_other_settings_is_refused(data, tiny, tmp_path):
         engine.train(settings(epochs=2), data, tmp_path)
 
 
+def test_training_that_stopped_early_can_do_its_remaining_rounds(data, tiny, tmp_path):
+    engine.train(settings(epochs=3), data, tmp_path / "full")
+    engine.train(settings(epochs=3, patience=0), data, tmp_path / "early")
+    history = tmp_path / "early/cnn-history.csv"
+    assert len(history.read_text().splitlines()) == 2  # the column names and 1 round
+
+    engine.train(settings(epochs=3), data, tmp_path / "early")
+    assert len(history.read_text().splitlines()) == 4
+    full = torch.load(tmp_path / "full/cnn-last.pt", weights_only=True)["model"]
+    continued = torch.load(tmp_path / "early/cnn-last.pt", weights_only=True)["model"]
+    assert all(torch.equal(full[name], continued[name]) for name in full)
+
+
 def test_training_stops_when_the_score_does_not_improve():
     scores = [0.6, 0.8, 0.7, 0.7]
     rows = [{"epoch": n, "damaged_f1": f1, "damaged_loss": 0.5} for n, f1 in enumerate(scores, 1)]
     assert engine.best_round(rows)["epoch"] == 2
     assert engine._should_stop(rows, patience=2)
     assert not engine._should_stop(rows, patience=3)
+    assert not engine._should_stop(rows, patience=None)
 
 
 @pytest.mark.parametrize("name", MODEL_CLASSES)
