@@ -3,11 +3,14 @@ from collections import defaultdict
 import pytest
 from PIL import Image
 
+import scripts.prepare_images as prepare_images
 from src.data.prepare import (
     find_copies,
+    find_file_problem,
     fingerprint,
     load_image,
     make_square,
+    prepared_name,
     save_image,
     split_groups,
 )
@@ -79,6 +82,27 @@ def test_photo_is_turned_the_right_way_up_and_hidden_details_are_removed(tmp_pat
         assert clean.format == "JPEG"
         assert not clean.getexif()
         assert "icc_profile" not in clean.info
+
+
+def test_every_prepared_file_gets_the_same_form(tmp_path, monkeypatch):
+    monkeypatch.setattr(prepare_images, "ORIGINAL_DIR", tmp_path)
+    (tmp_path / "ai").mkdir()
+    pattern(size=(1792, 1024)).save(tmp_path / "ai" / "a-1.png")
+    pattern().convert("L").save(tmp_path / "ai" / "a-2.jpg", quality=30)
+    for name in ("ai/a-1.png", "ai/a-2.jpg"):
+        assert prepare_images.prepare(name, tmp_path / "out") is None
+        assert (tmp_path / "out" / prepared_name(name)).exists()
+    assert "a-3.png" in prepare_images.prepare("ai/a-3.png", tmp_path / "out")
+
+
+def test_file_with_another_form_is_noticed(tmp_path):
+    path = tmp_path / "x.jpg"
+    pattern(size=(256, 256)).save(path, quality=80)
+    assert find_file_problem(path) == "wrong JPG quality"
+    pattern(size=(256, 256)).save(path, quality=95, subsampling=0, comment=b"made by a tool")
+    assert "hidden data" in find_file_problem(path)
+    pattern(size=(300, 256)).save(path)
+    assert "wrong form" in find_file_problem(path)
 
 
 def test_copies_are_found_and_the_first_is_kept(tmp_path):

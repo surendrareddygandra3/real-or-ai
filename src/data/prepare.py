@@ -3,18 +3,20 @@
 import random
 from collections import defaultdict
 from collections.abc import Callable
+from functools import cache
 from io import BytesIO
 from pathlib import Path
 
 import imagehash
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, JpegImagePlugin
 
 from src.common.config import PREPARED_SIZE, SEED
 from src.data.sources import Source
 
 SPLITS = {"train": 0.70, "validation": 0.15, "test": 0.15}
 JPEG_QUALITY = 95
+BASIC_DETAILS = {"jfif", "jfif_version", "jfif_unit", "jfif_density"}
 # Fingerprints with at most this many different parts, out of 64, may belong to copies
 MAX_DIFFERENCE = 10
 MAX_PIXEL_DIFFERENCE = 14.5  # average difference of two small copies, from 0 to 255
@@ -47,6 +49,32 @@ def save_image(image: Image.Image, path: Path) -> None:
     """Save a prepared image."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(to_jpeg(image))
+
+
+def prepared_name(file_name: str) -> str:
+    """Return the name of the prepared file, such as real/coco-000001.jpg."""
+    return Path(file_name).with_suffix(".jpg").as_posix()
+
+
+def find_file_problem(path: Path) -> str | None:
+    """Check that a prepared file has the same form as all others, or return what is wrong."""
+    with Image.open(path) as image:
+        image.load()
+        if (image.format, image.mode, image.size) != ("JPEG", "RGB", (PREPARED_SIZE,) * 2):
+            return f"wrong form: {image.format}, {image.mode}, {image.size}"
+        if image.quantization != _jpeg_tables() or JpegImagePlugin.get_sampling(image) != 0:
+            return "wrong JPG quality"
+        # Every JPG has these basic details. Anything else, such as a camera name, is hidden data
+        if extra := set(image.info) - BASIC_DETAILS:
+            return f"hidden data: {sorted(extra)}"
+    return None
+
+
+@cache
+def _jpeg_tables() -> dict[int, list[int]]:
+    """Return the quality tables that every prepared JPG must have."""
+    with Image.open(BytesIO(to_jpeg(Image.new("RGB", (16, 16))))) as image:
+        return image.quantization
 
 
 def fingerprint(image: Image.Image) -> int:

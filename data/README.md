@@ -3,7 +3,7 @@
 | Item | What it holds |
 |---|---|
 | `original/` | Images exactly as they were in the collections. Never edited |
-| `prepared/` | Cleaned images, all 256 x 256 JPG. `images.csv` lists them |
+| `prepared/` | The good images in one form, in `real/` and `ai/`. Made from `original/` by a program |
 | `sources.csv` | One row per image: `file_name`, `label` (`real` or `ai`), `source_or_tool`, `link`, `licence` |
 | `left_out.csv` | Images that are not used, each with its reason |
 | `trial/` | The 500 images of the small trial (Phase 2) |
@@ -77,10 +77,24 @@ Plain scenes, such as a wall or the sky, are kept if they have some detail, beca
 | Real | 10,000 | 9,829 |
 | AI | 10,000 | 9,155 |
 
+## Give all images the same form
+
+```powershell
+.venv\Scripts\python -m scripts.prepare_images
+```
+
+The originals differ: faces are 256 x 256 JPG, DALL-E images are PNG files of 1024 x 1024 or more. A model could learn this instead of the signs of AI. So every image is turned into the same form:
+
+1. Turned the right way up, in normal colours.
+2. Only the middle square is kept, and made 256 x 256 pixels.
+3. Hidden data, such as the camera name, is removed.
+4. Saved as JPG with the same quality (95).
+
+The program opens every saved file again and checks all of this. The app prepares a user's photo with the same code.
+
 ## Still to fix
 
 | Step | What was seen |
 |---|---|
-| 3.4 | Sizes differ: faces are 256 x 256, DALL-E and Midjourney 1024 or more, the others 512 x 512 |
 | 3.6 | Stable Diffusion XL images are much softer than the others and have pale colours. Sharpness alone can point them out |
 | 3.6 | Most images with little detail are AI images. Balance them, so that a plain photo is not called AI |
