@@ -2,20 +2,27 @@
 
 import random
 from collections import defaultdict
+from collections.abc import Callable
+from functools import cache
 from io import BytesIO
 from pathlib import Path
 
 import imagehash
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, JpegImagePlugin
 
 from src.common.config import PREPARED_SIZE, SEED
 from src.data.sources import Source
 
 SPLITS = {"train": 0.70, "validation": 0.15, "test": 0.15}
+# Images of this tool are never used for training or for choosing a model. They show how
+# well the models find images of an AI tool that they do not know
+HIDDEN_TOOL = "Kandinsky 2.2"
 JPEG_QUALITY = 95
-# Two images are copies when at most this many of the 64 parts of their fingerprints differ
-MAX_DIFFERENCE = 4
+BASIC_DETAILS = {"jfif", "jfif_version", "jfif_unit", "jfif_density"}
+# Fingerprints with at most this many different parts, out of 64, may belong to copies
+MAX_DIFFERENCE = 10
+MAX_PIXEL_DIFFERENCE = 14.5  # average difference of two small copies, from 0 to 255
 
 
 def load_image(path: Path) -> Image.Image:
@@ -47,26 +54,76 @@ def save_image(image: Image.Image, path: Path) -> None:
     path.write_bytes(to_jpeg(image))
 
 
+def prepared_name(file_name: str) -> str:
+    """Return the name of the prepared file, such as real/coco-000001.jpg."""
+    return Path(file_name).with_suffix(".jpg").as_posix()
+
+
+def find_file_problem(path: Path) -> str | None:
+    """Check that a prepared file has the same form as all others, or return what is wrong."""
+    with Image.open(path) as image:
+        image.load()
+        if (image.format, image.mode, image.size) != ("JPEG", "RGB", (PREPARED_SIZE,) * 2):
+            return f"wrong form: {image.format}, {image.mode}, {image.size}"
+        if image.quantization != _jpeg_tables() or JpegImagePlugin.get_sampling(image) != 0:
+            return "wrong JPG quality"
+        # Every JPG has these basic details. Anything else, such as a camera name, is hidden data
+        if extra := set(image.info) - BASIC_DETAILS:
+            return f"hidden data: {sorted(extra)}"
+    return None
+
+
+@cache
+def _jpeg_tables() -> dict[int, list[int]]:
+    """Return the quality tables that every prepared JPG must have."""
+    with Image.open(BytesIO(to_jpeg(Image.new("RGB", (16, 16))))) as image:
+        return image.quantization
+
+
 def fingerprint(image: Image.Image) -> int:
     """Return a 64-part fingerprint that stays almost the same when an image is copied."""
     return int(str(imagehash.phash(image)), 16)
 
 
-def find_copies(fingerprints: list[int], max_difference: int = MAX_DIFFERENCE) -> dict[int, int]:
-    """Return {position of a copy: position of the image to keep}. The first one is kept."""
+def pixel_difference(first: Image.Image, second: Image.Image) -> float:
+    """Return how different two images look, from 0 (the same) to 255."""
+    small = [np.asarray(image.resize((32, 32)), dtype=np.float32) for image in (first, second)]
+    return float(np.abs(small[0] - small[1]).mean())
+
+
+def find_copies(
+    fingerprints: list[int], open_image: Callable[[int], Image.Image]
+) -> dict[int, int]:
+    """Return {position of a copy: position of the image to keep}. The first one is kept.
+
+    Similar fingerprints are only a hint, because portraits of different people can have them.
+    Therefore the two images are also compared directly.
+    """
     values = np.array(fingerprints, dtype=np.uint64)
     copies: dict[int, int] = {}
     for i in range(len(values)):
         if i in copies:
             continue
         differences = np.bitwise_count(values[i + 1 :] ^ values[i])
-        for j in np.flatnonzero(differences <= max_difference):
-            copies.setdefault(i + 1 + int(j), i)
+        for j in np.flatnonzero(differences <= MAX_DIFFERENCE) + i + 1:
+            if j in copies:
+                continue
+            if pixel_difference(open_image(i), open_image(j)) <= MAX_PIXEL_DIFFERENCE:
+                copies[int(j)] = i
     return copies
 
 
-def split_groups(sources: list[Source], seed: int = SEED) -> dict[str, str]:
-    """Return {group: train, validation or test}.
+def find_hidden_groups(all_sources: list[Source]) -> set[str]:
+    """Return the scenes of the hidden tool.
+
+    Use the full list here, with the left-out images. Otherwise a real photo would move to
+    the training images as soon as its partner of the hidden tool is left out.
+    """
+    return {source.group for source in all_sources if source.source_or_tool == HIDDEN_TOOL}
+
+
+def split_groups(sources: list[Source], hidden: set[str], seed: int = SEED) -> dict[str, str]:
+    """Return {group: train, validation, test or hidden}.
 
     Images about the same scene stay together. Otherwise a model could remember a scene
     from training and look better in the test than it is.
@@ -77,11 +134,14 @@ def split_groups(sources: list[Source], seed: int = SEED) -> dict[str, str]:
 
     # Split each kind of group separately, so every AI tool appears in every part
     kinds: dict[tuple[str, ...], list[str]] = defaultdict(list)
+    result = {}
     for group, tools in members.items():
-        kinds[tuple(sorted(tools))].append(group)
+        if group in hidden:
+            result[group] = "hidden"
+        else:
+            kinds[tuple(sorted(tools))].append(group)
 
     chooser = random.Random(seed)
-    result = {}
     for _, groups in sorted(kinds.items()):
         groups.sort()
         chooser.shuffle(groups)
