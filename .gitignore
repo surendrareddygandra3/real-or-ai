@@ -18,6 +18,7 @@ data/upload/
 *.pth
 *.onnx
 *.onnx.data
+models/trial/
 
 # Logs and local databases
 logs/

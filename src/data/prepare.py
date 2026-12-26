@@ -2,6 +2,7 @@
 
 import random
 from collections import defaultdict
+from io import BytesIO
 from pathlib import Path
 
 import imagehash
@@ -31,12 +32,19 @@ def make_square(image: Image.Image, size: int = PREPARED_SIZE) -> Image.Image:
     return ImageOps.fit(image, (size, size), Image.Resampling.LANCZOS)
 
 
-def save_image(image: Image.Image, path: Path) -> None:
-    """Save every image in the same way, so the file type cannot give the answer away."""
-    path.parent.mkdir(parents=True, exist_ok=True)
+def to_jpeg(image: Image.Image) -> bytes:
+    """Turn every image into the same kind of JPG, so the file type cannot give the answer away."""
     # A new image from the pixels only: no camera details or other hidden information
     pixels = Image.fromarray(np.asarray(image))
-    pixels.save(path, "JPEG", quality=JPEG_QUALITY, subsampling=0)
+    file = BytesIO()
+    pixels.save(file, "JPEG", quality=JPEG_QUALITY, subsampling=0)
+    return file.getvalue()
+
+
+def save_image(image: Image.Image, path: Path) -> None:
+    """Save a prepared image."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(to_jpeg(image))
 
 
 def fingerprint(image: Image.Image) -> int:

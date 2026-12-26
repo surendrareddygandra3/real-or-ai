@@ -42,6 +42,14 @@ python -m venv .venv
 
 The last command should end with `Setup OK`.
 
+## Check a photo
+
+Put the trained models in `models/trial/` first. This shows the answer of both models and the time they took:
+
+```powershell
+.venv\Scripts\python -m scripts.check_photo photo.jpg
+```
+
 ## Check the code
 
 This runs the style checks, the tests and the setup check, and shows each result:
