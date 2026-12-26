@@ -53,7 +53,7 @@ Run this from the project folder. It downloads 18.7 GB and keeps only the images
 
 ## Clean the images
 
-The rules are the same for real and AI images, and no file is deleted. Run these in this order:
+The cleaning rules are the same for real and AI images, and no file is deleted. Run these in this order:
 
 ```powershell
 .venv\Scripts\python -m scripts.measure_images
@@ -69,13 +69,18 @@ They take about 4, 21 and 2 minutes on the laptop.
 | Black frame | A black bar with a straight edge at one side | 172 |
 | Almost empty | Nearly no details (sharpness below 40) | 21 |
 | Copy | Similar fingerprint, and then almost the same pixels | 21 |
+| Extra | A good image, but there were too many of its kind (see below) | 2,771 |
 
 Plain scenes, such as a wall or the sky, are kept if they have some detail, because users will upload them too.
 
 | | Downloaded | Kept |
 |---|---|---|
-| Real | 10,000 | 9,829 |
-| AI | 10,000 | 9,155 |
+| Real | 10,000 | 8,151 |
+| AI | 10,000 | 8,062 |
+
+### Balance sharp and soft images
+
+Before this step, plain and soft scenes were mostly AI images, and very sharp ones were mostly real photos. A model could learn "a plain wall means AI". So `find_bad_images` also compares images of similar sharpness: in each band, one label has at most 1.2 times as many images as the other. The extra ones are left out at random, but Stable Diffusion XL first, because its images are much softer than the others. The hidden group is balanced on its own. Faces were already balanced.
 
 ## Give all images the same form
 
@@ -100,19 +105,32 @@ The program opens every saved file again and checks all of this. The app prepare
 
 | Group | Used for | Images | Real | AI |
 |---|---|---|---|---|
-| `train` | The models learn from these | 11,314 | 5,899 | 5,415 |
-| `validation` | Progress after each round, and choosing the best model | 2,418 | 1,267 | 1,151 |
-| `test` | The final score | 2,428 | 1,263 | 1,165 |
-| `hidden` | Kandinsky 2.2, an AI tool that the models never see, and the matching real photos | 2,824 | 1,400 | 1,424 |
+| `train` | The models learn from these | 10,189 | 5,151 | 5,038 |
+| `validation` | Progress after each round, and choosing the best model | 2,189 | 1,103 | 1,086 |
+| `test` | The final score | 2,189 | 1,104 | 1,085 |
+| `hidden` | Kandinsky 2.2, an AI tool that the models never see, and the matching real photos | 1,646 | 793 | 853 |
 
 - A real photo and its AI partner are always in the same group. So are images with the same description.
 - Every AI tool, except the hidden one, is in `train`, `validation` and `test`.
 - The same images give the same split every time. The list is saved in `prepared/images.csv`.
 - The closest pictures in different groups were also compared by eye. They are different pictures, not copies.
 
-## Still to fix
+## Cheat test
 
-| Step | What was seen |
-|---|---|
-| 3.6 | Stable Diffusion XL images are much softer than the others and have pale colours. Sharpness alone can point them out |
-| 3.6 | Most images with little detail are AI images. Balance them, so that a plain photo is not called AI |
+```powershell
+.venv\Scripts\python -m scripts.cheat_test
+```
+
+A simple program gets only numbers about each image, not the picture, and guesses real or AI. A score of 50 is pure guessing, so close to 50 is good.
+
+| Clue | Test | Hidden tool |
+|---|---|---|
+| File size | 52.5 | 63.1 |
+| Sharpness | 53.4 | 55.5 |
+| Contrast | 49.7 | 50.4 |
+| Brightness | 48.1 | 49.9 |
+| Colour | 51.3 | 53.7 |
+| All together | 58.2 | 66.0 |
+
+- In `test`, no single clue gives the answer away. All clues together still guess a little better than chance, so a trained model must score far above this.
+- In `hidden`, file size still helps, because Kandinsky images have less fine detail. The models never see the file size, but remember this when reading the score for the hidden tool.

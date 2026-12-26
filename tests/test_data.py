@@ -8,6 +8,7 @@ from src.data.prepare import (
     HIDDEN_TOOL,
     find_copies,
     find_file_problem,
+    find_hidden_groups,
     fingerprint,
     load_image,
     make_square,
@@ -125,8 +126,8 @@ def test_split_keeps_scenes_together_and_every_tool_in_every_part():
             source(f"real/coco-{number:05d}.jpg"),
             source(f"ai/coco-{number:05d}-{tool}.jpg", "ai", tool),
         ]
-    split_of = split_groups(rows)
-    assert split_of == split_groups(list(reversed(rows)))  # the same result every time
+    split_of = split_groups(rows, set())
+    assert split_of == split_groups(list(reversed(rows)), set())  # the same result every time
 
     tools, sizes = defaultdict(set), defaultdict(int)
     for row in rows:
@@ -141,7 +142,11 @@ def test_hidden_tool_and_its_real_photos_stay_out_of_the_other_parts():
     rows = [source(f"real/coco-{number:05d}.png") for number in range(40)]
     rows += [source(f"ai/coco-{n:05d}-kandinsky.png", "ai", HIDDEN_TOOL) for n in range(10)]
     rows += [source(f"ai/coco-{n:05d}-flux.png", "ai", "Flux") for n in range(10, 40)]
-    split_of = split_groups(rows)
+    split_of = split_groups(rows, find_hidden_groups(rows))
     hidden = [row for row in rows if split_of[row.group] == "hidden"]
     assert {row.source_or_tool for row in hidden} == {"COCO", HIDDEN_TOOL}
     assert len(hidden) == 20
+
+    # A real photo stays hidden, even when its partner of the hidden tool was left out
+    kept = [row for row in rows if row.file_name != "ai/coco-00003-kandinsky.png"]
+    assert split_groups(kept, find_hidden_groups(rows))["coco-00003"] == "hidden"

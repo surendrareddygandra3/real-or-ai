@@ -9,8 +9,8 @@ from collections import Counter
 
 from src.common.config import PREPARED_DIR, PREPARED_FILE
 from src.common.logger import get_logger, setup_logging
-from src.data.prepare import prepared_name, split_groups
-from src.data.sources import LABELS, read_good_sources
+from src.data.prepare import find_hidden_groups, prepared_name, split_groups
+from src.data.sources import LABELS, read_good_sources, read_sources
 
 logger = get_logger("scripts.split_images")
 
@@ -26,7 +26,7 @@ def main() -> int:
         logger.error("[3.5] %d images are not prepared yet. Run prepare_images", len(missing))
         return 1
 
-    split_of = split_groups(sources)
+    split_of = split_groups(sources, find_hidden_groups(read_sources()))
     with PREPARED_FILE.open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(COLUMNS)

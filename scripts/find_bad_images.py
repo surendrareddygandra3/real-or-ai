@@ -1,10 +1,11 @@
-"""Apply the cleaning rules and write data/left_out.csv, with the reason for every image.
+"""Clean and balance the dataset. Every image left out gets a reason in data/left_out.csv.
 
-The rules are the same for real and AI images. No image file is deleted.
+The cleaning rules are the same for real and AI images. No image file is deleted.
 Run from the project folder: python -m scripts.find_bad_images
 """
 
 import csv
+import re
 import sys
 from collections import Counter
 from functools import lru_cache
@@ -16,8 +17,9 @@ from PIL import Image
 
 from src.common.config import DESCRIPTIONS_FILE, LEFT_OUT_FILE, MEASUREMENTS_FILE, ORIGINAL_DIR
 from src.common.logger import get_logger, setup_logging
+from src.data.balance import find_extra
 from src.data.drawings import DRAWING, MODEL, PHOTO, drawing_scores
-from src.data.prepare import find_copies, load_image, make_square
+from src.data.prepare import find_copies, find_hidden_groups, load_image, make_square
 from src.data.quality import find_reason
 from src.data.sources import read_sources
 
@@ -41,7 +43,7 @@ def read_drawing_scores() -> dict[str, float]:
 
 
 def main() -> int:
-    """Find the bad images first, then the copies among the good ones."""
+    """Find bad images, then copies among the good ones, and then balance the rest."""
     setup_logging("find_bad_images")
     sources = read_sources()
     numbers = read_measurements()
@@ -67,13 +69,23 @@ def main() -> int:
     copies = find_copies([int(numbers[name]["fingerprint"], 16) for name in good], open_small)
     left_out |= {good[copy]: f"copy of {good[kept]}" for copy, kept in copies.items()}
 
+    # Faces are already balanced. The hidden tool is balanced on its own, because it is a test
+    hidden = find_hidden_groups(sources)
+    scenes = [s for s in sources if s.file_name not in left_out and not s.group.startswith("face-")]
+    sharpness = {s.file_name: float(numbers[s.file_name]["sharpness"]) for s in scenes}
+    for is_hidden in (False, True):
+        part = [s for s in scenes if (s.group in hidden) == is_hidden]
+        left_out |= dict.fromkeys(find_extra(part, sharpness), "extra, to balance sharpness")
+
     with LEFT_OUT_FILE.open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(["file_name", "reason"])
         writer.writerows(sorted(left_out.items()))
 
     tools = {s.file_name: (s.label, s.source_or_tool) for s in sources}
-    counts = Counter((tools[name], reason.split(" of ")[0]) for name, reason in left_out.items())
+    counts = Counter(
+        (tools[name], re.split(" of |,", reason)[0]) for name, reason in left_out.items()
+    )
     for ((label, tool), reason), count in sorted(counts.items()):
         logger.info("[3.3] %-4s | %-20s | %-12s | %d left out", label, tool, reason, count)
     for label in ("real", "ai"):

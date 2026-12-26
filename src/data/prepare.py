@@ -113,7 +113,16 @@ def find_copies(
     return copies
 
 
-def split_groups(sources: list[Source], seed: int = SEED) -> dict[str, str]:
+def find_hidden_groups(all_sources: list[Source]) -> set[str]:
+    """Return the scenes of the hidden tool.
+
+    Use the full list here, with the left-out images. Otherwise a real photo would move to
+    the training images as soon as its partner of the hidden tool is left out.
+    """
+    return {source.group for source in all_sources if source.source_or_tool == HIDDEN_TOOL}
+
+
+def split_groups(sources: list[Source], hidden: set[str], seed: int = SEED) -> dict[str, str]:
     """Return {group: train, validation, test or hidden}.
 
     Images about the same scene stay together. Otherwise a model could remember a scene
@@ -127,7 +136,7 @@ def split_groups(sources: list[Source], seed: int = SEED) -> dict[str, str]:
     kinds: dict[tuple[str, ...], list[str]] = defaultdict(list)
     result = {}
     for group, tools in members.items():
-        if HIDDEN_TOOL in tools:
+        if group in hidden:
             result[group] = "hidden"
         else:
             kinds[tuple(sorted(tools))].append(group)
