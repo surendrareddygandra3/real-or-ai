@@ -53,6 +53,8 @@ def use_fast_numbers() -> None:
     linear = functional.linear
 
     def fast_attention(query, key, value, **settings):
+        if query.dtype != torch.bfloat16:
+            return attention(query, key, value, **settings)
         return attention(query.half(), key.half(), value.half(), **settings).to(query.dtype)
 
     def fast_linear(values, weight, bias=None):
@@ -72,44 +74,72 @@ def is_empty(image: Image.Image) -> bool:
     return max(ImageStat.Stat(image).stddev) < 2
 
 
+def empty_gpu() -> None:
+    """Free the GPU memory of parts that are not used any more."""
+    gc.collect()
+    torch.cuda.empty_cache()
+
+
 def main() -> int:
     """Make one image for every prompt. Images that already exist are skipped."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tool", choices=TOOLS, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--count", type=int, help="make only the first images, for a trial")
     options = parser.parse_args()
     setup_logging("make_ai_images")
 
     prompts = read_prompts(PROJECT_ROOT / "docs" / "real-life-set.md")
     folder = options.output / options.tool
     folder.mkdir(parents=True, exist_ok=True)
+    todo = [
+        (number, folder / f"{file_name}.png", prompt)
+        for number, (file_name, prompt) in enumerate(prompts.items())
+        if not (folder / f"{file_name}.png").exists()
+    ][: options.count]
     name, version, settings = TOOLS[options.tool]
-    # The whole tool does not fit on the GPU. So the text part reads all prompts first,
-    # leaves the GPU, and then the image part makes all images
-    logger.info("[3.7] %s | reading the prompts", options.tool)
-    numbers = read_with_tool(name, version, list(prompts.values()))
-    gc.collect()
-    torch.cuda.empty_cache()
-    logger.info("[3.7] %s | loading the image part", options.tool)
+
+    # The whole tool does not fit on the GPU, so its three parts work one after the other.
+    # Part 1 reads all prompts
+    logger.info("[3.7] %s | reading %d prompts", options.tool, len(todo))
     use_fast_numbers()
+    numbers = read_with_tool(name, version, [prompt for _, _, prompt in todo])
+    empty_gpu()
+
+    # Part 2 makes all images in a small raw form
+    logger.info("[3.7] %s | loading the image part", options.tool)
     pipeline = DiffusionPipeline.from_pretrained(
         name, revision=version, torch_dtype=torch.bfloat16, text_encoder=None, tokenizer=None
-    )
-    # Some image parts leave no room for the last step, so only the part in use is on the GPU
-    pipeline.enable_model_cpu_offload()
+    ).to("cuda")
     pipeline.set_progress_bar_config(disable=True)
+    raw_images = []
+    for (number, _, _), prompt in zip(todo, numbers, strict=True):
+        start = torch.Generator("cpu").manual_seed(SEED + number)
+        result = pipeline(
+            prompt_embeds=prompt,
+            height=SIZE,
+            width=SIZE,
+            generator=start,
+            output_type="latent",
+            **settings,
+        )
+        raw_images.append(result.images)
+        logger.info("[3.7] %s | %d of %d images", options.tool, len(raw_images), len(todo))
 
-    for number, (file_name, prompt) in enumerate(zip(prompts, numbers, strict=True)):
-        path = folder / f"{file_name}.png"
-        if not path.exists():
-            start = torch.Generator("cpu").manual_seed(SEED + number)
-            image = pipeline(
-                prompt_embeds=prompt, height=SIZE, width=SIZE, generator=start, **settings
-            ).images[0]
-            if is_empty(image):
-                raise RuntimeError(f"The image {file_name} is empty")
-            image.save(path)
-        logger.info("[3.7] %s | %d of %d images", options.tool, number + 1, len(prompts))
+    # Part 3 turns the raw images into normal ones
+    decoder, processor = pipeline.vae, pipeline.image_processor
+    del pipeline
+    empty_gpu()
+    decoder.to(torch.float32)
+    for (_, path, _), raw in zip(todo, raw_images, strict=True):
+        if options.tool == "z-image-turbo":  # FLUX.2 klein does this step itself
+            raw = raw / decoder.config.scaling_factor + decoder.config.shift_factor
+        with torch.inference_mode():
+            image = processor.postprocess(decoder.decode(raw.float()).sample)[0]
+        if is_empty(image):
+            raise RuntimeError(f"The image {path.name} is empty")
+        image.save(path)
+    logger.info("[3.7] %s | Finished: %d images saved", options.tool, len(todo))
     return 0
 
 
