@@ -37,7 +37,6 @@ dist/
 # Computer and editor files
 .vscode/
 .idea/
-.claude/
 Thumbs.db
 .DS_Store
 
