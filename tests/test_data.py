@@ -5,6 +5,7 @@ from PIL import Image
 
 import scripts.prepare_images as prepare_images
 from src.data.prepare import (
+    HIDDEN_TOOL,
     find_copies,
     find_file_problem,
     fingerprint,
@@ -134,3 +135,13 @@ def test_split_keeps_scenes_together_and_every_tool_in_every_part():
     assert all(found == {"COCO", "sdxl", "dalle3"} for found in tools.values())
     assert sizes["train"] == 84
     assert sizes["validation"] + sizes["test"] == 36
+
+
+def test_hidden_tool_and_its_real_photos_stay_out_of_the_other_parts():
+    rows = [source(f"real/coco-{number:05d}.png") for number in range(40)]
+    rows += [source(f"ai/coco-{n:05d}-kandinsky.png", "ai", HIDDEN_TOOL) for n in range(10)]
+    rows += [source(f"ai/coco-{n:05d}-flux.png", "ai", "Flux") for n in range(10, 40)]
+    split_of = split_groups(rows)
+    hidden = [row for row in rows if split_of[row.group] == "hidden"]
+    assert {row.source_or_tool for row in hidden} == {"COCO", HIDDEN_TOOL}
+    assert len(hidden) == 20

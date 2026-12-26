@@ -92,6 +92,24 @@ The originals differ: faces are 256 x 256 JPG, DALL-E images are PNG files of 10
 
 The program opens every saved file again and checks all of this. The app prepares a user's photo with the same code.
 
+## Split the images
+
+```powershell
+.venv\Scripts\python -m scripts.split_images
+```
+
+| Group | Used for | Images | Real | AI |
+|---|---|---|---|---|
+| `train` | The models learn from these | 11,314 | 5,899 | 5,415 |
+| `validation` | Progress after each round, and choosing the best model | 2,418 | 1,267 | 1,151 |
+| `test` | The final score | 2,428 | 1,263 | 1,165 |
+| `hidden` | Kandinsky 2.2, an AI tool that the models never see, and the matching real photos | 2,824 | 1,400 | 1,424 |
+
+- A real photo and its AI partner are always in the same group. So are images with the same description.
+- Every AI tool, except the hidden one, is in `train`, `validation` and `test`.
+- The same images give the same split every time. The list is saved in `prepared/images.csv`.
+- The closest pictures in different groups were also compared by eye. They are different pictures, not copies.
+
 ## Still to fix
 
 | Step | What was seen |

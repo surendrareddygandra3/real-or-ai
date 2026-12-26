@@ -15,6 +15,9 @@ from src.common.config import PREPARED_SIZE, SEED
 from src.data.sources import Source
 
 SPLITS = {"train": 0.70, "validation": 0.15, "test": 0.15}
+# Images of this tool are never used for training or for choosing a model. They show how
+# well the models find images of an AI tool that they do not know
+HIDDEN_TOOL = "Kandinsky 2.2"
 JPEG_QUALITY = 95
 BASIC_DETAILS = {"jfif", "jfif_version", "jfif_unit", "jfif_density"}
 # Fingerprints with at most this many different parts, out of 64, may belong to copies
@@ -111,7 +114,7 @@ def find_copies(
 
 
 def split_groups(sources: list[Source], seed: int = SEED) -> dict[str, str]:
-    """Return {group: train, validation or test}.
+    """Return {group: train, validation, test or hidden}.
 
     Images about the same scene stay together. Otherwise a model could remember a scene
     from training and look better in the test than it is.
@@ -122,11 +125,14 @@ def split_groups(sources: list[Source], seed: int = SEED) -> dict[str, str]:
 
     # Split each kind of group separately, so every AI tool appears in every part
     kinds: dict[tuple[str, ...], list[str]] = defaultdict(list)
+    result = {}
     for group, tools in members.items():
-        kinds[tuple(sorted(tools))].append(group)
+        if HIDDEN_TOOL in tools:
+            result[group] = "hidden"
+        else:
+            kinds[tuple(sorted(tools))].append(group)
 
     chooser = random.Random(seed)
-    result = {}
     for _, groups in sorted(kinds.items()):
         groups.sort()
         chooser.shuffle(groups)
