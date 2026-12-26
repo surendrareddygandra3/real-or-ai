@@ -13,6 +13,9 @@ class CNNDetector(nn.Module):
     def __init__(self, pretrained: bool = True) -> None:
         super().__init__()
         self.network = timm.create_model(BACKBONE, pretrained=pretrained, num_classes=1)
+        # timm starts this layer with large values, so the model begins with very wrong answers.
+        # Small values give a fair start, close to "no idea"
+        nn.init.trunc_normal_(self.network.classifier.weight, std=0.02)
 
     def forward(self, images: torch.Tensor) -> torch.Tensor:
         """Return one score per image, with shape (batch,)."""
