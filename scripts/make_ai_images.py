@@ -10,6 +10,8 @@ from pathlib import Path
 
 import torch
 from diffusers import DiffusionPipeline
+from PIL import Image, ImageStat
+from torch.nn import functional
 
 from src.common.config import PROJECT_ROOT, SEED
 from src.common.logger import get_logger, setup_logging
@@ -42,6 +44,34 @@ def read_with_tool(name: str, version: str, prompts: list[str]) -> list:
         return [pipeline.encode_prompt(prompt, device="cuda")[0] for prompt in prompts]
 
 
+def use_fast_numbers() -> None:
+    """Calculate with float16, because the free Kaggle GPU (T4) is slow with bfloat16.
+
+    Some values of Z-Image are too large for float16. Those layers use bfloat16 again.
+    """
+    attention = functional.scaled_dot_product_attention
+    linear = functional.linear
+
+    def fast_attention(query, key, value, **settings):
+        return attention(query.half(), key.half(), value.half(), **settings).to(query.dtype)
+
+    def fast_linear(values, weight, bias=None):
+        if values.dtype != torch.bfloat16:
+            return linear(values, weight, bias)
+        result = linear(values.half(), weight.half(), None if bias is None else bias.half())
+        if torch.isfinite(result).all():
+            return result.to(values.dtype)
+        return linear(values, weight, bias)
+
+    functional.scaled_dot_product_attention = fast_attention
+    functional.linear = fast_linear
+
+
+def is_empty(image: Image.Image) -> bool:
+    """Tell if an image has only one colour, such as black. Then the calculation failed."""
+    return max(ImageStat.Stat(image).stddev) < 2
+
+
 def main() -> int:
     """Make one image for every prompt. Images that already exist are skipped."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -61,6 +91,7 @@ def main() -> int:
     gc.collect()
     torch.cuda.empty_cache()
     logger.info("[3.7] %s | loading the image part", options.tool)
+    use_fast_numbers()
     pipeline = DiffusionPipeline.from_pretrained(
         name, revision=version, torch_dtype=torch.bfloat16, text_encoder=None, tokenizer=None
     )
@@ -72,10 +103,12 @@ def main() -> int:
         path = folder / f"{file_name}.png"
         if not path.exists():
             start = torch.Generator("cpu").manual_seed(SEED + number)
-            result = pipeline(
+            image = pipeline(
                 prompt_embeds=prompt, height=SIZE, width=SIZE, generator=start, **settings
-            )
-            result.images[0].save(path)
+            ).images[0]
+            if is_empty(image):
+                raise RuntimeError(f"The image {file_name} is empty")
+            image.save(path)
         logger.info("[3.7] %s | %d of %d images", options.tool, number + 1, len(prompts))
     return 0
 
