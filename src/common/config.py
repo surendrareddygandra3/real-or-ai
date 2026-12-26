@@ -20,6 +20,7 @@ DOWNLOAD_DIR = DATA_DIR / "download"  # collection files, removed after use
 MODELS_DIR = PROJECT_ROOT / "models"
 RESULTS_DIR = PROJECT_ROOT / "results"
 LOGS_DIR = PROJECT_ROOT / "logs"
+DOCS_IMAGES_DIR = PROJECT_ROOT / "docs" / "images"  # pictures of the guides and reports
 
 # Columns of sources.csv, in order
 SOURCES_COLUMNS = ["file_name", "label", "source_or_tool", "link", "licence"]
