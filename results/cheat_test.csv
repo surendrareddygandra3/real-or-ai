@@ -1,7 +1,9 @@
 clue,test,hidden
-file_size,52.5,63.1
-sharpness,53.4,55.5
-contrast,49.7,50.4
-brightness,48.1,49.9
-colour,51.3,53.7
-all,58.2,66.0
+file_size,54.3,61.4
+sharpness,53.6,51.9
+contrast,51.1,50.7
+brightness,48.3,49.1
+colour,51.6,54.9
+all,62.9,74.7
+fine_detail,75.4,81.3
+fine_detail_in_training,62.6,69.5

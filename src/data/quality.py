@@ -40,6 +40,19 @@ def measure(image: Image.Image) -> dict[str, float]:
     }
 
 
+def fine_detail(image: Image.Image) -> list[float]:
+    """Return how strong the details are, from large shapes to the finest lines, in 16 numbers."""
+    pixels = np.asarray(image.convert("L"), dtype=np.float32)
+    height, width = pixels.shape
+    # Fade out the borders, because hard borders look like details
+    pixels = (pixels - pixels.mean()) * np.hanning(height)[:, None] * np.hanning(width)
+    strength = np.abs(np.fft.rfft2(pixels)) ** 2 / pixels.size
+    size = np.hypot(np.fft.fftfreq(height)[:, None], np.fft.rfftfreq(width))  # 0.5 = finest
+    band = np.minimum((size * 32).astype(int), 16).ravel()
+    totals = np.bincount(band, strength.ravel(), 17) / np.bincount(band, minlength=17)
+    return np.log10(totals[:16] + 1e-3).round(4).tolist()
+
+
 def find_reason(numbers: dict[str, str], drawing: float) -> str | None:
     """Return why an image must be left out, or None when it is good."""
     if numbers["problem"]:

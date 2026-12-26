@@ -44,7 +44,7 @@ The last command should end with `Setup OK`.
 
 ## Check a photo
 
-Put the trained models in `models/trial/` first. This shows the answer of both models and the time they took:
+Put the trained models `cnn.pt` and `hybrid.pt` in `models/` first. This shows the answer of both models and the time they took:
 
 ```powershell
 .venv\Scripts\python -m scripts.check_photo photo.jpg
@@ -64,6 +64,8 @@ powershell -ExecutionPolicy Bypass -File scripts\run_checks.ps1
 - [Logging](docs/logging.md): where the logs are and how to read them
 - [Dataset](data/README.md): the 20,000 images, their sources and licences
 - [Dataset report](docs/dataset-report.md): counts, charts, examples and limits
+- [Training report](docs/training-report.md): scores of both models, charts and confidence
+- [Picture size](docs/picture-size.md): why the models look at 320 x 320 pixels
 - [Trial notes](docs/trial-notes.md): problems found in the small trial
 
 ## Phases

@@ -5,6 +5,7 @@ One round (epoch) means that the model has seen every training image once.
 
 import csv
 import math
+import random
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -18,7 +19,7 @@ from src.common.config import SEED
 from src.common.logger import get_logger
 from src.models import create_model
 from src.models.files import save_model, save_safely
-from src.training.dataset import PreparedImages
+from src.training.dataset import PreparedImages, normalise
 
 logger = get_logger(__name__)
 
@@ -34,7 +35,8 @@ class Settings:
     backbone_rate: float = 1e-4
     new_layers_rate: float = 1e-3
     weight_decay: float = 1e-2
-    patience: int = 5  # stop after this many rounds without a better score
+    # Stop after this many rounds without a better score. None = always do every round
+    patience: int | None = None
     seed: int = SEED
     pretrained: bool = True
     limit: int | None = None  # use only some images, for a quick test
@@ -51,8 +53,11 @@ def train(settings: Settings, data: Path, output: Path, workers: int = 0) -> dic
     best_file = output / f"{settings.model}.pt"
     last_file = output / f"{settings.model}-last.pt"
 
-    train_images = PreparedImages(data, "train", training=True, limit=settings.limit)
-    check_images = PreparedImages(data, "validation", training=False, limit=settings.limit)
+    limit = settings.limit
+    train_images = PreparedImages(data, "train", training=True, damaged=True, limit=limit)
+    check_images = PreparedImages(data, "validation", training=False, limit=limit)
+    # The same images, compressed and blurred like photos from chat apps
+    damaged_images = PreparedImages(data, "validation", training=False, damaged=True, limit=limit)
     logger.info("Training images: %s", dict(train_images.counts))
     logger.info("Validation images: %s", dict(check_images.counts))
     logger.info("Settings: %s", asdict(settings))
@@ -65,6 +70,7 @@ def train(settings: Settings, data: Path, output: Path, workers: int = 0) -> dic
         train_images, shuffle=True, drop_last=True, generator=order, **options
     )
     check_loader = DataLoader(check_images, **options)
+    damaged_loader = DataLoader(damaged_images, **options)
     if not len(train_loader):
         raise ValueError("The batch size is bigger than the number of training images")
 
@@ -88,11 +94,14 @@ def train(settings: Settings, data: Path, output: Path, workers: int = 0) -> dic
         # A start value for each round, so a continued training gives the same result
         torch.manual_seed(settings.seed + epoch)
         order.manual_seed(settings.seed + epoch)
+        random.seed(settings.seed + epoch)
 
         start = time.perf_counter()
         train_loss = train_one_round(train_loader, device=device, **parts)
         train_seconds = time.perf_counter() - start
         scores = evaluate(model, check_loader, device)
+        damaged = evaluate(model, damaged_loader, device)
+        scores |= {f"damaged_{name}": value for name, value in damaged.items()}
         history.append(
             {
                 "epoch": epoch,
@@ -104,9 +113,9 @@ def train(settings: Settings, data: Path, output: Path, workers: int = 0) -> dic
         )
         row = history[-1]
         logger.info(
-            "Round %d of %d | loss %.3f | validation: loss %.3f, accuracy %.1f%%, F1 %.1f | %.0f s",
+            "Round %d of %d | loss %.3f | validation: loss %.3f, F1 %.1f, damaged F1 %.1f | %.0f s",
             *(epoch, settings.epochs, row["train_loss"], row["loss"]),
-            *(row["accuracy"] * 100, row["f1"] * 100, row["total_seconds"]),
+            *(row["f1"] * 100, row["damaged_f1"] * 100, row["total_seconds"]),
         )
         if best_round(history) == row:
             save_model(best_file, settings.model, model, {**row, "settings": asdict(settings)})
@@ -116,7 +125,7 @@ def train(settings: Settings, data: Path, output: Path, workers: int = 0) -> dic
         _write_history(output / f"{settings.model}-history.csv", history)
 
     best = best_round(history)
-    logger.info("Finished '%s'. Best round: %d, F1 %.1f", *_summary(settings.model, best))
+    logger.info("Finished '%s'. Best round: %d, damaged F1 %.1f", *_summary(settings.model, best))
     return best
 
 
@@ -133,7 +142,7 @@ def train_one_round(
     measure = nn.BCEWithLogitsLoss()
     total = 0.0
     for step, (images, labels) in enumerate(loader, start=1):
-        images = images.to(device, non_blocking=True)
+        images = normalise(images.to(device, non_blocking=True))
         labels = labels.to(device, dtype=torch.float32, non_blocking=True)
         with torch.autocast(device, enabled=scaler.is_enabled()):
             loss = measure(model(images), labels)
@@ -166,7 +175,7 @@ def evaluate(model: nn.Module, loader: DataLoader, device: str) -> dict[str, flo
     scores, labels = [], []
     for images, batch_labels in loader:
         with torch.autocast(device, enabled=device == "cuda"):
-            scores.append(model(images.to(device)).float().cpu())
+            scores.append(model(normalise(images.to(device))).float().cpu())
         labels.append(batch_labels.float())
     all_scores, all_labels = torch.cat(scores), torch.cat(labels)
     answers = (all_scores > 0).int().numpy()  # above 0 means AI
@@ -179,12 +188,15 @@ def evaluate(model: nn.Module, loader: DataLoader, device: str) -> dict[str, flo
 
 
 def best_round(history: list[dict]) -> dict:
-    """Return the round with the highest F1. If two are equal, the lower loss wins."""
-    return max(history, key=lambda row: (row["f1"], -row["loss"]))
+    """Return the round with the highest F1 on damaged images.
+
+    People often upload damaged photos. If two rounds are equal, the lower loss wins.
+    """
+    return max(history, key=lambda row: (row["damaged_f1"], -row["damaged_loss"]))
 
 
 def _summary(name: str, best: dict) -> tuple[str, int, float]:
-    return name, best["epoch"], best["f1"] * 100
+    return name, best["epoch"], best["damaged_f1"] * 100
 
 
 def _learning_rates(model: nn.Module, settings: Settings) -> list[dict]:
@@ -209,14 +221,17 @@ def _rate_at(step: int, total_steps: int) -> float:
     return 0.5 * (1 + math.cos(math.pi * min(1.0, progress)))
 
 
-def _should_stop(history: list[dict], patience: int) -> bool:
-    return bool(history) and history[-1]["epoch"] - best_round(history)["epoch"] >= patience
+def _should_stop(history: list[dict], patience: int | None) -> bool:
+    if patience is None or not history:
+        return False
+    return history[-1]["epoch"] - best_round(history)["epoch"] >= patience
 
 
 def _continue(last_file: Path, settings: Settings, parts: dict) -> list[dict]:
     """Load a training that was stopped, and return its history."""
     saved = torch.load(last_file, map_location="cpu", weights_only=True)
-    if saved["settings"] != asdict(settings):
+    # Patience only decides when to stop. It does not change the rounds already done
+    if saved["settings"] | {"patience": None} != asdict(settings) | {"patience": None}:
         raise ValueError(
             f"{last_file.name} was made with other settings. Use another output folder, "
             "or delete it to start again"

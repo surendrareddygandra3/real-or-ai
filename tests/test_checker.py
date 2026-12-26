@@ -5,7 +5,7 @@ from torch import nn
 
 from src.data.prepare import load_image, make_square, save_image
 from src.models.checker import check, prepare_photo
-from src.training.dataset import make_transform
+from src.training.dataset import make_transform, normalise
 
 
 class FixedScore(nn.Module):
@@ -28,7 +28,7 @@ def test_a_photo_is_prepared_like_a_training_image(photo, tmp_path):
     saved = tmp_path / "prepared.jpg"
     save_image(make_square(load_image(photo)), saved)
     with Image.open(saved) as image:
-        expected = make_transform(training=False)(image.convert("RGB"))
+        expected = normalise(make_transform(training=False)(image.convert("RGB")))
     assert torch.equal(prepare_photo(photo)[0], expected)
 
 

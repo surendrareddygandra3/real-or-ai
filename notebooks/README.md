@@ -6,13 +6,26 @@ Kaggle notebooks for work that needs the free GPU. They call the code in `src/`,
 |---|---|---|
 | `small_trial.ipynb` | Phase 2 | Trains both models for 3 rounds with 500 images |
 | `real_life_images.ipynb` | Phase 3 | Makes the 100 AI images of the real-life set |
+| `train_models.ipynb` | Phase 4 | Trains both models with all images, one on each GPU |
+| `score_images.ipynb` | Phase 4 | Gives every validation image a score from every trained model |
+
+## Train both models
+
+1. On the laptop, make the image package: `.venv\Scripts\python -m scripts.pack_for_kaggle`. It is saved in `data/upload/`.
+2. On Kaggle, make a new **private** dataset called `real-or-ai-images` from `dataset-images.zip`.
+3. On Kaggle, create a notebook and import `train_models.ipynb`.
+4. Add the dataset as input, choose **GPU T4 x2**, turn the internet on, and press **Run All**.
+5. Download `trained-models.zip` from the output, and stop the session.
+
+## Correct the confidence
+
+1. On Kaggle, save the training notebook with its output.
+2. Create a notebook and import `score_images.ipynb`. Add the dataset and the output of the training notebook as input, choose **GPU T4 x2**, and press **Run All**.
+3. Download `validation-scores.csv` to `results/`, and stop the session.
+4. Unpack `trained-models.zip` in `models/trained-20-rounds/`, and run `.venv\Scripts\python -m scripts.correct_confidence --models models/trained-20-rounds`. The two models for the app are saved in `models/`.
 
 ## Run the small trial
 
-1. On the laptop, make the image package: `.venv\Scripts\python -m scripts.pack_for_kaggle`. It is saved in `data/upload/`.
-2. On Kaggle, make a new **private** dataset called `real-or-ai-trial` from `trial-images.zip`.
-3. On Kaggle, create a notebook and import `small_trial.ipynb`.
-4. Add the dataset as input, choose **GPU T4 x2**, turn the internet on, and press **Run All**.
-5. Download `trial-models.zip` from the output, and stop the session.
+The trial of Phase 2 used 500 images. The image package now holds all images, so its steps work only with the code of that time.
 
-The notebook gets the code from GitHub, from `main`. To try a branch that is not merged yet, push it and write its name in `BRANCH`.
+The notebooks get the code from GitHub. To try a branch that is not merged yet, push it and write its name in `BRANCH`.

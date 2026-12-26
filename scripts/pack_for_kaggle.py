@@ -20,7 +20,7 @@ def main() -> int:
         names = [row["file_name"] for row in csv.DictReader(file)]
 
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-    target = UPLOAD_DIR / "trial-images.zip"
+    target = UPLOAD_DIR / "dataset-images.zip"
     unfinished = target.with_suffix(".part")
     # JPG files are already compressed, so they are only stored
     with ZipFile(unfinished, "w", ZIP_STORED) as package:
@@ -29,7 +29,7 @@ def main() -> int:
     unfinished.replace(target)
 
     size = target.stat().st_size / 1e6
-    logger.info("[2.3] Packed %d images in %s, %.1f MB", len(names), target, size)
+    logger.info("[4.1] Packed %d images in %s, %.1f MB", len(names), target, size)
     return 0
 
 

@@ -4,11 +4,13 @@ import pytest
 import torch
 from PIL import Image
 from torch import nn
+from torchvision.transforms.v2 import functional
 
+from src.common.config import IMAGE_SIZE
 from src.models import MODEL_CLASSES, create_model
 from src.models.files import load_model, save_model
 from src.training import engine
-from src.training.dataset import PreparedImages
+from src.training.dataset import MEAN, STD, PreparedImages, normalise
 from src.training.engine import Settings
 
 
@@ -35,7 +37,7 @@ def data(tmp_path):
         for number in range(count):
             label, colour = (("real", "navy"), ("ai", "orange"))[number % 2]
             name = f"{split}/{number}.jpg"
-            Image.new("RGB", (256, 256), colour).save(folder / name)
+            Image.new("RGB", (384, 384), colour).save(folder / name)
             rows.append([name, label, "test", str(number), split])
     with (folder / "images.csv").open("w", newline="") as file:
         csv.writer(file).writerows(
@@ -55,9 +57,28 @@ def settings(**changes):
 
 def test_images_have_the_right_shape_and_label(data):
     image, label = PreparedImages(data, "train", training=True)[1]
-    assert image.shape == (3, 224, 224)
+    assert image.shape == (3, IMAGE_SIZE, IMAGE_SIZE)
     assert label == 1.0  # orange = AI
     assert PreparedImages(data, "train", training=False)[0][1] == 0.0
+
+
+def test_numbers_are_the_ones_the_pretrained_network_expects():
+    images = torch.randint(0, 256, (2, 3, 8, 8), dtype=torch.uint8)
+    expected = functional.normalize(
+        functional.to_dtype(images, torch.float32, scale=True), MEAN, STD
+    )
+    assert torch.allclose(normalise(images), expected, atol=1e-6)
+
+
+def test_damaged_images_differ_only_when_asked(data):
+    # Damage changes a picture with details, so give the first image some
+    Image.effect_noise((384, 384), 80).convert("RGB").save(data / "validation/0.jpg")
+    clean, damaged, again = (
+        PreparedImages(data, "validation", training=False, damaged=choice)[0][0]
+        for choice in (False, True, True)
+    )
+    assert not torch.equal(clean, damaged)
+    assert torch.equal(damaged, again)
 
 
 def test_a_split_without_ai_images_is_refused(data):
@@ -105,7 +126,7 @@ def test_learning_speed_waits_when_a_step_is_skipped(start_scale, skipped):
     schedule = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda step: 1 / (step + 1))
     scaler = torch.amp.GradScaler("cpu", init_scale=start_scale)
     before = model.head.weight.clone()
-    loader = [(torch.ones(2, 3, 224, 224) * 100, torch.tensor([0.0, 1.0]))]
+    loader = [(torch.ones(2, 3, IMAGE_SIZE, IMAGE_SIZE) * 6000, torch.tensor([0.0, 1.0]))]
 
     engine.train_one_round(loader, model, optimizer, schedule, scaler, "cpu")
 
@@ -119,11 +140,26 @@ def test_continuing_with_other_settings_is_refused(data, tiny, tmp_path):
         engine.train(settings(epochs=2), data, tmp_path)
 
 
+def test_training_that_stopped_early_can_do_its_remaining_rounds(data, tiny, tmp_path):
+    engine.train(settings(epochs=3), data, tmp_path / "full")
+    engine.train(settings(epochs=3, patience=0), data, tmp_path / "early")
+    history = tmp_path / "early/cnn-history.csv"
+    assert len(history.read_text().splitlines()) == 2  # the column names and 1 round
+
+    engine.train(settings(epochs=3), data, tmp_path / "early")
+    assert len(history.read_text().splitlines()) == 4
+    full = torch.load(tmp_path / "full/cnn-last.pt", weights_only=True)["model"]
+    continued = torch.load(tmp_path / "early/cnn-last.pt", weights_only=True)["model"]
+    assert all(torch.equal(full[name], continued[name]) for name in full)
+
+
 def test_training_stops_when_the_score_does_not_improve():
-    rows = [{"epoch": n, "f1": f1, "loss": 0.5} for n, f1 in enumerate([0.6, 0.8, 0.7, 0.7], 1)]
+    scores = [0.6, 0.8, 0.7, 0.7]
+    rows = [{"epoch": n, "damaged_f1": f1, "damaged_loss": 0.5} for n, f1 in enumerate(scores, 1)]
     assert engine.best_round(rows)["epoch"] == 2
     assert engine._should_stop(rows, patience=2)
     assert not engine._should_stop(rows, patience=3)
+    assert not engine._should_stop(rows, patience=None)
 
 
 @pytest.mark.parametrize("name", MODEL_CLASSES)
@@ -142,7 +178,7 @@ def test_saved_model_gives_the_same_answers(tmp_path):
     model = create_model("hybrid", pretrained=False).eval()
     save_model(tmp_path / "hybrid.pt", "hybrid", model, {"f1": 0.5})
     loaded, details = load_model(tmp_path / "hybrid.pt")
-    images = torch.rand(1, 3, 224, 224)
+    images = torch.rand(1, 3, IMAGE_SIZE, IMAGE_SIZE)
     with torch.inference_mode():
         assert torch.equal(model(images), loaded(images))
     assert details == {"f1": 0.5}

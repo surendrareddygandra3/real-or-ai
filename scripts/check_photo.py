@@ -25,7 +25,7 @@ def read_options() -> argparse.Namespace:
     """Read the options typed after the program name."""
     parser = argparse.ArgumentParser(description="Check photos with both models")
     parser.add_argument("photos", type=Path, nargs="+")
-    parser.add_argument("--models", type=Path, default=MODELS_DIR / "trial", help="models folder")
+    parser.add_argument("--models", type=Path, default=MODELS_DIR, help="models folder")
     parser.add_argument("--repeat", type=int, default=10, help="runs used to measure the time")
     options = parser.parse_args()
     if options.repeat < 1:

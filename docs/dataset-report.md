@@ -19,15 +19,18 @@ The dataset has **16,213 images**: 8,151 real photos and 8,062 AI images from 7 
 | Good images, removed to balance sharp and soft images between real and AI | 2,771 |
 | **Total** | **3,787** |
 
-All images then got the same form: middle square, 256 x 256 pixels, same JPG quality, no hidden data.
+All images then got the same form: middle square, 384 x 384 pixels, same JPG quality, no hidden data.
 
 ## Is the dataset fair?
 
-A simple program guessed "real" or "AI" without seeing the picture, only from five simple numbers about it. **A score of 50 is pure guessing, so close to 50 is good.**
+A simple program guessed "real" or "AI" without seeing the picture, only from simple numbers about it. **A score of 50 is pure guessing, so close to 50 is good.**
 
 ![Bar charts of the guessing scores for the test group and the hidden tool](images/dataset-cheat-test.png)
 
-No single number gives the answer away in the test group. All together reach 58.2 in the test group and 66.0 for the hidden tool, so the models must score far above this to prove that they look at the picture.
+- No single number gives the answer away in the test group.
+- **Fine detail is a weak point: 75.4.** Many real photos were enlarged before we got them, so their finest details are weaker.
+- In training, every image is resized and most are compressed at random. This lowers the fine-detail score to 62.6.
+- The models must score far above these numbers to prove that they look at the picture.
 
 ## Real-life set
 

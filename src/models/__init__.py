@@ -1,6 +1,6 @@
 """The two detection models.
 
-Both take images of shape (batch, 3, 224, 224) and return one number per image.
+Both take images of shape (batch, 3, 320, 320) and return one number per image.
 A number above 0 means "AI-generated", and below 0 means "real".
 """
 

@@ -91,7 +91,7 @@ Before this step, plain and soft scenes were mostly AI images, and very sharp on
 The originals differ: faces are 256 x 256 JPG, DALL-E images are PNG files of 1024 x 1024 or more. A model could learn this instead of the signs of AI. So every image is turned into the same form:
 
 1. Turned the right way up, in normal colours.
-2. Only the middle square is kept, and made 256 x 256 pixels.
+2. Only the middle square is kept, and made 384 x 384 pixels. Cleaning still compares the images at 256 x 256.
 3. Hidden data, such as the camera name, is removed.
 4. Saved as JPG with the same quality (95).
 
@@ -125,12 +125,16 @@ A simple program gets only numbers about each image, not the picture, and guesse
 
 | Clue | Test | Hidden tool |
 |---|---|---|
-| File size | 52.5 | 63.1 |
-| Sharpness | 53.4 | 55.5 |
-| Contrast | 49.7 | 50.4 |
-| Brightness | 48.1 | 49.9 |
-| Colour | 51.3 | 53.7 |
-| All together | 58.2 | 66.0 |
+| File size | 54.3 | 61.4 |
+| Sharpness | 53.6 | 51.9 |
+| Contrast | 51.1 | 50.7 |
+| Brightness | 48.3 | 49.1 |
+| Colour | 51.6 | 54.9 |
+| All five together | 62.9 | 74.7 |
+| Fine detail (16 numbers) | 75.4 | 81.3 |
+| Fine detail, after the random damage of the training | 62.6 | 69.5 |
 
-- In `test`, no single clue gives the answer away. All clues together still guess a little better than chance, so a trained model must score far above this.
-- In `hidden`, file size still helps, because Kandinsky images have less fine detail. The models never see the file size, but remember this when reading the score for the hidden tool.
+- In `test`, no single number gives the answer away.
+- **Fine detail does help to guess.** The real photos of COCO and ImageNet were enlarged before we got them, so their finest details are weaker. AI tools also leave real traces there, and this test cannot separate the two.
+- That is why every training image gets random damage (`src/data/damage.py`). It takes away a large part of this clue. [Which picture size is best?](../docs/picture-size.md) has the details.
+- A trained model must score far above these numbers, also on damaged images.
