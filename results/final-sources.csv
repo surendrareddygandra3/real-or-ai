@@ -1,0 +1,91 @@
+test,model,source,label,images,right
+clean,cnn,COCO,real,466,92.5
+clean,cnn,DALL-E 3,ai,147,99.3
+clean,cnn,FFHQ,real,300,96.3
+clean,cnn,Flux,ai,223,98.7
+clean,cnn,ImageNet,real,338,95.9
+clean,cnn,Midjourney v6,ai,216,98.1
+clean,cnn,Stable Diffusion 1.5,ai,147,87.8
+clean,cnn,Stable Diffusion XL,ai,55,87.3
+clean,cnn,StyleGAN,ai,297,97.3
+clean,hybrid,COCO,real,466,94.2
+clean,hybrid,DALL-E 3,ai,147,98.6
+clean,hybrid,FFHQ,real,300,96.0
+clean,hybrid,Flux,ai,223,98.2
+clean,hybrid,ImageNet,real,338,94.4
+clean,hybrid,Midjourney v6,ai,216,96.3
+clean,hybrid,Stable Diffusion 1.5,ai,147,81.6
+clean,hybrid,Stable Diffusion XL,ai,55,83.6
+clean,hybrid,StyleGAN,ai,297,98.7
+damaged,cnn,COCO,real,466,91.4
+damaged,cnn,DALL-E 3,ai,147,98.6
+damaged,cnn,FFHQ,real,300,95.3
+damaged,cnn,Flux,ai,223,98.7
+damaged,cnn,ImageNet,real,338,91.1
+damaged,cnn,Midjourney v6,ai,216,95.4
+damaged,cnn,Stable Diffusion 1.5,ai,147,88.4
+damaged,cnn,Stable Diffusion XL,ai,55,89.1
+damaged,cnn,StyleGAN,ai,297,97.0
+damaged,hybrid,COCO,real,466,94.8
+damaged,hybrid,DALL-E 3,ai,147,95.9
+damaged,hybrid,FFHQ,real,300,95.0
+damaged,hybrid,Flux,ai,223,97.3
+damaged,hybrid,ImageNet,real,338,92.3
+damaged,hybrid,Midjourney v6,ai,216,94.9
+damaged,hybrid,Stable Diffusion 1.5,ai,147,83.7
+damaged,hybrid,Stable Diffusion XL,ai,55,81.8
+damaged,hybrid,StyleGAN,ai,297,99.0
+hidden tool,cnn,COCO,real,387,90.4
+hidden tool,cnn,ImageNet,real,406,94.1
+hidden tool,cnn,Kandinsky 2.2,ai,853,98.6
+hidden tool,hybrid,COCO,real,387,91.5
+hidden tool,hybrid,ImageNet,real,406,94.6
+hidden tool,hybrid,Kandinsky 2.2,ai,853,97.3
+real-life,cnn,01-home,real,10,70.0
+real-life,cnn,02-plain,real,10,50.0
+real-life,cnn,03-streets,real,10,70.0
+real-life,cnn,04-food,real,10,80.0
+real-life,cnn,05-nature-pets,real,10,90.0
+real-life,cnn,06-selfies,real,3,100.0
+real-life,cnn,07-objects,real,10,80.0
+real-life,cnn,08-dark,real,10,90.0
+real-life,cnn,09-blurry,real,10,90.0
+real-life,cnn,10-random,real,10,80.0
+real-life,cnn,flux2-klein,ai,50,62.0
+real-life,cnn,z-image-turbo,ai,50,62.0
+real-life,hybrid,01-home,real,10,70.0
+real-life,hybrid,02-plain,real,10,50.0
+real-life,hybrid,03-streets,real,10,70.0
+real-life,hybrid,04-food,real,10,80.0
+real-life,hybrid,05-nature-pets,real,10,80.0
+real-life,hybrid,06-selfies,real,3,100.0
+real-life,hybrid,07-objects,real,10,90.0
+real-life,hybrid,08-dark,real,10,90.0
+real-life,hybrid,09-blurry,real,10,100.0
+real-life,hybrid,10-random,real,10,80.0
+real-life,hybrid,flux2-klein,ai,50,54.0
+real-life,hybrid,z-image-turbo,ai,50,68.0
+real-life compressed,cnn,01-home,real,10,70.0
+real-life compressed,cnn,02-plain,real,10,50.0
+real-life compressed,cnn,03-streets,real,10,70.0
+real-life compressed,cnn,04-food,real,10,80.0
+real-life compressed,cnn,05-nature-pets,real,10,90.0
+real-life compressed,cnn,06-selfies,real,3,100.0
+real-life compressed,cnn,07-objects,real,10,80.0
+real-life compressed,cnn,08-dark,real,10,90.0
+real-life compressed,cnn,09-blurry,real,10,90.0
+real-life compressed,cnn,10-random,real,10,80.0
+real-life compressed,cnn,flux2-klein,ai,50,56.0
+real-life compressed,cnn,z-image-turbo,ai,50,58.0
+real-life compressed,hybrid,01-home,real,10,70.0
+real-life compressed,hybrid,02-plain,real,10,60.0
+real-life compressed,hybrid,03-streets,real,10,80.0
+real-life compressed,hybrid,04-food,real,10,90.0
+real-life compressed,hybrid,05-nature-pets,real,10,80.0
+real-life compressed,hybrid,06-selfies,real,3,100.0
+real-life compressed,hybrid,07-objects,real,10,90.0
+real-life compressed,hybrid,08-dark,real,10,90.0
+real-life compressed,hybrid,09-blurry,real,10,100.0
+real-life compressed,hybrid,10-random,real,10,90.0
+real-life compressed,hybrid,flux2-klein,ai,50,50.0
+real-life compressed,hybrid,z-image-turbo,ai,50,62.0
