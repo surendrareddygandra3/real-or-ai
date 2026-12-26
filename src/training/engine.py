@@ -5,6 +5,7 @@ One round (epoch) means that the model has seen every training image once.
 
 import csv
 import math
+import random
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -51,8 +52,11 @@ def train(settings: Settings, data: Path, output: Path, workers: int = 0) -> dic
     best_file = output / f"{settings.model}.pt"
     last_file = output / f"{settings.model}-last.pt"
 
-    train_images = PreparedImages(data, "train", training=True, limit=settings.limit)
-    check_images = PreparedImages(data, "validation", training=False, limit=settings.limit)
+    limit = settings.limit
+    train_images = PreparedImages(data, "train", training=True, damaged=True, limit=limit)
+    check_images = PreparedImages(data, "validation", training=False, limit=limit)
+    # The same images, compressed and blurred like photos from chat apps
+    damaged_images = PreparedImages(data, "validation", training=False, damaged=True, limit=limit)
     logger.info("Training images: %s", dict(train_images.counts))
     logger.info("Validation images: %s", dict(check_images.counts))
     logger.info("Settings: %s", asdict(settings))
@@ -65,6 +69,7 @@ def train(settings: Settings, data: Path, output: Path, workers: int = 0) -> dic
         train_images, shuffle=True, drop_last=True, generator=order, **options
     )
     check_loader = DataLoader(check_images, **options)
+    damaged_loader = DataLoader(damaged_images, **options)
     if not len(train_loader):
         raise ValueError("The batch size is bigger than the number of training images")
 
@@ -88,11 +93,14 @@ def train(settings: Settings, data: Path, output: Path, workers: int = 0) -> dic
         # A start value for each round, so a continued training gives the same result
         torch.manual_seed(settings.seed + epoch)
         order.manual_seed(settings.seed + epoch)
+        random.seed(settings.seed + epoch)
 
         start = time.perf_counter()
         train_loss = train_one_round(train_loader, device=device, **parts)
         train_seconds = time.perf_counter() - start
         scores = evaluate(model, check_loader, device)
+        damaged = evaluate(model, damaged_loader, device)
+        scores |= {f"damaged_{name}": value for name, value in damaged.items()}
         history.append(
             {
                 "epoch": epoch,
@@ -104,9 +112,9 @@ def train(settings: Settings, data: Path, output: Path, workers: int = 0) -> dic
         )
         row = history[-1]
         logger.info(
-            "Round %d of %d | loss %.3f | validation: loss %.3f, accuracy %.1f%%, F1 %.1f | %.0f s",
+            "Round %d of %d | loss %.3f | validation: loss %.3f, F1 %.1f, damaged F1 %.1f | %.0f s",
             *(epoch, settings.epochs, row["train_loss"], row["loss"]),
-            *(row["accuracy"] * 100, row["f1"] * 100, row["total_seconds"]),
+            *(row["f1"] * 100, row["damaged_f1"] * 100, row["total_seconds"]),
         )
         if best_round(history) == row:
             save_model(best_file, settings.model, model, {**row, "settings": asdict(settings)})
@@ -116,7 +124,7 @@ def train(settings: Settings, data: Path, output: Path, workers: int = 0) -> dic
         _write_history(output / f"{settings.model}-history.csv", history)
 
     best = best_round(history)
-    logger.info("Finished '%s'. Best round: %d, F1 %.1f", *_summary(settings.model, best))
+    logger.info("Finished '%s'. Best round: %d, damaged F1 %.1f", *_summary(settings.model, best))
     return best
 
 
@@ -179,12 +187,15 @@ def evaluate(model: nn.Module, loader: DataLoader, device: str) -> dict[str, flo
 
 
 def best_round(history: list[dict]) -> dict:
-    """Return the round with the highest F1. If two are equal, the lower loss wins."""
-    return max(history, key=lambda row: (row["f1"], -row["loss"]))
+    """Return the round with the highest F1 on damaged images.
+
+    People often upload damaged photos. If two rounds are equal, the lower loss wins.
+    """
+    return max(history, key=lambda row: (row["damaged_f1"], -row["damaged_loss"]))
 
 
 def _summary(name: str, best: dict) -> tuple[str, int, float]:
-    return name, best["epoch"], best["f1"] * 100
+    return name, best["epoch"], best["damaged_f1"] * 100
 
 
 def _learning_rates(model: nn.Module, settings: Settings) -> list[dict]:

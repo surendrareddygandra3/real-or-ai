@@ -11,19 +11,25 @@ from torch.utils.data import Dataset
 from torchvision.transforms import v2
 
 from src.common.config import IMAGE_SIZE, PREPARED_FILE, SEED
+from src.data.damage import damage_for_checking, damage_randomly
 
 # Average colour and spread of the images that EfficientNet-B0 first learned from
 MEAN = (0.485, 0.456, 0.406)
 STD = (0.229, 0.224, 0.225)
 
 
-def make_transform(training: bool) -> v2.Compose:
-    """Return the steps that turn an image into numbers for the models."""
+def make_transform(training: bool, damaged: bool = False) -> v2.Compose:
+    """Return the steps that turn an image into numbers for the models.
+
+    damaged=True gives random damage in training, and otherwise always the same damage.
+    """
     if training:
         # Small changes each time, so the model learns the signs of AI and not the exact image
         steps = [v2.RandomCrop(IMAGE_SIZE), v2.RandomHorizontalFlip()]
     else:
         steps = [v2.CenterCrop(IMAGE_SIZE)]
+    if damaged:
+        steps.insert(0, damage_randomly if training else damage_for_checking)
     return v2.Compose(
         [*steps, v2.ToImage(), v2.ToDtype(torch.float32, scale=True), v2.Normalize(MEAN, STD)]
     )
@@ -32,9 +38,16 @@ def make_transform(training: bool) -> v2.Compose:
 class PreparedImages(Dataset):
     """The images of one split (train, validation or test), listed in images.csv."""
 
-    def __init__(self, folder: Path, split: str, training: bool, limit: int | None = None) -> None:
+    def __init__(
+        self,
+        folder: Path,
+        split: str,
+        training: bool,
+        damaged: bool = False,
+        limit: int | None = None,
+    ) -> None:
         self.folder = folder
-        self.transform = make_transform(training)
+        self.transform = make_transform(training, damaged)
         with (folder / PREPARED_FILE.name).open(encoding="utf-8", newline="") as file:
             rows = [row for row in csv.DictReader(file) if row["split"] == split]
         if limit is not None:

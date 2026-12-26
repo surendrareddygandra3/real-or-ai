@@ -60,6 +60,17 @@ def test_images_have_the_right_shape_and_label(data):
     assert PreparedImages(data, "train", training=False)[0][1] == 0.0
 
 
+def test_damaged_images_differ_only_when_asked(data):
+    # Damage changes a picture with details, so give the first image some
+    Image.effect_noise((256, 256), 80).convert("RGB").save(data / "validation/0.jpg")
+    clean, damaged, again = (
+        PreparedImages(data, "validation", training=False, damaged=choice)[0][0]
+        for choice in (False, True, True)
+    )
+    assert not torch.equal(clean, damaged)
+    assert torch.equal(damaged, again)
+
+
 def test_a_split_without_ai_images_is_refused(data):
     path = data / "images.csv"
     path.write_text(path.read_text().replace(",ai,", ",real,"))
@@ -120,7 +131,8 @@ def test_continuing_with_other_settings_is_refused(data, tiny, tmp_path):
 
 
 def test_training_stops_when_the_score_does_not_improve():
-    rows = [{"epoch": n, "f1": f1, "loss": 0.5} for n, f1 in enumerate([0.6, 0.8, 0.7, 0.7], 1)]
+    scores = [0.6, 0.8, 0.7, 0.7]
+    rows = [{"epoch": n, "damaged_f1": f1, "damaged_loss": 0.5} for n, f1 in enumerate(scores, 1)]
     assert engine.best_round(rows)["epoch"] == 2
     assert engine._should_stop(rows, patience=2)
     assert not engine._should_stop(rows, patience=3)
