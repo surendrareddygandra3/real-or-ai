@@ -1,20 +1,22 @@
 # Real-life set
 
-100 phone photos and 100 new AI images. They are used only for the final test, never for training. The photos are private, so they are not on GitHub.
+Everyday images like the ones users upload. They are used only for the final test, never for training.
 
-| Part | Images | Folder in `data/real-life/` |
-|---|---|---|
-| Phone photos, about 10 of each type | 100 | `phone/01-home` to `phone/10-random` |
-| AI images, 50 prompts in Z-Image-Turbo and the same 50 in FLUX.2 klein | 100 | `ai/z-image-turbo`, `ai/flux2-klein` |
-| The same 200 after sending them through WhatsApp | 200 | `whatsapp` |
+| Part | Folder in `data/real-life/` |
+|---|---|
+| 93 public phone photos: 10 of each type, but only 3 photos of people | `phone/01-home` to `phone/10-random` |
+| AI images, 50 prompts in Z-Image-Turbo and the same 50 in FLUX.2 klein | `ai/z-image-turbo`, `ai/flux2-klein` |
+| Compressed copies of all of them | `shared` |
 
-New phone photos go to `phone/00-new` and are sorted by type later.
+- The phone photos come from [Wikimedia Commons](https://commons.wikimedia.org). `data/phone_photos.csv` lists the page, photographer, licence and phone of each photo. The original file of each photo names the phone, and photos from editing programs were left out. The versions with a width of up to 1920 pixels are used, because the website asks programs not to take the originals.
+- [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) and [FLUX.2 klein](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) are free AI tools (Apache 2.0 licence) that are not in the training images. `notebooks/real_life_images.ipynb` makes the images on Kaggle.
+- The compressed copies are made by a program: at most 1600 pixels on the longest side, JPG quality 70. This is similar to what chat apps do, but the copies were not sent through a real chat app.
+- Own photos can be added in `phone/00-new`, and images from ChatGPT or Gemini in `ai/chatgpt` and `ai/gemini`. The images are not on GitHub.
 
-[Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) and [FLUX.2 klein](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) are free AI tools (Apache 2.0 licence) that are not in the training images. `notebooks/real_life_images.ipynb` makes the images on Kaggle. Images from ChatGPT or Gemini can be added in `ai/chatgpt` and `ai/gemini`.
-
-To count the images and find problems:
+Download the photos, then make the copies and check everything:
 
 ```powershell
+.venv\Scripts\python -m scripts.get_phone_photos
 .venv\Scripts\python -m scripts.check_real_life
 ```
 

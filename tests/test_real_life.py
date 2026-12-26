@@ -4,9 +4,9 @@ from PIL import Image
 from src.common.config import PROJECT_ROOT
 from src.data.real_life import (
     FOLDERS,
+    compress,
     list_files,
     make_folders,
-    match_copies,
     read_fingerprint,
     read_prompts,
 )
@@ -17,16 +17,14 @@ def photo(seed, size=(900, 1200)):
     return Image.fromarray(small).resize(size, Image.Resampling.BICUBIC)
 
 
-def test_whatsapp_copy_is_matched_with_its_original(tmp_path):
-    originals = []
-    for seed in range(5):
-        photo(seed).save(tmp_path / f"{seed}.png")
-        originals.append(read_fingerprint(tmp_path / f"{seed}.png")[0])
-    photo(3).resize((600, 800)).save(tmp_path / "copy.jpg", quality=50)
-    photo(99).save(tmp_path / "stranger.jpg")
-    copies = [read_fingerprint(tmp_path / name)[0] for name in ("copy.jpg", "stranger.jpg")]
-    assert match_copies(originals, copies) == [3, None]
-    assert match_copies([], copies) == [None, None]
+def test_compressed_copy_is_small_and_shows_the_same_picture(tmp_path):
+    original = photo(3, size=(3000, 4000))
+    original.save(tmp_path / "original.png")
+    (tmp_path / "copy.jpg").write_bytes(compress(original))
+    with Image.open(tmp_path / "copy.jpg") as copy:
+        assert copy.size == (1200, 1600)
+    first, second = (read_fingerprint(tmp_path / n)[0] for n in ("original.png", "copy.jpg"))
+    assert (first ^ second).bit_count() <= 4
 
 
 def test_files_that_cannot_be_used_get_a_clear_reason(tmp_path):

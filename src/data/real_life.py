@@ -1,9 +1,9 @@
-"""Check the real-life set: the user's own photos, new AI images and their WhatsApp copies."""
+"""Check the real-life set: phone photos, new AI images and their compressed copies."""
 
 import re
+from io import BytesIO
 from pathlib import Path
 
-import numpy as np
 from PIL import Image
 
 from src.data.prepare import fingerprint, load_image, make_square
@@ -25,11 +25,10 @@ AI_TOOLS = ("z-image-turbo", "flux2-klein", "chatgpt", "gemini", "other")
 FOLDERS = (
     *(f"phone/{name}" for name in PHONE_TYPES),
     *(f"ai/{name}" for name in AI_TOOLS),
-    "whatsapp",
 )
-# WhatsApp makes a photo smaller and less sharp, so a copy is never exactly the same.
-# 10 of 64 parts may differ, as in the search for copies in the dataset
-MAX_DIFFERENCE = 10
+SHARED = "shared"  # compressed copies, with the same folders and names as the originals
+SHARED_SIZE = 1600  # longest side in pixels
+SHARED_QUALITY = 70
 
 
 def read_prompts(path: Path) -> dict[str, str]:
@@ -67,14 +66,10 @@ def read_fingerprint(path: Path) -> tuple[int | None, str | None]:
         return None, str(error)
 
 
-def match_copies(originals: list[int], copies: list[int]) -> list[int | None]:
-    """Return the position of the closest original of each copy, or None when none is close."""
-    if not originals:
-        return [None] * len(copies)
-    values = np.array(originals, dtype=np.uint64)
-    result = []
-    for copy in copies:
-        differences = np.bitwise_count(values ^ np.uint64(copy))
-        best = int(differences.argmin())
-        result.append(best if differences[best] <= MAX_DIFFERENCE else None)
-    return result
+def compress(image: Image.Image) -> bytes:
+    """Make a photo smaller and less sharp, in the way that chat apps do before sending it."""
+    copy = image.copy()
+    copy.thumbnail((SHARED_SIZE, SHARED_SIZE), Image.Resampling.LANCZOS)
+    file = BytesIO()
+    copy.save(file, "JPEG", quality=SHARED_QUALITY, subsampling="4:2:0")
+    return file.getvalue()
