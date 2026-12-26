@@ -10,6 +10,7 @@ ORIGINAL_DIR = DATA_DIR / "original"
 PREPARED_DIR = DATA_DIR / "prepared"
 SOURCES_FILE = DATA_DIR / "sources.csv"
 PREPARED_FILE = PREPARED_DIR / "images.csv"  # lists the prepared images and their groups
+UPLOAD_DIR = DATA_DIR / "upload"  # zip files for Kaggle
 MODELS_DIR = PROJECT_ROOT / "models"
 RESULTS_DIR = PROJECT_ROOT / "results"
 LOGS_DIR = PROJECT_ROOT / "logs"

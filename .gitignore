@@ -9,6 +9,7 @@ __pycache__/
 # Images: too big for GitHub. data/sources.csv records where they came from.
 data/original/*
 data/prepared/*
+data/upload/
 !data/original/.gitkeep
 !data/prepared/.gitkeep
 
