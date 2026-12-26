@@ -54,7 +54,9 @@ def main() -> int:
         path = folder / f"{file_name}.png"
         if not path.exists():
             start = torch.Generator("cpu").manual_seed(SEED + number)
-            image = pipeline(prompt, height=SIZE, width=SIZE, generator=start, **settings).images[0]
+            # The prompt is named, because the first input of some tools is an image
+            result = pipeline(prompt=prompt, height=SIZE, width=SIZE, generator=start, **settings)
+            image = result.images[0]
             image.save(path)
         logger.info("[3.7] %s | %d of %d images", options.tool, number + 1, len(prompts))
     return 0
