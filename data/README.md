@@ -49,3 +49,15 @@ Run this from the project folder. It downloads 18.7 GB and keeps only the images
 ```powershell
 .venv\Scripts\python -m scripts.choose_images
 ```
+
+## Seen in samples after the download
+
+To check and fix in the next steps:
+
+| Step | What was seen |
+|---|---|
+| 3.3 | Some DALL-E 3 images are fantasy scenes or look like drawings, although their descriptions ask for a photo |
+| 3.3 | Some Stable Diffusion XL images are blurred or almost empty |
+| 3.3 | Some real photos have black borders |
+| 3.4 | Sizes differ: faces are 256 x 256, DALL-E and Midjourney 1024 or more, the others 512 x 512 |
+| 3.6 | Stable Diffusion XL images often have pale colours. Check that colour or sharpness alone does not give the answer |
