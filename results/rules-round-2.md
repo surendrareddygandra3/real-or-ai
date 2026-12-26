@@ -20,6 +20,8 @@ We have studied the mistakes in the first real-life set, so it is not a fair exa
 - **Changed on 26 December 2026, before any exam image was chosen:** the first version of these rules had 100 images from Seedream and 100 from Krea. A few examples showed that they look very polished, so the exam would be too easy. The first round showed that AI images like quick phone photos are the hardest.
 - A program chooses the phone photos and the ready-made AI images by chance, at most 2 from each photographer and as evenly as possible over the 10 types of photos. We remove an image only if it is broken, a copy, a drawing, a scan or a screenshot, or if a phone photo was changed in an editing program. The models are not used for this.
 - Compressed copies are made in the same way as in the first round.
+- **Locked on 27 December 2026**, before any new training image was collected. The fingerprints are in `fingerprints-round-2.csv`. The 200 phone photos come from 142 photographers: 27 streets, 27 nature and pets, 27 people, 27 objects, 26 other, 25 plain, 16 home, 13 dark, 11 food and 1 blurry. There were not enough photos of the last types to make all groups the same size.
+- Left out after looking at every image: 2 photos of old printed pictures, a printed card, a magazine cover and a medical picture of a half-dressed person. The last one is not in the rules above. We left it out because it does not belong in a college project.
 
 ## Training and choosing
 

@@ -34,6 +34,20 @@ def test_choice_is_even_and_limits_each_photographer():
     assert max(Counter(photo["account"] for photo in chosen).values()) == 2
 
 
+def test_leaving_out_one_photo_keeps_the_other_choices():
+    photos = [
+        {"type": "ab"[number % 2], "account": str(number), "file_name": f"{number}.jpg"}
+        for number in range(60)
+    ]
+    first = choose_evenly(photos, 20, 2, random.Random(1))
+    bad = first[5]["file_name"]
+    second = choose_evenly(photos, 20, 2, random.Random(1), {bad})
+    kept = {photo["file_name"] for photo in first} & {photo["file_name"] for photo in second}
+    assert len(second) == 20
+    assert len(kept) == 19
+    assert bad not in kept
+
+
 def page(**changes):
     camera = {"Make": "Google", "Model": "Pixel 7", "DateTimeOriginal": "2023:05:01 10:00:00"}
     info = {

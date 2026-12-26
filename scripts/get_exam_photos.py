@@ -7,7 +7,9 @@ Run from the project folder: python -m scripts.get_exam_photos
 import argparse
 import csv
 import hashlib
+import json
 import random
+import shutil
 import sys
 import time
 
@@ -29,9 +31,13 @@ WANTED = 200
 MOST_FROM_ONE = 2  # photos from one photographer
 ALIKE = 6  # different points of two fingerprints, or less: the same picture
 SPARE_DIR = NEW_EXAM_DIR / "spare"
+TYPES_FILE = NEW_EXAM_DIR / "types.json"
 COLUMNS = ["file_name", "page", "file_link", "photographer", "account", "licence", "phone", "year"]
 # Left out after looking at the photos, each with a reason
-LEFT_OUT: dict[str, str] = {}
+LEFT_OUT = {
+    "0aafb01bab.jpg": "photo of an old printed picture",
+    "4ced82bdc8.jpg": "photo of an old printed picture",
+}
 
 
 @torch.inference_mode()
@@ -70,7 +76,6 @@ def main() -> int:
     # A name from the link, so that it stays the same when the list grows
     for row in rows:
         row["file_name"] = f"{hashlib.sha256(row['page'].encode()).hexdigest()[:10]}.jpg"
-    rows = [row for row in rows if row["file_name"] not in LEFT_OUT]
 
     SPARE_DIR.mkdir(parents=True, exist_ok=True)
     for done, row in enumerate(rows, start=1):
@@ -86,8 +91,14 @@ def main() -> int:
     if options.only_download:
         return 0
 
-    good = sort_photos(rows)
-    chosen = choose_evenly(good, WANTED, MOST_FROM_ONE, random.Random(SEED))
+    # Sorting takes some minutes, so the types are kept for the next run
+    if not TYPES_FILE.exists():
+        types = {row["file_name"]: row["type"] for row in sort_photos(rows)}
+        TYPES_FILE.write_text(json.dumps(types, indent=1), encoding="utf-8")
+    types = json.loads(TYPES_FILE.read_text(encoding="utf-8"))
+    good = [row | {"type": types[row["file_name"]]} for row in rows if row["file_name"] in types]
+    shutil.rmtree(NEW_EXAM_DIR / "phone", ignore_errors=True)  # copies of an older choice
+    chosen = choose_evenly(good, WANTED, MOST_FROM_ONE, random.Random(SEED), LEFT_OUT)
     logger.info("[5B.2] %d of %d photos can be used, %d chosen", len(good), len(rows), len(chosen))
     listed = []
     for row in chosen:

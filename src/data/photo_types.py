@@ -2,6 +2,7 @@
 
 import random
 from collections import Counter, defaultdict
+from collections.abc import Container
 
 import numpy as np
 
@@ -38,12 +39,20 @@ def find_type(match: np.ndarray, numbers: dict[str, float]) -> str | None:
 
 
 def choose_evenly(
-    photos: list[dict[str, str]], wanted: int, most_from_one: int, chooser: random.Random
+    photos: list[dict[str, str]],
+    wanted: int,
+    most_from_one: int,
+    chooser: random.Random,
+    left_out: Container[str] = (),
 ) -> list[dict[str, str]]:
-    """Choose photos by chance, with the same number of each type as far as possible."""
+    """Choose photos by chance, with the same number of each type as far as possible.
+
+    Photos in left_out are skipped after the shuffle, so that the other choices stay the same.
+    """
     types = defaultdict(list)
     for photo in chooser.sample(photos, len(photos)):
-        types[photo["type"]].append(photo)
+        if photo.get("file_name") not in left_out:
+            types[photo["type"]].append(photo)
     chosen: list[dict[str, str]] = []
     accounts: Counter = Counter()
     while len(chosen) < wanted and any(types.values()):
