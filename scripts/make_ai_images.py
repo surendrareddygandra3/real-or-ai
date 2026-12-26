@@ -38,7 +38,8 @@ TOOLS = {
         {"num_inference_steps": 8, "guidance_scale": 1.0},
     ),
 }
-# Tools that are too big for one Kaggle GPU. Their image part is loaded with 8-bit numbers
+# Tools that are too big for one Kaggle GPU. Their image part is loaded with 4-bit numbers,
+# because 8-bit numbers are much slower on this GPU
 BIG = ["ernie-image-turbo"]
 # ERNIE has a part that rewrites prompts. It is left out, so that the prompts stay simple
 LEFT_OUT = {"ernie-image-turbo": {"pe": None, "pe_tokenizer": None}}
@@ -142,8 +143,12 @@ def main() -> int:
     # Part 2 makes all images in a small raw form
     logger.info("[3.7] %s | loading the image part", options.tool)
     small_numbers = PipelineQuantizationConfig(
-        quant_backend="bitsandbytes_8bit",
-        quant_kwargs={"load_in_8bit": True},
+        quant_backend="bitsandbytes_4bit",
+        quant_kwargs={
+            "load_in_4bit": True,
+            "bnb_4bit_quant_type": "nf4",
+            "bnb_4bit_compute_dtype": torch.bfloat16,
+        },
         components_to_quantize=["transformer"],
     )
     pipeline = loader.from_pretrained(
