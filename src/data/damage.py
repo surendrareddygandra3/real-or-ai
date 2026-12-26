@@ -31,8 +31,8 @@ def blur(image: Image.Image, radius: float) -> Image.Image:
 def add_noise(image: Image.Image, strength: float, seed: int) -> Image.Image:
     """Add grain, like a photo taken in the dark."""
     pixels = np.asarray(image, dtype=np.float32)
-    grain = np.random.default_rng(seed).normal(0, strength, pixels.shape)
-    return Image.fromarray((pixels + grain).clip(0, 255).round().astype(np.uint8))
+    grain = np.random.default_rng(seed).standard_normal(pixels.shape, dtype=np.float32)
+    return Image.fromarray((pixels + strength * grain).clip(0, 255).round().astype(np.uint8))
 
 
 def compress(image: Image.Image, quality: int) -> Image.Image:

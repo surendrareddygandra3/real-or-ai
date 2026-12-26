@@ -29,7 +29,8 @@ def make_transform(training: bool, damaged: bool = False) -> v2.Compose:
     else:
         steps = [v2.CenterCrop(IMAGE_SIZE)]
     if damaged:
-        steps.insert(0, damage_randomly if training else damage_for_checking)
+        # After cutting, because a smaller picture is damaged faster
+        steps.append(damage_randomly if training else damage_for_checking)
     return v2.Compose(
         [*steps, v2.ToImage(), v2.ToDtype(torch.float32, scale=True), v2.Normalize(MEAN, STD)]
     )
