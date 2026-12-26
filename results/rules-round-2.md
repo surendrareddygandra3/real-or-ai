@@ -13,10 +13,12 @@ We have studied the mistakes in the first real-life set, so it is not a fair exa
 | Part | Images | Never used in training |
 |---|---|---|
 | Phone photos from Wikimedia Commons, taken in 2020 or later | 200 | None of these photographers has a photo in the training or validation images |
-| AI images from Seedream 4.5 and Krea 2 Turbo | 100 + 100 | No image from these two tools |
+| AI images like quick phone photos, made with ERNIE-Image-Turbo from 100 new [prompts](../docs/prompts-new-exam.md) | 100 | No image from this tool, and none of these prompts |
+| AI images from Seedream 4.5 and Krea 2 Turbo, ready-made collections | 50 + 50 | No image from these two tools |
 
 - It is collected and locked with fingerprints **before** the new training images are collected.
-- A program chooses the images by chance, at most 2 from each photographer and as evenly as possible over the 10 types of photos. We remove an image only if it is broken, a copy, a drawing, a scan or a screenshot, or if a phone photo was changed in an editing program. The models are not used for this.
+- **Changed on 26 December 2026, before any exam image was chosen:** the first version of these rules had 100 images from Seedream and 100 from Krea. A few examples showed that they look very polished, so the exam would be too easy. The first round showed that AI images like quick phone photos are the hardest.
+- A program chooses the phone photos and the ready-made AI images by chance, at most 2 from each photographer and as evenly as possible over the 10 types of photos. We remove an image only if it is broken, a copy, a drawing, a scan or a screenshot, or if a phone photo was changed in an editing program. The models are not used for this.
 - Compressed copies are made in the same way as in the first round.
 
 ## Training and choosing
