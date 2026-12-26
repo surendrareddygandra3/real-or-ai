@@ -5,10 +5,14 @@
 | Part | Images | Folder in `data/real-life/` |
 |---|---|---|
 | Phone photos, about 10 of each type | 100 | `phone/01-home` to `phone/10-random` |
-| AI images, 50 prompts in Bing Image Creator and the same 50 in Gemini | 100 | `ai/bing`, `ai/gemini` |
+| AI images, 50 prompts in Z-Image-Turbo and the same 50 in FLUX.2 klein | 100 | `ai/z-image-turbo`, `ai/flux2-klein` |
 | The same 200 after sending them through WhatsApp | 200 | `whatsapp` |
 
-Images from ChatGPT go to `ai/chatgpt`, and from any other tool to `ai/other`. To count the images and find problems:
+New phone photos go to `phone/00-new` and are sorted by type later.
+
+[Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) and [FLUX.2 klein](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) are free AI tools (Apache 2.0 licence) that are not in the training images. `notebooks/real_life_images.ipynb` makes the images on Kaggle. Images from ChatGPT or Gemini can be added in `ai/chatgpt` and `ai/gemini`.
+
+To count the images and find problems:
 
 ```powershell
 .venv\Scripts\python -m scripts.check_real_life

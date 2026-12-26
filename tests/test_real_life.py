@@ -1,7 +1,15 @@
 import numpy as np
 from PIL import Image
 
-from src.data.real_life import FOLDERS, list_files, make_folders, match_copies, read_fingerprint
+from src.common.config import PROJECT_ROOT
+from src.data.real_life import (
+    FOLDERS,
+    list_files,
+    make_folders,
+    match_copies,
+    read_fingerprint,
+    read_prompts,
+)
 
 
 def photo(seed, size=(900, 1200)):
@@ -36,3 +44,10 @@ def test_making_folders_again_keeps_the_files(tmp_path):
     (tmp_path / FOLDERS[0] / "desktop.ini").write_bytes(b"x")
     make_folders(tmp_path)
     assert [path.name for path in list_files(tmp_path)] == ["a.jpg"]
+
+
+def test_guide_has_five_prompts_for_each_type():
+    prompts = read_prompts(PROJECT_ROOT / "docs" / "real-life-set.md")
+    assert len(prompts) == len(set(prompts.values())) == 50
+    assert "living room" in prompts["01-home-1"]
+    assert "puddle" in prompts["10-random-5"]
