@@ -14,4 +14,4 @@ Kaggle notebooks for training on the free GPU. They call the code in `src/`, so 
 4. Add the dataset as input, choose **GPU T4 x2**, turn the internet on, and press **Run All**.
 5. Download `trial-models.zip` from the output, and stop the session.
 
-The notebook gets the code from GitHub, so push the branch before running it.
+The notebook gets the code from GitHub, from `main`. To try a branch that is not merged yet, push it and write its name in `BRANCH`.
