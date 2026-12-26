@@ -51,7 +51,10 @@ def read_with_tool(name: str, version: str, prompts: list[str], left_out: dict) 
         name, revision=version, torch_dtype=torch.bfloat16, transformer=None, vae=None, **left_out
     ).to("cuda")
     with torch.inference_mode():
-        return [pipeline.encode_prompt(prompt, device="cuda")[0] for prompt in prompts]
+        numbers = [pipeline.encode_prompt(prompt, device="cuda")[0] for prompt in prompts]
+    # Some tools keep their text part in memory. This removes its weights for sure
+    pipeline.text_encoder.to("meta")
+    return numbers
 
 
 def use_fast_numbers() -> None:
@@ -130,6 +133,8 @@ def main() -> int:
     use_fast_numbers()
     numbers = read_with_tool(name, version, [prompt for _, _, prompt in todo], left_out)
     empty_gpu()
+    left = torch.cuda.memory_allocated() / 1e9
+    logger.info("[3.7] %s | %.1f GB still used after reading", options.tool, left)
 
     # Part 2 makes all images in a small raw form
     logger.info("[3.7] %s | loading the image part", options.tool)
@@ -148,6 +153,8 @@ def main() -> int:
         **left_out,
     ).to("cuda")
     pipeline.set_progress_bar_config(disable=True)
+    used = torch.cuda.memory_allocated() / 1e9
+    logger.info("[3.7] %s | the image part uses %.1f GB", options.tool, used)
     raw_images = []
     for (number, _, _), prompt in zip(todo, numbers, strict=True):
         start = torch.Generator("cpu").manual_seed(SEED + number)
