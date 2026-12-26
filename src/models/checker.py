@@ -32,12 +32,16 @@ def load_models(folder: Path, names: list[str]) -> dict[str, nn.Module]:
     return models
 
 
-def prepare_photo(path: Path) -> torch.Tensor:
-    """Prepare a photo in exactly the same way as the training images."""
+def prepare_pixels(path: Path) -> torch.Tensor:
+    """Prepare a photo in exactly the same way as the training images, as whole numbers."""
     jpeg = to_jpeg(make_square(load_image(path)))
     with Image.open(BytesIO(jpeg)) as image:
-        pixels = make_transform(training=False)(image.convert("RGB"))
-    return normalise(pixels).unsqueeze(0)
+        return make_transform(training=False)(image.convert("RGB"))
+
+
+def prepare_photo(path: Path) -> torch.Tensor:
+    """Prepare a photo for the models."""
+    return normalise(prepare_pixels(path)).unsqueeze(0)
 
 
 @torch.inference_mode()

@@ -7,14 +7,13 @@ Run from the project folder: python -m scripts.lock_final_tests
 import csv
 import sys
 
-from src.common.config import MODELS_DIR, PREPARED_DIR, PREPARED_FILE, REAL_LIFE_DIR, RESULTS_DIR
+from src.common.config import MODELS_DIR, PREPARED_DIR, PREPARED_FILE, REAL_LIFE_DIR
 from src.common.logger import get_logger, setup_logging
 from src.data.real_life import list_files
-from src.evaluation.fingerprint import fingerprint
+from src.evaluation.fingerprint import LOCK_FILE, fingerprint
 
 logger = get_logger("scripts.lock_final_tests")
 
-LOCK_FILE = RESULTS_DIR / "fingerprints.csv"
 TRAININGS = MODELS_DIR / "trained-20-rounds"
 
 
