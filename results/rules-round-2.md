@@ -1,0 +1,44 @@
+# Rules for the second round
+
+Written on 26 December 2026, **before any new image was collected and before any new training**. The first round has its own [rules](rules.md), and its scores stay as they are.
+
+## Why there is a second round
+
+In the first round both models scored about 95 on images like the training images, but only about 70 on phone photos and on images from very new AI tools. The [page of mistakes](../docs/mistakes.md) shows the likely reason: the training images have no such photos. So we add them and train again.
+
+## The new exam
+
+We have studied the mistakes in the first real-life set, so it is not a fair exam any more. The new exam has about 400 other images:
+
+| Part | Images | Never used in training |
+|---|---|---|
+| Phone photos from Wikimedia Commons, taken in 2020 or later | 200 | None of these photographers has a photo in the training or validation images |
+| AI images from Seedream 4.5 and Krea 2 Turbo | 100 + 100 | No image from these two tools |
+
+- It is collected and locked with fingerprints **before** the new training images are collected.
+- A program chooses the images by chance, at most 2 from each photographer and as evenly as possible over the 10 types of photos. We remove an image only if it is broken, a copy, a drawing, a scan or a screenshot, or if a phone photo was changed in an editing program. The models are not used for this.
+- Compressed copies are made in the same way as in the first round.
+
+## Training and choosing
+
+1. New images are split into training (85%) and validation (15%). All photos of one photographer go to the same part.
+2. The settings stay the same as in the first round. If we change a setting, we choose it with validation images only and write it down.
+3. **Trial:** each model is trained once. We go on only if, on damaged validation images, the average of both models
+   - gets at least 3 points better on the new validation images, and
+   - loses at most 1 point on the old validation images.
+4. Then each model is trained 3 times in total. The app gets the training with the best score on damaged validation images, old and new together, as in the first round.
+5. The best model is chosen with the average of its 3 trainings on the same images. If the difference is less than 1 point, the smaller and faster model wins.
+
+## The exam and the decision
+
+- The old and the new app models take the new exam **once**, on the same images.
+- **Target:** F1 of 80 or more on the new exam. It is checked with the model that is marked as best.
+- **The new models go into the app only if** the best new model has a higher F1 score on the new exam than the best old model, the range of the difference is above 0, and point 3 is still true for the final trainings. Otherwise the old models stay.
+- F1, the 50% limit, the ranges and the "Not sure" rule are the same as in the first round.
+
+## What we promise
+
+1. The new exam runs once. If a program error makes a run useless, we may repeat it, and we write down what happened and why.
+2. We report every score, also the bad ones. The scores of the first round are not replaced.
+3. If the target is missed, we say so. We do not train again and again for the same exam.
+4. The tests of the first round may run again with the new models. Those scores are marked "second use" and decide nothing.
