@@ -5,9 +5,10 @@
 | `original/` | Images exactly as they were in the collections. Never edited |
 | `prepared/` | Cleaned images, all 256 x 256 JPG. `images.csv` lists them |
 | `sources.csv` | One row per image: `file_name`, `label` (`real` or `ai`), `source_or_tool`, `link`, `licence` |
+| `left_out.csv` | Images that are not used, each with its reason |
 | `trial/` | The 500 images of the small trial (Phase 2) |
 
-Images are not on GitHub because they are too big. Only `sources.csv` is.
+Images are not on GitHub because they are too big. Only the two lists, `sources.csv` and `left_out.csv`, are.
 
 ## The 20,000 images
 
@@ -50,14 +51,36 @@ Run this from the project folder. It downloads 18.7 GB and keeps only the images
 .venv\Scripts\python -m scripts.choose_images
 ```
 
-## Seen in samples after the download
+## Clean the images
 
-To check and fix in the next steps:
+The rules are the same for real and AI images, and no file is deleted. Run these in this order:
+
+```powershell
+.venv\Scripts\python -m scripts.measure_images
+.venv\Scripts\python -m scripts.describe_images
+.venv\Scripts\python -m scripts.find_bad_images
+```
+
+They take about 4, 21 and 2 minutes on the laptop.
+
+| Reason | How it is found | Left out |
+|---|---|---|
+| Drawing | CLIP, a free model, finds the image closer to "an oil painting" or "a cartoon" than to "a photo" | 802 |
+| Black frame | A black bar with a straight edge at one side | 172 |
+| Almost empty | Nearly no details (sharpness below 40) | 21 |
+| Copy | Similar fingerprint, and then almost the same pixels | 21 |
+
+Plain scenes, such as a wall or the sky, are kept if they have some detail, because users will upload them too.
+
+| | Downloaded | Kept |
+|---|---|---|
+| Real | 10,000 | 9,829 |
+| AI | 10,000 | 9,155 |
+
+## Still to fix
 
 | Step | What was seen |
 |---|---|
-| 3.3 | Some DALL-E 3 images are fantasy scenes or look like drawings, although their descriptions ask for a photo |
-| 3.3 | Some Stable Diffusion XL images are blurred or almost empty |
-| 3.3 | Some real photos have black borders |
 | 3.4 | Sizes differ: faces are 256 x 256, DALL-E and Midjourney 1024 or more, the others 512 x 512 |
-| 3.6 | Stable Diffusion XL images often have pale colours. Check that colour or sharpness alone does not give the answer |
+| 3.6 | Stable Diffusion XL images are much softer than the others and have pale colours. Sharpness alone can point them out |
+| 3.6 | Most images with little detail are AI images. Balance them, so that a plain photo is not called AI |

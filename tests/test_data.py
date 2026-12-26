@@ -11,7 +11,7 @@ from src.data.prepare import (
     save_image,
     split_groups,
 )
-from src.data.sources import Source, read_sources, write_sources
+from src.data.sources import Source, read_good_sources, read_sources, write_sources
 
 
 def source(file_name, label="real", tool="COCO"):
@@ -38,6 +38,13 @@ def test_wrong_label_and_repeated_image_are_refused(tmp_path):
     write_sources([source("real/a-1.jpg")] * 2, tmp_path / "sources.csv")
     with pytest.raises(ValueError, match="more than once"):
         read_sources(tmp_path / "sources.csv")
+
+
+def test_left_out_images_are_not_used(tmp_path):
+    write_sources([source("real/a-1.jpg"), source("real/a-2.jpg")], tmp_path / "sources.csv")
+    (tmp_path / "left_out.csv").write_text("file_name,reason\nreal/a-1.jpg,drawing\n", "utf-8")
+    kept = read_good_sources(tmp_path / "sources.csv", tmp_path / "left_out.csv")
+    assert [s.file_name for s in kept] == ["real/a-2.jpg"]
 
 
 def test_real_and_ai_image_of_one_scene_share_a_group():
@@ -76,12 +83,13 @@ def test_photo_is_turned_the_right_way_up_and_hidden_details_are_removed(tmp_pat
 
 def test_copies_are_found_and_the_first_is_kept(tmp_path):
     pattern().save(tmp_path / "copy.jpg", quality=40)  # like a photo sent in a chat
-    values = [
-        fingerprint(pattern()),
-        fingerprint(pattern(shift=200)),
-        fingerprint(load_image(tmp_path / "copy.jpg")),
-    ]
-    assert find_copies(values) == {2: 0}
+    images = [pattern(), pattern(shift=200), load_image(tmp_path / "copy.jpg")]
+    assert find_copies([fingerprint(i) for i in images], images.__getitem__) == {2: 0}
+
+
+def test_different_images_with_similar_fingerprints_are_not_copies():
+    images = [pattern(), Image.eval(pattern(), lambda value: value // 3)]
+    assert find_copies([5, 5], images.__getitem__) == {}
 
 
 def test_split_keeps_scenes_together_and_every_tool_in_every_part():

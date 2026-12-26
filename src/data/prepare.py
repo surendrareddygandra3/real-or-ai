@@ -2,6 +2,7 @@
 
 import random
 from collections import defaultdict
+from collections.abc import Callable
 from io import BytesIO
 from pathlib import Path
 
@@ -14,8 +15,9 @@ from src.data.sources import Source
 
 SPLITS = {"train": 0.70, "validation": 0.15, "test": 0.15}
 JPEG_QUALITY = 95
-# Two images are copies when at most this many of the 64 parts of their fingerprints differ
-MAX_DIFFERENCE = 4
+# Fingerprints with at most this many different parts, out of 64, may belong to copies
+MAX_DIFFERENCE = 10
+MAX_PIXEL_DIFFERENCE = 14.5  # average difference of two small copies, from 0 to 255
 
 
 def load_image(path: Path) -> Image.Image:
@@ -52,16 +54,31 @@ def fingerprint(image: Image.Image) -> int:
     return int(str(imagehash.phash(image)), 16)
 
 
-def find_copies(fingerprints: list[int], max_difference: int = MAX_DIFFERENCE) -> dict[int, int]:
-    """Return {position of a copy: position of the image to keep}. The first one is kept."""
+def pixel_difference(first: Image.Image, second: Image.Image) -> float:
+    """Return how different two images look, from 0 (the same) to 255."""
+    small = [np.asarray(image.resize((32, 32)), dtype=np.float32) for image in (first, second)]
+    return float(np.abs(small[0] - small[1]).mean())
+
+
+def find_copies(
+    fingerprints: list[int], open_image: Callable[[int], Image.Image]
+) -> dict[int, int]:
+    """Return {position of a copy: position of the image to keep}. The first one is kept.
+
+    Similar fingerprints are only a hint, because portraits of different people can have them.
+    Therefore the two images are also compared directly.
+    """
     values = np.array(fingerprints, dtype=np.uint64)
     copies: dict[int, int] = {}
     for i in range(len(values)):
         if i in copies:
             continue
         differences = np.bitwise_count(values[i + 1 :] ^ values[i])
-        for j in np.flatnonzero(differences <= max_difference):
-            copies.setdefault(i + 1 + int(j), i)
+        for j in np.flatnonzero(differences <= MAX_DIFFERENCE) + i + 1:
+            if j in copies:
+                continue
+            if pixel_difference(open_image(i), open_image(j)) <= MAX_PIXEL_DIFFERENCE:
+                copies[int(j)] = i
     return copies
 
 

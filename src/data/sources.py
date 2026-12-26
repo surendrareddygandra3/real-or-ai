@@ -4,7 +4,7 @@ import csv
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from src.common.config import SOURCES_COLUMNS, SOURCES_FILE
+from src.common.config import LEFT_OUT_FILE, SOURCES_COLUMNS, SOURCES_FILE
 
 LABELS = ("real", "ai")
 
@@ -45,3 +45,12 @@ def read_sources(path: Path = SOURCES_FILE) -> list[Source]:
     if len({s.file_name for s in sources}) != len(sources):
         raise ValueError(f"{path.name} lists the same image more than once")
     return sources
+
+
+def read_good_sources(
+    path: Path = SOURCES_FILE, left_out_path: Path = LEFT_OUT_FILE
+) -> list[Source]:
+    """Load the list without the images that the cleaning step left out."""
+    with left_out_path.open(encoding="utf-8", newline="") as file:
+        left_out = {row["file_name"] for row in csv.DictReader(file)}
+    return [source for source in read_sources(path) if source.file_name not in left_out]

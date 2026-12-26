@@ -15,8 +15,8 @@ LOG_FORMAT = "%(asctime)s | %(levelname)-7s | %(run_id)s | %(name)s | %(message)
 DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 MAX_BYTES = 5 * 1024 * 1024
 BACKUP_COUNT = 5
-# These libraries log every web request, with long temporary addresses
-QUIET_LIBRARIES = ("httpx", "httpx2")
+# These libraries log many details, such as every web request with its long address
+QUIET_LIBRARIES = ("httpx", "httpx2", "open_clip")
 
 # Handlers added by setup_logging, so a second call replaces them
 _handlers: list[logging.Handler] = []

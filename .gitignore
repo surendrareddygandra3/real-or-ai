@@ -12,6 +12,8 @@ data/prepared/*
 data/upload/
 data/download/
 data/trial/
+data/measurements.csv
+data/descriptions.npz
 !data/original/.gitkeep
 !data/prepared/.gitkeep
 
