@@ -65,6 +65,7 @@ powershell -ExecutionPolicy Bypass -File scripts\run_checks.ps1
 - [Dataset](data/README.md): the 20,000 images, their sources and licences
 - [Dataset report](docs/dataset-report.md): counts, charts, examples and limits
 - [Training report](docs/training-report.md): scores of both models, charts and confidence
+- [When do the models fail?](docs/mistakes.md): the photos that the models got wrong, and why
 - [Picture size](docs/picture-size.md): why the models look at 320 x 320 pixels
 - [Trial notes](docs/trial-notes.md): problems found in the small trial
 

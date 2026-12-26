@@ -8,6 +8,7 @@ Kaggle notebooks for work that needs the free GPU. They call the code in `src/`,
 | `real_life_images.ipynb` | Phase 3 | Makes the 100 AI images of the real-life set |
 | `train_models.ipynb` | Phase 4 | Trains both models with all images, one on each GPU |
 | `score_images.ipynb` | Phase 4 | Gives every validation image a score from every trained model |
+| `final_tests.ipynb` | Phase 5 | Runs the final tests, only once |
 
 ## Train both models
 
@@ -23,6 +24,15 @@ Kaggle notebooks for work that needs the free GPU. They call the code in `src/`,
 2. Create a notebook and import `score_images.ipynb`. Add the dataset and the output of the training notebook as input, choose **GPU T4 x2**, and press **Run All**.
 3. Download `validation-scores.csv` to `results/`, and stop the session.
 4. Unpack `trained-models.zip` in `models/trained-20-rounds/`, and run `.venv\Scripts\python -m scripts.correct_confidence --models models/trained-20-rounds`. The two models for the app are saved in `models/`.
+
+## Run the final tests
+
+They run only once, with the [rules](../results/rules.md). The program stops if a model or an image was changed, or if the scores exist already.
+
+1. On Kaggle, create a notebook and import `final_tests.ipynb`. Add the dataset and the output of the training notebook as input, choose **GPU T4 x2**, and press **Run All**.
+2. Save the notebook with its output, unpack `final-tests.zip` in `results/`, and stop the session.
+3. On the laptop, test the real-life set: `.venv\Scripts\python -m scripts.final_tests --sets real-life`
+4. Make the tables: `.venv\Scripts\python -m scripts.report_final_tests`
 
 ## Run the small trial
 
