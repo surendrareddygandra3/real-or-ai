@@ -25,6 +25,7 @@ data/descriptions.npz
 *.onnx
 *.onnx.data
 models/trial/
+models/trained*/
 
 # Logs and local databases
 logs/

@@ -9,6 +9,7 @@ from PIL import Image
 from torch import nn
 
 from src.data.prepare import load_image, make_square, to_jpeg
+from src.evaluation.confidence import CorrectedModel
 from src.models.files import load_model
 from src.training.dataset import make_transform, normalise
 
@@ -22,8 +23,13 @@ class Answer:
 
 
 def load_models(folder: Path, names: list[str]) -> dict[str, nn.Module]:
-    """Load the trained models from <name>.pt files."""
-    return {name: load_model(folder / f"{name}.pt")[0] for name in names}
+    """Load the trained models from <name>.pt files, with their corrected confidence."""
+    models = {}
+    for name in names:
+        model, details = load_model(folder / f"{name}.pt")
+        # A model that was not corrected yet has no temperature. Dividing by 1 changes nothing
+        models[name] = CorrectedModel(model, details.get("temperature", 1.0)).eval()
+    return models
 
 
 def prepare_photo(path: Path) -> torch.Tensor:
