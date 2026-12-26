@@ -8,6 +8,7 @@ from pathlib import Path
 from src.common.config import RESULTS_DIR
 
 LOCK_FILE = RESULTS_DIR / "fingerprints.csv"  # made before the final tests
+NEW_LOCK_FILE = RESULTS_DIR / "fingerprints-round-2.csv"  # made before the second round
 
 
 def fingerprint(folder: Path, names: Iterable[str]) -> str:
