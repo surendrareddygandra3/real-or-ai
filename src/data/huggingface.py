@@ -1,62 +1,61 @@
-"""Get single images from a Hugging Face collection, without downloading all of it."""
+"""Read lists and images from collections on the Hugging Face website."""
 
-import json
-import time
+from collections.abc import Iterator
 from pathlib import Path
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
-from urllib.request import urlopen
 
-from src.common.logger import get_logger
+import pyarrow.parquet as pq
+from huggingface_hub import HfFileSystem, hf_hub_download
 
-logger = get_logger(__name__)
-
-ROWS_URL = "https://datasets-server.huggingface.co/rows"
-MAX_ROWS = 100  # the most rows that the website gives in one answer
-TRIES = 4
-TIMEOUT = 30  # seconds
+WEBSITE = "https://huggingface.co/datasets/"
+READ_SIZE = 2**18  # bytes per request. Small, because the lists are small
 
 
-def _get(url: str) -> bytes:
-    """Open a web address, and try again when the internet or the website is slow."""
-    for attempt in range(1, TRIES + 1):
-        try:
-            with urlopen(url, timeout=TIMEOUT) as answer:
-                return answer.read()
-        except (URLError, TimeoutError, ConnectionError) as error:
-            # 4xx means our request is wrong, except 429, which means "slow down"
-            wrong_request = isinstance(error, HTTPError) and error.code < 500 and error.code != 429
-            if wrong_request or attempt == TRIES:
-                raise
-            # The address is not logged, because it holds a temporary access key
-            logger.warning("Download problem (%s). Try %d of %d", error, attempt + 1, TRIES)
-            time.sleep(2**attempt)
-    raise AssertionError("unreachable")
+def list_files(dataset: str, version: str, folder: str) -> dict[str, int]:
+    """Return the files of one folder with their sizes in bytes."""
+    found = HfFileSystem().find(f"datasets/{dataset}@{version}/{folder}", detail=True)
+    return {
+        # Keep only the part after the collection's name and version
+        name.split("/", 3)[3]: info["size"]
+        for name, info in sorted(found.items())
+        if name.endswith(".parquet")
+    }
 
 
-def get_rows(dataset: str, start: int, count: int, split: str = "train") -> list[dict]:
-    """Return rows of a collection. Each image in a row is a temporary web address."""
-    rows: list[dict] = []
-    for offset in range(start, start + count, MAX_ROWS):
-        length = min(MAX_ROWS, start + count - offset)
-        query = {"dataset": dataset, "config": "default", "split": split}
-        answer = _get(f"{ROWS_URL}?{urlencode({**query, 'offset': offset, 'length': length})}")
-        rows += [{"row_number": r["row_idx"], **r["row"]} for r in json.loads(answer)["rows"]]
-    return rows
+def read_list(dataset: str, version: str, file: str, columns: list[str]) -> list[dict]:
+    """Read some columns of a file on the website, without downloading its images."""
+    address = f"datasets/{dataset}@{version}/{file}"
+    with HfFileSystem().open(address, block_size=READ_SIZE) as handle:
+        return pq.ParquetFile(handle, pre_buffer=False).read(columns=columns).to_pylist()
 
 
-def row_link(dataset: str, row_number: int, split: str = "train") -> str:
-    """Return the public page that shows one row."""
-    return f"https://huggingface.co/datasets/{dataset}/viewer/default/{split}?row={row_number}"
+def row_link(dataset: str, version: str, file: str, row: int) -> str:
+    """Return a link to the exact file and row that hold one image."""
+    return f"{WEBSITE}{dataset}/blob/{version}/{file}#row={row}"
 
 
-def save_image(url: str, path: Path) -> int:
-    """Download one image and return its size in bytes. A finished file is not downloaded again."""
-    if path.exists():
-        return path.stat().st_size
-    path.parent.mkdir(parents=True, exist_ok=True)
-    # Save under another name first, so a stopped download never looks finished
-    unfinished = path.with_suffix(".part")
-    unfinished.write_bytes(_get(url))
-    unfinished.replace(path)
-    return path.stat().st_size
+def split_link(link: str) -> tuple[str, str, str, int]:
+    """Return the dataset, version, file and row of a link made by row_link."""
+    place, row = link.removeprefix(WEBSITE).split("#row=")
+    dataset, rest = place.split("/blob/")
+    version, file = rest.split("/", 1)
+    return dataset, version, file, int(row)
+
+
+def download_file(dataset: str, version: str, file: str, folder: Path) -> Path:
+    """Download one file of a collection. The library checks that it is complete."""
+    return Path(
+        hf_hub_download(dataset, file, repo_type="dataset", revision=version, local_dir=folder)
+    )
+
+
+def read_images(path: Path, rows: set[int]) -> Iterator[tuple[int, bytes]]:
+    """Yield the chosen rows of a downloaded file as (row, image exactly as stored)."""
+    row = 0
+    with pq.ParquetFile(path) as file:
+        # Small steps, because some files hold 1.5 GB of images
+        for batch in file.iter_batches(batch_size=16, columns=["image"]):
+            for image in batch.column(0):
+                if row in rows:
+                    value = image.as_py()
+                    yield row, value["bytes"] if isinstance(value, dict) else value
+                row += 1
