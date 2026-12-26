@@ -15,6 +15,8 @@ LOG_FORMAT = "%(asctime)s | %(levelname)-7s | %(run_id)s | %(name)s | %(message)
 DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 MAX_BYTES = 5 * 1024 * 1024
 BACKUP_COUNT = 5
+# These libraries log every web request, with long temporary addresses
+QUIET_LIBRARIES = ("httpx", "httpx2")
 
 # Handlers added by setup_logging, so a second call replaces them
 _handlers: list[logging.Handler] = []
@@ -70,6 +72,8 @@ def setup_logging(program: str, logs_dir: Path = LOGS_DIR) -> str:
         handler.addFilter(_RunIdFilter(run_id))
         root.addHandler(handler)
     root.setLevel(level)
+    for name in QUIET_LIBRARIES:
+        logging.getLogger(name).setLevel(logging.WARNING)
 
     sys.excepthook = _log_crash
     get_logger(__name__).info("Started '%s' on Git %s", program, _git_version())

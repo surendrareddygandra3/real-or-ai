@@ -10,6 +10,8 @@ __pycache__/
 data/original/*
 data/prepared/*
 data/upload/
+data/download/
+data/trial/
 !data/original/.gitkeep
 !data/prepared/.gitkeep
 

@@ -3,7 +3,6 @@ from collections import defaultdict
 import pytest
 from PIL import Image
 
-from src.data.huggingface import row_link
 from src.data.prepare import (
     find_copies,
     fingerprint,
@@ -103,7 +102,3 @@ def test_split_keeps_scenes_together_and_every_tool_in_every_part():
     assert all(found == {"COCO", "sdxl", "dalle3"} for found in tools.values())
     assert sizes["train"] == 84
     assert sizes["validation"] + sizes["test"] == 36
-
-
-def test_row_link_opens_the_right_row():
-    assert row_link("a/b", 7).endswith("/datasets/a/b/viewer/default/train?row=7")

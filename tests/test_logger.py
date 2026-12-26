@@ -33,6 +33,15 @@ def test_second_setup_does_not_repeat_lines(tmp_path):
     assert text.count("only once") == 1
 
 
+def test_web_addresses_of_libraries_are_not_logged(tmp_path):
+    setup_logging("demo", tmp_path)
+    logging.getLogger("httpx2").info("GET https://example.com/secret-key")
+    logging.getLogger("httpx2").warning("slow website")
+    text = (tmp_path / "demo.log").read_text("utf-8")
+    assert "secret-key" not in text
+    assert "slow website" in text
+
+
 def test_crash_is_saved_with_the_full_error(tmp_path):
     setup_logging("demo", tmp_path)
     try:

@@ -4,8 +4,8 @@ Problems found in the trial, and what to do about them before the full dataset (
 
 | Step | Problem | What to do | Status |
 |---|---|---|---|
-| 2.2 | Some DALL-E 3 and Midjourney images look like drawings, not photos. A model could learn "drawing = AI", which is too easy | In Phase 3, choose only AI images that look like photos | Open |
-| 2.1 | All 500 images have the same JPG quality (75), so they were probably saved again before we got them. This can wipe out small details that show AI | In Phase 3, take the original files of the collections and compare their quality | Open |
+| 2.2 | Some DALL-E 3 and Midjourney images look like drawings, not photos. A model could learn "drawing = AI", which is too easy | In step 3.1, chose only AI images described as photos | Chosen, final check in 3.3 |
+| 2.1 | All 500 images have the same JPG quality (75), so they were probably saved again before we got them. This can wipe out small details that show AI | In step 3.1, changed to collections with better files. That collection itself had only low-quality copies | Fixed |
 | 2.3 | Model 1 started with very wrong answers (error 3.1, when guessing gives 0.7), because its last layer began with large values. This made the comparison with Model 2 unfair | Start the last layer with small values. A test checks both models | Fixed |
 | 2.3 | On the GPU, the first training step was skipped, but the learning speed still moved on. PyTorch showed a warning | Change the learning speed only after a real step. A test copies the problem | Fixed |
 
@@ -32,3 +32,5 @@ Measured on Kaggle (one Tesla T4, 4 workers): about 270 training images and 290 
 This fits in the free 30 GPU hours a week. The 20 rounds and the "2 to 3 times" are assumptions, so measure one round again at the start of Phase 4.
 
 Time on a laptop without a GPU, for both models together: 0.1 to 0.2 seconds for a small photo, and about 0.3 seconds for a 12-megapixel photo.
+
+The trial's download program and image list were replaced in Phase 3. They are still in Git, in version `546bf97`.
