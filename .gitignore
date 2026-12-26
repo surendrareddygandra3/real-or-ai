@@ -40,3 +40,8 @@ dist/
 .claude/
 Thumbs.db
 .DS_Store
+
+# Private planning files: never on GitHub
+*[Pp]lan.md
+*[Tt]racker*.html
+tracker/
