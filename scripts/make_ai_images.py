@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 import torch
-from diffusers import DiffusionPipeline, PipelineQuantizationConfig
+from diffusers import DiffusionPipeline, ErnieImagePipeline, PipelineQuantizationConfig
 from PIL import Image, ImageStat
 from torch.nn import functional
 
@@ -42,12 +42,14 @@ TOOLS = {
 BIG = ["ernie-image-turbo"]
 # ERNIE has a part that rewrites prompts. It is left out, so that the prompts stay simple
 LEFT_OUT = {"ernie-image-turbo": {"pe": None, "pe_tokenizer": None}}
+# Only its own class can leave parts out. The general class would load them anyway
+OWN_CLASS = {"ernie-image-turbo": ErnieImagePipeline}
 SIZE = 1024
 
 
-def read_with_tool(name: str, version: str, prompts: list[str], left_out: dict) -> list:
+def read_with_tool(loader: type, name: str, version: str, prompts: list, left_out: dict) -> list:
     """Turn the prompts into numbers with the text part of the tool."""
-    pipeline = DiffusionPipeline.from_pretrained(
+    pipeline = loader.from_pretrained(
         name, revision=version, torch_dtype=torch.bfloat16, transformer=None, vae=None, **left_out
     ).to("cuda")
     with torch.inference_mode():
@@ -126,12 +128,13 @@ def main() -> int:
     ][: options.count]
     name, version, settings = TOOLS[options.tool]
     left_out = LEFT_OUT.get(options.tool, {})
+    loader = OWN_CLASS.get(options.tool, DiffusionPipeline)
 
     # The whole tool does not fit on the GPU, so its three parts work one after the other.
     # Part 1 reads all prompts
     logger.info("[3.7] %s | reading %d prompts", options.tool, len(todo))
     use_fast_numbers()
-    numbers = read_with_tool(name, version, [prompt for _, _, prompt in todo], left_out)
+    numbers = read_with_tool(loader, name, version, [prompt for _, _, prompt in todo], left_out)
     empty_gpu()
     left = torch.cuda.memory_allocated() / 1e9
     logger.info("[3.7] %s | %.1f GB still used after reading", options.tool, left)
@@ -143,7 +146,7 @@ def main() -> int:
         quant_kwargs={"load_in_8bit": True},
         components_to_quantize=["transformer"],
     )
-    pipeline = DiffusionPipeline.from_pretrained(
+    pipeline = loader.from_pretrained(
         name,
         revision=version,
         torch_dtype=torch.bfloat16,
