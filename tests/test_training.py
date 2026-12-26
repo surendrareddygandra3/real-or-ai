@@ -4,12 +4,13 @@ import pytest
 import torch
 from PIL import Image
 from torch import nn
+from torchvision.transforms.v2 import functional
 
 from src.common.config import IMAGE_SIZE
 from src.models import MODEL_CLASSES, create_model
 from src.models.files import load_model, save_model
 from src.training import engine
-from src.training.dataset import PreparedImages
+from src.training.dataset import MEAN, STD, PreparedImages, normalise
 from src.training.engine import Settings
 
 
@@ -59,6 +60,14 @@ def test_images_have_the_right_shape_and_label(data):
     assert image.shape == (3, IMAGE_SIZE, IMAGE_SIZE)
     assert label == 1.0  # orange = AI
     assert PreparedImages(data, "train", training=False)[0][1] == 0.0
+
+
+def test_numbers_are_the_ones_the_pretrained_network_expects():
+    images = torch.randint(0, 256, (2, 3, 8, 8), dtype=torch.uint8)
+    expected = functional.normalize(
+        functional.to_dtype(images, torch.float32, scale=True), MEAN, STD
+    )
+    assert torch.allclose(normalise(images), expected, atol=1e-6)
 
 
 def test_damaged_images_differ_only_when_asked(data):
@@ -117,7 +126,7 @@ def test_learning_speed_waits_when_a_step_is_skipped(start_scale, skipped):
     schedule = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda step: 1 / (step + 1))
     scaler = torch.amp.GradScaler("cpu", init_scale=start_scale)
     before = model.head.weight.clone()
-    loader = [(torch.ones(2, 3, IMAGE_SIZE, IMAGE_SIZE) * 100, torch.tensor([0.0, 1.0]))]
+    loader = [(torch.ones(2, 3, IMAGE_SIZE, IMAGE_SIZE) * 6000, torch.tensor([0.0, 1.0]))]
 
     engine.train_one_round(loader, model, optimizer, schedule, scaler, "cpu")
 

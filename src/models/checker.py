@@ -10,7 +10,7 @@ from torch import nn
 
 from src.data.prepare import load_image, make_square, to_jpeg
 from src.models.files import load_model
-from src.training.dataset import make_transform
+from src.training.dataset import make_transform, normalise
 
 
 @dataclass(frozen=True)
@@ -30,7 +30,8 @@ def prepare_photo(path: Path) -> torch.Tensor:
     """Prepare a photo in exactly the same way as the training images."""
     jpeg = to_jpeg(make_square(load_image(path)))
     with Image.open(BytesIO(jpeg)) as image:
-        return make_transform(training=False)(image.convert("RGB")).unsqueeze(0)
+        pixels = make_transform(training=False)(image.convert("RGB"))
+    return normalise(pixels).unsqueeze(0)
 
 
 @torch.inference_mode()

@@ -19,7 +19,7 @@ from src.common.config import SEED
 from src.common.logger import get_logger
 from src.models import create_model
 from src.models.files import save_model, save_safely
-from src.training.dataset import PreparedImages
+from src.training.dataset import PreparedImages, normalise
 
 logger = get_logger(__name__)
 
@@ -141,7 +141,7 @@ def train_one_round(
     measure = nn.BCEWithLogitsLoss()
     total = 0.0
     for step, (images, labels) in enumerate(loader, start=1):
-        images = images.to(device, non_blocking=True)
+        images = normalise(images.to(device, non_blocking=True))
         labels = labels.to(device, dtype=torch.float32, non_blocking=True)
         with torch.autocast(device, enabled=scaler.is_enabled()):
             loss = measure(model(images), labels)
@@ -174,7 +174,7 @@ def evaluate(model: nn.Module, loader: DataLoader, device: str) -> dict[str, flo
     scores, labels = [], []
     for images, batch_labels in loader:
         with torch.autocast(device, enabled=device == "cuda"):
-            scores.append(model(images.to(device)).float().cpu())
+            scores.append(model(normalise(images.to(device))).float().cpu())
         labels.append(batch_labels.float())
     all_scores, all_labels = torch.cat(scores), torch.cat(labels)
     answers = (all_scores > 0).int().numpy()  # above 0 means AI

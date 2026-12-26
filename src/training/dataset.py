@@ -19,7 +19,7 @@ STD = (0.229, 0.224, 0.225)
 
 
 def make_transform(training: bool, damaged: bool = False) -> v2.Compose:
-    """Return the steps that turn an image into numbers for the models.
+    """Return the steps that cut an image and turn it into whole numbers from 0 to 255.
 
     damaged=True gives random damage in training, and otherwise always the same damage.
     """
@@ -31,9 +31,17 @@ def make_transform(training: bool, damaged: bool = False) -> v2.Compose:
     if damaged:
         # After cutting, because a smaller picture is damaged faster
         steps.append(damage_randomly if training else damage_for_checking)
-    return v2.Compose(
-        [*steps, v2.ToImage(), v2.ToDtype(torch.float32, scale=True), v2.Normalize(MEAN, STD)]
-    )
+    return v2.Compose([*steps, v2.ToImage()])
+
+
+def normalise(images: torch.Tensor) -> torch.Tensor:
+    """Change whole numbers from 0 to 255 into the numbers that EfficientNet-B0 expects.
+
+    Done after loading, because a GPU does this much faster than the processor.
+    """
+    mean = torch.tensor(MEAN, device=images.device).view(3, 1, 1)
+    spread = torch.tensor(STD, device=images.device).view(3, 1, 1)
+    return (images.float() / 255 - mean) / spread
 
 
 class PreparedImages(Dataset):
@@ -64,7 +72,7 @@ class PreparedImages(Dataset):
         return len(self.items)
 
     def __getitem__(self, position: int) -> tuple[torch.Tensor, float]:
-        """Return one image as numbers, and its label: 1 = AI, 0 = real."""
+        """Return one image as whole numbers, and its label: 1 = AI, 0 = real."""
         file_name, label = self.items[position]
         with Image.open(self.folder / file_name) as image:
             return self.transform(image.convert("RGB")), label
