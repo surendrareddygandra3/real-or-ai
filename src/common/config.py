@@ -13,6 +13,7 @@ LEFT_OUT_FILE = DATA_DIR / "left_out.csv"  # bad images, each with a reason
 PREPARED_FILE = PREPARED_DIR / "images.csv"  # lists the prepared images and their groups
 MEASUREMENTS_FILE = DATA_DIR / "measurements.csv"  # sharpness, colours and more
 DESCRIPTIONS_FILE = DATA_DIR / "descriptions.npz"  # what CLIP sees in each image
+REAL_LIFE_DIR = DATA_DIR / "real-life"  # own photos and new AI images, private
 UPLOAD_DIR = DATA_DIR / "upload"  # zip files for Kaggle
 DOWNLOAD_DIR = DATA_DIR / "download"  # collection files, removed after use
 MODELS_DIR = PROJECT_ROOT / "models"

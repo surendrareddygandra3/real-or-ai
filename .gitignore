@@ -12,6 +12,8 @@ data/prepared/*
 data/upload/
 data/download/
 data/trial/
+# Private photos: never on GitHub
+data/real-life/
 data/measurements.csv
 data/descriptions.npz
 !data/original/.gitkeep
