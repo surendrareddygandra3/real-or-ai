@@ -17,6 +17,15 @@ def test_model_gives_one_score_per_image_and_can_learn(name):
     assert without_gradient == []
 
 
+@pytest.mark.parametrize("name", MODEL_CLASSES)
+def test_last_layer_starts_small(name):
+    # Large start values make a new model very sure of wrong answers
+    model = create_model(name, pretrained=False)
+    last_layer = [module for module in model.modules() if isinstance(module, torch.nn.Linear)][-1]
+    assert last_layer.out_features == 1
+    assert last_layer.weight.abs().max() < 0.1
+
+
 def test_unknown_model_is_refused():
     with pytest.raises(ValueError, match="Unknown model 'vgg'"):
         create_model("vgg")

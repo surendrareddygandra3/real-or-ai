@@ -9,6 +9,8 @@ DATA_DIR = PROJECT_ROOT / "data"
 ORIGINAL_DIR = DATA_DIR / "original"
 PREPARED_DIR = DATA_DIR / "prepared"
 SOURCES_FILE = DATA_DIR / "sources.csv"
+PREPARED_FILE = PREPARED_DIR / "images.csv"  # lists the prepared images and their groups
+UPLOAD_DIR = DATA_DIR / "upload"  # zip files for Kaggle
 MODELS_DIR = PROJECT_ROOT / "models"
 RESULTS_DIR = PROJECT_ROOT / "results"
 LOGS_DIR = PROJECT_ROOT / "logs"
@@ -18,3 +20,9 @@ SOURCES_COLUMNS = ["file_name", "label", "source_or_tool", "link", "licence"]
 
 # Both models take square images of this width and height, in pixels
 IMAGE_SIZE = 224
+
+# Prepared images are a little bigger, so that training can crop them in different places
+PREPARED_SIZE = 256
+
+# Start value for random choices, so that every run gives the same result
+SEED = 42
