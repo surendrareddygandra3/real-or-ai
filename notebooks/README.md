@@ -1,10 +1,11 @@
 # Notebooks
 
-Kaggle notebooks for training on the free GPU. They call the code in `src/`, so the logic stays in one place.
+Kaggle notebooks for work that needs the free GPU. They call the code in `src/`, so the logic stays in one place.
 
 | Notebook | Used in | What it does |
 |---|---|---|
 | `small_trial.ipynb` | Phase 2 | Trains both models for 3 rounds with 500 images |
+| `real_life_images.ipynb` | Phase 3 | Makes the 100 AI images of the real-life set |
 
 ## Run the small trial
 

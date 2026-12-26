@@ -63,6 +63,7 @@ powershell -ExecutionPolicy Bypass -File scripts\run_checks.ps1
 - [Git workflow](docs/git-workflow.md): branches, commits and merge requests
 - [Logging](docs/logging.md): where the logs are and how to read them
 - [Dataset](data/README.md): the 20,000 images, their sources and licences
+- [Dataset report](docs/dataset-report.md): counts, charts, examples and limits
 - [Trial notes](docs/trial-notes.md): problems found in the small trial
 
 ## Phases
