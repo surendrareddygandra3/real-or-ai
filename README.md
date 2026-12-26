@@ -44,7 +44,7 @@ The last command should end with `Setup OK`.
 
 ## Check a photo
 
-Put the trained models in `models/trial/` first. This shows the answer of both models and the time they took:
+Put the trained models `cnn.pt` and `hybrid.pt` in `models/` first. This shows the answer of both models and the time they took:
 
 ```powershell
 .venv\Scripts\python -m scripts.check_photo photo.jpg
