@@ -58,7 +58,8 @@ def test_real_and_ai_image_of_one_scene_share_a_group():
 
 
 def test_images_become_square_and_small_ones_are_refused():
-    assert make_square(pattern()).size == (256, 256)
+    assert make_square(pattern()).size == (384, 384)
+    assert make_square(pattern(size=(256, 300))).size == (384, 384)
     with pytest.raises(ValueError, match="too small"):
         make_square(pattern(size=(640, 200)))
 
@@ -99,11 +100,11 @@ def test_every_prepared_file_gets_the_same_form(tmp_path, monkeypatch):
 
 def test_file_with_another_form_is_noticed(tmp_path):
     path = tmp_path / "x.jpg"
-    pattern(size=(256, 256)).save(path, quality=80)
+    pattern(size=(384, 384)).save(path, quality=80)
     assert find_file_problem(path) == "wrong JPG quality"
-    pattern(size=(256, 256)).save(path, quality=95, subsampling=0, comment=b"made by a tool")
+    pattern(size=(384, 384)).save(path, quality=95, subsampling=0, comment=b"made by a tool")
     assert "hidden data" in find_file_problem(path)
-    pattern(size=(300, 256)).save(path)
+    pattern(size=(400, 384)).save(path)
     assert "wrong form" in find_file_problem(path)
 
 

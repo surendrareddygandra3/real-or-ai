@@ -24,7 +24,7 @@ class HybridDetector(nn.Module):
         self.backbone = timm.create_model(
             BACKBONE, pretrained=pretrained, num_classes=0, global_pool=""
         )
-        # The CNN shrinks the image 32 times: 224 / 32 = 7, so 7 x 7 = 49 pieces
+        # The CNN shrinks the image 32 times: 320 / 32 = 10, so 10 x 10 = 100 pieces
         num_pieces = (IMAGE_SIZE // 32) ** 2
 
         # Make each piece smaller, so the Transformer stays light
@@ -50,7 +50,7 @@ class HybridDetector(nn.Module):
 
     def forward(self, images: torch.Tensor) -> torch.Tensor:
         """Return one score per image, with shape (batch,)."""
-        features = self.reduce(self.backbone(images))  # (batch, embed_dim, 7, 7)
-        pieces = features.flatten(2).transpose(1, 2)  # (batch, 49, embed_dim)
+        features = self.reduce(self.backbone(images))  # (batch, embed_dim, 10, 10)
+        pieces = features.flatten(2).transpose(1, 2)  # (batch, 100, embed_dim)
         pieces = self.transformer(pieces + self.position)  # every piece sees all the others
         return self.head(pieces.mean(dim=1)).squeeze(1)  # average the pieces, then score

@@ -2,7 +2,7 @@ import numpy as np
 from PIL import Image
 
 from src.data.drawings import DRAWING, PHOTO, drawing_scores
-from src.data.quality import find_reason, measure
+from src.data.quality import find_reason, fine_detail, measure
 
 
 def noise(low=60, high=200, size=256):
@@ -49,3 +49,10 @@ def test_image_that_matches_a_drawing_sentence_gets_a_high_score():
     scores = drawing_scores(np.stack([photo, drawing]), sentences)
     assert scores[0] < 0.01
     assert scores[1] > 0.99
+
+
+def test_enlarged_photos_have_weaker_finest_details():
+    sharp = Image.fromarray(noise())
+    enlarged = sharp.resize((128, 128)).resize((256, 256), Image.Resampling.BICUBIC)
+    assert len(fine_detail(sharp)) == 16
+    assert fine_detail(enlarged)[-1] < fine_detail(sharp)[-1] - 1

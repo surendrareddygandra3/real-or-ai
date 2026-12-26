@@ -10,7 +10,7 @@ from concurrent.futures import ProcessPoolExecutor
 import cv2
 from PIL import Image
 
-from src.common.config import MEASUREMENTS_FILE, ORIGINAL_DIR
+from src.common.config import MEASUREMENTS_FILE, ORIGINAL_DIR, SMALL_SIZE
 from src.common.logger import get_logger, setup_logging
 from src.data.prepare import fingerprint, load_image, make_square
 from src.data.quality import measure
@@ -24,7 +24,7 @@ WORKERS = 4
 def measure_file(file_name: str) -> dict:
     """Open one image and measure its prepared form. A damaged image gets only a problem."""
     try:
-        image = make_square(load_image(ORIGINAL_DIR / file_name))
+        image = make_square(load_image(ORIGINAL_DIR / file_name), SMALL_SIZE)
     except (OSError, ValueError, Image.DecompressionBombError) as error:
         return {"file_name": file_name, "problem": str(error)}
     return {"file_name": file_name, "fingerprint": f"{fingerprint(image):016x}", **measure(image)}

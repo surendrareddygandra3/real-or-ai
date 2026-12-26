@@ -32,7 +32,9 @@ CLUES = {
     "contrast": "Contrast",
     "brightness": "Brightness",
     "colour": "Colour",
-    "all": "All together",
+    "all": "All five together",
+    "fine_detail": "Fine detail",
+    "fine_detail_in_training": "Fine detail, in training",
 }
 
 # Only photos whose licence allows showing them. The report names the photographers.
@@ -105,7 +107,7 @@ def chart_images(rows: list[dict[str, str]]):
 
 def chart_cheat_test(rows: list[dict[str, str]]):
     """Chart of how well simple numbers can guess, next to the line of pure guessing."""
-    figure, axes = plt.subplots(1, 2, figsize=(9, 2.7), sharey=True)
+    figure, axes = plt.subplots(1, 2, figsize=(9, 3.3), sharey=True)
     for axis, split in zip(axes, ("test", "hidden"), strict=True):
         bars = axis.barh(
             [CLUES[row["clue"]] for row in rows],
@@ -117,8 +119,8 @@ def chart_cheat_test(rows: list[dict[str, str]]):
         clean(axis, SPLITS[split])
         axis.set_xlim(0, 100)
         axis.axvline(50, color=SOFT_TEXT, linewidth=1.5, linestyle=(0, (4, 3)))
-        axis.text(51, 5.75, "50 = guessing", fontsize=8.5, color=SOFT_TEXT, va="center")
-        axis.set_ylim(6.1, -0.6)
+        axis.text(51, 7.75, "50 = guessing", fontsize=8.5, color=SOFT_TEXT, va="center")
+        axis.set_ylim(8.1, -0.6)
     return figure
 
 

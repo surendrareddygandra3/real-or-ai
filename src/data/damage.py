@@ -9,8 +9,10 @@ from io import BytesIO
 import numpy as np
 from PIL import Image, ImageFilter
 
-# How often each kind of damage is used in training. An image can get none, or several
-CHANCES = {"resize": 0.3, "blur": 0.2, "noise": 0.15, "compress": 0.5}
+# How often each kind of damage is used in training. Every image is resized, because the real
+# photos of the collections were enlarged before we got them. Their finest details are weaker,
+# and without this step a model would learn "fine details = AI"
+CHANCES = {"resize": 1.0, "blur": 0.2, "noise": 0.15, "compress": 0.9}
 
 
 def resize(image: Image.Image, scale: float) -> Image.Image:
@@ -42,17 +44,17 @@ def compress(image: Image.Image, quality: int) -> Image.Image:
 
 
 def damage_randomly(image: Image.Image, chooser: random.Random | None = None) -> Image.Image:
-    """Return the image with random damage, or without any. Used only in training."""
+    """Return the image with random damage. Used only in training."""
     chooser = chooser or random
     if chooser.random() < CHANCES["resize"]:
-        image = resize(image, chooser.uniform(0.5, 0.95))
+        image = resize(image, chooser.uniform(0.5, 1.0))
     if chooser.random() < CHANCES["blur"]:
         image = blur(image, chooser.uniform(0.3, 1.5))
     if chooser.random() < CHANCES["noise"]:
         image = add_noise(image, chooser.uniform(2, 10), chooser.getrandbits(32))
     # Last, because apps compress a photo after everything else
     if chooser.random() < CHANCES["compress"]:
-        image = compress(image, chooser.randint(40, 95))
+        image = compress(image, chooser.randint(40, 98))
     return image
 
 

@@ -34,7 +34,7 @@ def main() -> int:
     """Prepare all images that the cleaning step kept."""
     setup_logging("prepare_images")
     names = [source.file_name for source in read_good_sources()]
-    logger.info("[3.4] Preparing %d images", len(names))
+    logger.info("[4.1] Preparing %d images", len(names))
     # Only folders made by an earlier run are removed. The originals are never changed
     for label in LABELS:
         shutil.rmtree(PREPARED_DIR / label, ignore_errors=True)
@@ -46,13 +46,13 @@ def main() -> int:
         for done, (name, problem) in enumerate(zip(names, results, strict=True), start=1):
             if problem:
                 problems += 1
-                logger.error("[3.4] Problem with %s: %s", name, problem)
+                logger.error("[4.1] Problem with %s: %s", name, problem)
             if done % 2000 == 0 or done == len(names):
-                logger.info("[3.4] %d of %d images", done, len(names))
+                logger.info("[4.1] %d of %d images", done, len(names))
 
     files = sum(1 for label in LABELS for _ in (PREPARED_DIR / label).iterdir())
     logger.info(
-        "[3.4] Finished: %d files, all %d x %d JPG, %d problems",
+        "[4.1] Finished: %d files, all %d x %d JPG, %d problems",
         files,
         PREPARED_SIZE,
         PREPARED_SIZE,

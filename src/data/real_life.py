@@ -6,6 +6,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from src.common.config import SMALL_SIZE
 from src.data.prepare import fingerprint, load_image, make_square
 
 PHONE_TYPES = (
@@ -59,7 +60,7 @@ def list_files(folder: Path) -> list[Path]:
 def read_fingerprint(path: Path) -> tuple[int | None, str | None]:
     """Return the fingerprint of an image, or the reason why it cannot be used."""
     try:
-        return fingerprint(make_square(load_image(path))), None
+        return fingerprint(make_square(load_image(path), SMALL_SIZE)), None
     except (OSError, ValueError, Image.DecompressionBombError) as error:
         if path.suffix.lower() in {".heic", ".heif"}:
             return None, "iPhone format (HEIC), please save it as JPG"

@@ -34,10 +34,9 @@ def test_random_damage_can_be_repeated(photo):
     assert np.array_equal(np.asarray(first), np.asarray(second))
 
 
-def test_some_images_stay_undamaged(photo):
-    results = [damage.damage_randomly(photo, random.Random(seed)) for seed in range(100)]
-    same = sum(np.array_equal(np.asarray(image), np.asarray(photo)) for image in results)
-    assert 5 < same < 50
+def test_every_training_image_is_damaged_in_another_way(photo):
+    results = {damage.damage_randomly(photo, random.Random(n)).tobytes() for n in range(20)}
+    assert len(results | {photo.tobytes()}) == 21
 
 
 def test_checking_damage_is_always_the_same(photo):

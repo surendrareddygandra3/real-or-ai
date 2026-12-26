@@ -12,7 +12,7 @@ import open_clip
 import torch
 from torch.utils.data import DataLoader, Dataset
 
-from src.common.config import DESCRIPTIONS_FILE, ORIGINAL_DIR
+from src.common.config import DESCRIPTIONS_FILE, ORIGINAL_DIR, SMALL_SIZE
 from src.common.logger import get_logger, setup_logging
 from src.data.drawings import MODEL
 from src.data.prepare import load_image, make_square
@@ -37,7 +37,9 @@ class Images(Dataset):
 
     def __getitem__(self, position: int) -> torch.Tensor:
         """Return one image."""
-        return self.transform(make_square(load_image(ORIGINAL_DIR / self.names[position])))
+        return self.transform(
+            make_square(load_image(ORIGINAL_DIR / self.names[position]), SMALL_SIZE)
+        )
 
 
 @torch.inference_mode()

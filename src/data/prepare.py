@@ -11,7 +11,7 @@ import imagehash
 import numpy as np
 from PIL import Image, ImageOps, JpegImagePlugin
 
-from src.common.config import PREPARED_SIZE, SEED
+from src.common.config import PREPARED_SIZE, SEED, SMALL_SIZE
 from src.data.sources import Source
 
 SPLITS = {"train": 0.70, "validation": 0.15, "test": 0.15}
@@ -33,9 +33,10 @@ def load_image(path: Path) -> Image.Image:
 
 
 def make_square(image: Image.Image, size: int = PREPARED_SIZE) -> Image.Image:
-    """Keep the middle square and resize it. Too-small images are refused, not stretched."""
-    if min(image.size) < size:
-        raise ValueError(f"too small: {image.width} x {image.height}, needs {size} x {size}")
+    """Keep the middle square and resize it. Too-small images are refused."""
+    if min(image.size) < SMALL_SIZE:
+        needed = f"{SMALL_SIZE} x {SMALL_SIZE}"
+        raise ValueError(f"too small: {image.width} x {image.height}, needs {needed}")
     return ImageOps.fit(image, (size, size), Image.Resampling.LANCZOS)
 
 

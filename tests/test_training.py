@@ -5,6 +5,7 @@ import torch
 from PIL import Image
 from torch import nn
 
+from src.common.config import IMAGE_SIZE
 from src.models import MODEL_CLASSES, create_model
 from src.models.files import load_model, save_model
 from src.training import engine
@@ -35,7 +36,7 @@ def data(tmp_path):
         for number in range(count):
             label, colour = (("real", "navy"), ("ai", "orange"))[number % 2]
             name = f"{split}/{number}.jpg"
-            Image.new("RGB", (256, 256), colour).save(folder / name)
+            Image.new("RGB", (384, 384), colour).save(folder / name)
             rows.append([name, label, "test", str(number), split])
     with (folder / "images.csv").open("w", newline="") as file:
         csv.writer(file).writerows(
@@ -55,14 +56,14 @@ def settings(**changes):
 
 def test_images_have_the_right_shape_and_label(data):
     image, label = PreparedImages(data, "train", training=True)[1]
-    assert image.shape == (3, 224, 224)
+    assert image.shape == (3, IMAGE_SIZE, IMAGE_SIZE)
     assert label == 1.0  # orange = AI
     assert PreparedImages(data, "train", training=False)[0][1] == 0.0
 
 
 def test_damaged_images_differ_only_when_asked(data):
     # Damage changes a picture with details, so give the first image some
-    Image.effect_noise((256, 256), 80).convert("RGB").save(data / "validation/0.jpg")
+    Image.effect_noise((384, 384), 80).convert("RGB").save(data / "validation/0.jpg")
     clean, damaged, again = (
         PreparedImages(data, "validation", training=False, damaged=choice)[0][0]
         for choice in (False, True, True)
@@ -116,7 +117,7 @@ def test_learning_speed_waits_when_a_step_is_skipped(start_scale, skipped):
     schedule = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda step: 1 / (step + 1))
     scaler = torch.amp.GradScaler("cpu", init_scale=start_scale)
     before = model.head.weight.clone()
-    loader = [(torch.ones(2, 3, 224, 224) * 100, torch.tensor([0.0, 1.0]))]
+    loader = [(torch.ones(2, 3, IMAGE_SIZE, IMAGE_SIZE) * 100, torch.tensor([0.0, 1.0]))]
 
     engine.train_one_round(loader, model, optimizer, schedule, scaler, "cpu")
 
@@ -154,7 +155,7 @@ def test_saved_model_gives_the_same_answers(tmp_path):
     model = create_model("hybrid", pretrained=False).eval()
     save_model(tmp_path / "hybrid.pt", "hybrid", model, {"f1": 0.5})
     loaded, details = load_model(tmp_path / "hybrid.pt")
-    images = torch.rand(1, 3, 224, 224)
+    images = torch.rand(1, 3, IMAGE_SIZE, IMAGE_SIZE)
     with torch.inference_mode():
         assert torch.equal(model(images), loaded(images))
     assert details == {"f1": 0.5}

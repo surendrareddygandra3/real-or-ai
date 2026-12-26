@@ -15,7 +15,13 @@ import open_clip
 import torch
 from PIL import Image
 
-from src.common.config import DESCRIPTIONS_FILE, LEFT_OUT_FILE, MEASUREMENTS_FILE, ORIGINAL_DIR
+from src.common.config import (
+    DESCRIPTIONS_FILE,
+    LEFT_OUT_FILE,
+    MEASUREMENTS_FILE,
+    ORIGINAL_DIR,
+    SMALL_SIZE,
+)
 from src.common.logger import get_logger, setup_logging
 from src.data.balance import find_extra
 from src.data.drawings import DRAWING, MODEL, PHOTO, drawing_scores
@@ -64,7 +70,7 @@ def main() -> int:
 
     @lru_cache(maxsize=2000)  # one image can be compared with many others
     def open_small(position: int) -> Image.Image:
-        return make_square(load_image(ORIGINAL_DIR / good[position])).resize((32, 32))
+        return make_square(load_image(ORIGINAL_DIR / good[position]), SMALL_SIZE).resize((32, 32))
 
     copies = find_copies([int(numbers[name]["fingerprint"], 16) for name in good], open_small)
     left_out |= {good[copy]: f"copy of {good[kept]}" for copy, kept in copies.items()}

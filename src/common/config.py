@@ -26,10 +26,13 @@ DOCS_IMAGES_DIR = PROJECT_ROOT / "docs" / "images"  # pictures of the guides and
 SOURCES_COLUMNS = ["file_name", "label", "source_or_tool", "link", "licence"]
 
 # Both models take square images of this width and height, in pixels
-IMAGE_SIZE = 224
+IMAGE_SIZE = 320
 
 # Prepared images are a little bigger, so that training can crop them in different places
-PREPARED_SIZE = 256
+PREPARED_SIZE = 384
+
+# Images are cleaned and compared at this size. Smaller photos are refused
+SMALL_SIZE = 256
 
 # Start value for random choices, so that every run gives the same result
 SEED = 42
