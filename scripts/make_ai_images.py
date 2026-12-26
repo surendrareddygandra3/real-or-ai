@@ -4,6 +4,7 @@ Run from the project folder: python -m scripts.make_ai_images --tool flux2-klein
 """
 
 import argparse
+import gc
 import sys
 from pathlib import Path
 
@@ -32,6 +33,15 @@ TOOLS = {
 SIZE = 1024
 
 
+def read_with_tool(name: str, version: str, prompts: list[str]) -> list:
+    """Turn the prompts into numbers with the text part of the tool."""
+    pipeline = DiffusionPipeline.from_pretrained(
+        name, revision=version, torch_dtype=torch.bfloat16, transformer=None, vae=None
+    ).to("cuda")
+    with torch.inference_mode():
+        return [pipeline.encode_prompt(prompt, device="cuda")[0] for prompt in prompts]
+
+
 def main() -> int:
     """Make one image for every prompt. Images that already exist are skipped."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -44,20 +54,28 @@ def main() -> int:
     folder = options.output / options.tool
     folder.mkdir(parents=True, exist_ok=True)
     name, version, settings = TOOLS[options.tool]
-    logger.info("[3.7] Loading %s", name)
-    pipeline = DiffusionPipeline.from_pretrained(name, revision=version, torch_dtype=torch.bfloat16)
-    # The tool is bigger than the GPU memory, so only the part in use is on the GPU
+    # The whole tool does not fit on the GPU. So the text part reads all prompts first,
+    # leaves the GPU, and then the image part makes all images
+    logger.info("[3.7] %s | reading the prompts", options.tool)
+    numbers = read_with_tool(name, version, list(prompts.values()))
+    gc.collect()
+    torch.cuda.empty_cache()
+    logger.info("[3.7] %s | loading the image part", options.tool)
+    pipeline = DiffusionPipeline.from_pretrained(
+        name, revision=version, torch_dtype=torch.bfloat16, text_encoder=None, tokenizer=None
+    )
+    # Some image parts leave no room for the last step, so only the part in use is on the GPU
     pipeline.enable_model_cpu_offload()
     pipeline.set_progress_bar_config(disable=True)
 
-    for number, (file_name, prompt) in enumerate(prompts.items()):
+    for number, (file_name, prompt) in enumerate(zip(prompts, numbers, strict=True)):
         path = folder / f"{file_name}.png"
         if not path.exists():
             start = torch.Generator("cpu").manual_seed(SEED + number)
-            # The prompt is named, because the first input of some tools is an image
-            result = pipeline(prompt=prompt, height=SIZE, width=SIZE, generator=start, **settings)
-            image = result.images[0]
-            image.save(path)
+            result = pipeline(
+                prompt_embeds=prompt, height=SIZE, width=SIZE, generator=start, **settings
+            )
+            result.images[0].save(path)
         logger.info("[3.7] %s | %d of %d images", options.tool, number + 1, len(prompts))
     return 0
 
