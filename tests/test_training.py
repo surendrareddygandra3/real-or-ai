@@ -97,6 +97,22 @@ def test_stopped_training_continues_with_the_same_result(data, tiny, tmp_path, m
     assert all(torch.equal(full[name], continued[name]) for name in full)
 
 
+@pytest.mark.parametrize(("start_scale", "skipped"), [(2.0**127, True), (1.0, False)])
+def test_learning_speed_waits_when_a_step_is_skipped(start_scale, skipped):
+    # On a GPU, a step is skipped when the numbers get too big. A huge scale causes that here
+    model = TinyModel()
+    optimizer = torch.optim.SGD(model.parameters(), lr=1.0)
+    schedule = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda step: 1 / (step + 1))
+    scaler = torch.amp.GradScaler("cpu", init_scale=start_scale)
+    before = model.head.weight.clone()
+    loader = [(torch.ones(2, 3, 224, 224) * 100, torch.tensor([0.0, 1.0]))]
+
+    engine.train_one_round(loader, model, optimizer, schedule, scaler, "cpu")
+
+    assert torch.equal(before, model.head.weight) == skipped
+    assert optimizer.param_groups[0]["lr"] == (1.0 if skipped else 0.5)
+
+
 def test_continuing_with_other_settings_is_refused(data, tiny, tmp_path):
     engine.train(settings(epochs=1), data, tmp_path)
     with pytest.raises(ValueError, match="other settings"):

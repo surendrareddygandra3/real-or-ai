@@ -145,9 +145,13 @@ def train_one_round(
         scaler.unscale_(optimizer)
         # Very large changes can ruin the model, so they are cut
         nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+        scale_before = scaler.get_scale()
         scaler.step(optimizer)
         scaler.update()
-        schedule.step()
+        # A smaller scale means the step was skipped because its numbers were too big.
+        # The learning speed must then wait too
+        if scaler.get_scale() >= scale_before:
+            schedule.step()
 
         total += loss.item()
         if step % max(1, len(loader) // 4) == 0:
