@@ -12,7 +12,8 @@ from PIL import Image
 
 from src.common.config import ORIGINAL_DIR, PREPARED_DIR, PREPARED_SIZE
 from src.common.logger import get_logger, setup_logging
-from src.data.prepare import find_file_problem, load_image, make_square, prepared_name, save_image
+from src.data.photo import load_image, make_square
+from src.data.prepare import find_file_problem, prepared_name, save_image
 from src.data.sources import LABELS, read_good_sources
 
 logger = get_logger("scripts.prepare_images")

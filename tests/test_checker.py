@@ -3,7 +3,8 @@ import torch
 from PIL import Image
 from torch import nn
 
-from src.data.prepare import load_image, make_square, save_image
+from src.data.photo import load_image, make_square
+from src.data.prepare import save_image
 from src.models.checker import check, prepare_photo
 from src.training.dataset import make_transform, normalise
 

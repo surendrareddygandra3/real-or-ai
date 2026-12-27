@@ -16,7 +16,7 @@ from sklearn.metrics import balanced_accuracy_score
 from src.common.config import PREPARED_DIR, PREPARED_FILE, RESULTS_DIR, SEED
 from src.common.logger import get_logger, setup_logging
 from src.data.damage import damage_randomly
-from src.data.prepare import load_image
+from src.data.photo import load_image
 from src.data.quality import fine_detail, measure
 
 logger = get_logger("scripts.cheat_test")

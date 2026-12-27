@@ -18,7 +18,7 @@ from scripts.make_training_charts import COLOURS, GRID, NAMES, SOFT_TEXT, TEXT
 from src.common.config import DOCS_IMAGES_DIR, NEW_EXAM_DIR, NEW_EXAM_FILE, PREPARED_FILE
 from src.common.config import RESULTS_DIR as RESULTS
 from src.common.logger import get_logger, setup_logging
-from src.data.prepare import load_image, make_square
+from src.data.photo import load_image, make_square
 from src.evaluation.scores import f1_and_repeats, middle_range
 
 logger = get_logger("scripts.make_proof")

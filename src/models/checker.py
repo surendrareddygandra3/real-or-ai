@@ -1,6 +1,5 @@
 """Check one photo with the trained models."""
 
-from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
 
@@ -8,18 +7,11 @@ import torch
 from PIL import Image
 from torch import nn
 
-from src.data.prepare import load_image, make_square, to_jpeg
+from src.data.photo import load_image, make_square, to_jpeg
 from src.evaluation.confidence import CorrectedModel
+from src.light.checker import Answer, to_answer
 from src.models.files import load_model
 from src.training.dataset import make_transform, normalise
-
-
-@dataclass(frozen=True)
-class Answer:
-    """What one model says about a photo."""
-
-    label: str  # "ai" or "real"
-    confidence: float  # 0.5 = no idea, 1.0 = fully sure
 
 
 def load_models(folder: Path, names: list[str]) -> dict[str, nn.Module]:
@@ -47,7 +39,4 @@ def prepare_photo(path: Path) -> torch.Tensor:
 @torch.inference_mode()
 def check(model: nn.Module, photo: torch.Tensor) -> Answer:
     """Ask one model about a prepared photo."""
-    ai_chance = torch.sigmoid(model(photo)).item()
-    if ai_chance > 0.5:
-        return Answer("ai", ai_chance)
-    return Answer("real", 1 - ai_chance)
+    return to_answer(model(photo).item())

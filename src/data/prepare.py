@@ -9,44 +9,20 @@ from pathlib import Path
 
 import imagehash
 import numpy as np
-from PIL import Image, ImageOps, JpegImagePlugin
+from PIL import Image, JpegImagePlugin
 
-from src.common.config import PREPARED_SIZE, SEED, SMALL_SIZE
+from src.common.config import PREPARED_SIZE, SEED
+from src.data.photo import to_jpeg
 from src.data.sources import Source
 
 SPLITS = {"train": 0.70, "validation": 0.15, "test": 0.15}
 # Images of this tool are never used for training or for choosing a model. They show how
 # well the models find images of an AI tool that they do not know
 HIDDEN_TOOL = "Kandinsky 2.2"
-JPEG_QUALITY = 95
 BASIC_DETAILS = {"jfif", "jfif_version", "jfif_unit", "jfif_density"}
 # Fingerprints with at most this many different parts, out of 64, may belong to copies
 MAX_DIFFERENCE = 10
 MAX_PIXEL_DIFFERENCE = 14.5  # average difference of two small copies, from 0 to 255
-
-
-def load_image(path: Path) -> Image.Image:
-    """Open an image fully, turned the right way up and in normal colours."""
-    with Image.open(path) as image:
-        image.load()  # reads the whole file, so a damaged image fails here
-        return ImageOps.exif_transpose(image).convert("RGB")
-
-
-def make_square(image: Image.Image, size: int = PREPARED_SIZE) -> Image.Image:
-    """Keep the middle square and resize it. Too-small images are refused."""
-    if min(image.size) < SMALL_SIZE:
-        needed = f"{SMALL_SIZE} x {SMALL_SIZE}"
-        raise ValueError(f"too small: {image.width} x {image.height}, needs {needed}")
-    return ImageOps.fit(image, (size, size), Image.Resampling.LANCZOS)
-
-
-def to_jpeg(image: Image.Image) -> bytes:
-    """Turn every image into the same kind of JPG, so the file type cannot give the answer away."""
-    # A new image from the pixels only: no camera details or other hidden information
-    pixels = Image.fromarray(np.asarray(image))
-    file = BytesIO()
-    pixels.save(file, "JPEG", quality=JPEG_QUALITY, subsampling=0)
-    return file.getvalue()
 
 
 def save_image(image: Image.Image, path: Path) -> None:

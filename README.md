@@ -24,6 +24,7 @@ scripts/       Programs you run from the terminal
 src/           Main code
   common/      Shared settings, paths and logging
   data/        Collecting and preparing images
+  light/       Light models for the backend, without the training tools
   models/      Model 1 and Model 2
   training/    Training code
   evaluation/  Testing and comparing the models

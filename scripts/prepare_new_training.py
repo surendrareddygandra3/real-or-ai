@@ -30,8 +30,9 @@ from src.common.logger import get_logger, setup_logging
 from src.data.drawings import DRAWING, MODEL, PHOTO, drawing_scores
 from src.data.new_training import choose_photos, choose_some, remove_copies, split_rows
 from src.data.phone_files import photo_name
+from src.data.photo import load_image, make_square
 from src.data.photo_types import NOT_PHOTOS, SENTENCES, find_type
-from src.data.prepare import fingerprint, load_image, make_square, save_image
+from src.data.prepare import fingerprint, save_image
 from src.data.quality import find_reason, measure
 from src.data.real_life import SHARED, list_files, read_fingerprint
 

@@ -4,14 +4,13 @@ import pytest
 from PIL import Image
 
 import scripts.prepare_images as prepare_images
+from src.data.photo import load_image, make_square
 from src.data.prepare import (
     HIDDEN_TOOL,
     find_copies,
     find_file_problem,
     find_hidden_groups,
     fingerprint,
-    load_image,
-    make_square,
     prepared_name,
     save_image,
     split_groups,

@@ -7,7 +7,7 @@ import sys
 
 from src.common.config import REAL_LIFE_DIR
 from src.common.logger import get_logger, setup_logging
-from src.data.prepare import load_image
+from src.data.photo import load_image
 from src.data.real_life import (
     FOLDERS,
     SHARED,
