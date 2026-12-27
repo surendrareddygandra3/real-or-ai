@@ -12,7 +12,7 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 
-from backend import photo_check
+from backend import important_areas, photo_check
 from src.common.config import LIGHT_MODELS_DIR
 from src.common.logger import get_logger, setup_logging
 from src.light.checker import LightModel, load_light_models
@@ -37,6 +37,7 @@ def create_app(models: dict[str, LightModel] | None = None) -> FastAPI:
 
     app = FastAPI(title="Real or AI", version="0.1.0", lifespan=start_and_stop)
     app.include_router(photo_check.router)
+    app.include_router(important_areas.router)
 
     @app.get("/api/health", tags=["Server"], summary="Is the server ready?")
     def health() -> dict[str, str]:

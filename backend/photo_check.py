@@ -1,16 +1,19 @@
 """Receive a photo, ask both models, and send back the main answer and both answers."""
 
 import time
+from dataclasses import dataclass
 from io import BytesIO
 from typing import Annotated, Literal
 
+import numpy as np
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from PIL import Image
 from pydantic import BaseModel, Field
 
 from src.common.config import SMALL_SIZE
 from src.common.logger import get_logger
-from src.light.checker import Answer, LightModel, prepare_pixels
+from src.data.photo import load_image
+from src.light.checker import Answer, prepare_image
 from src.light.main_answer import BEST_MODEL, find_main_answer
 
 logger = get_logger(__name__)
@@ -51,17 +54,33 @@ class PhotoCheck(BaseModel):
     milliseconds: int = Field(description="How long the check took")
 
 
-def check_photo(content: bytes, models: dict[str, LightModel]) -> dict[str, Answer]:
-    """Prepare the photo once and ask every model. Raises HTTPException for a wrong file."""
-    if len(content) > MOST_MEGABYTES * 1024 * 1024:
-        raise HTTPException(413, TOO_BIG)
+@dataclass(frozen=True)
+class PreparedPhoto:
+    """A photo that is ready for the models."""
+
+    pixels: np.ndarray
+    size: tuple[int, int]  # width and height of the whole photo
+    kilobytes: int
+
+
+def read_photo(photo: UploadFile) -> PreparedPhoto:
+    """Read and prepare the photo of a user. Raises HTTPException for a wrong file."""
+    # One byte more than allowed is enough to see that the file is too big
+    content = photo.file.read(MOST_MEGABYTES * 1024 * 1024 + 1)
+    kilobytes = len(content) // 1024
     try:
-        pixels = prepare_pixels(BytesIO(content))
-    except ValueError as error:  # the only rule of our own is the smallest size
-        raise HTTPException(422, TOO_SMALL if "too small" in str(error) else NOT_A_PHOTO) from error
-    except (OSError, SyntaxError, Image.DecompressionBombError) as error:
-        raise HTTPException(422, NOT_A_PHOTO) from error
-    return {kind: model.check(pixels) for kind, model in models.items()}
+        if len(content) > MOST_MEGABYTES * 1024 * 1024:
+            raise HTTPException(413, TOO_BIG)
+        try:
+            image = load_image(BytesIO(content))
+        except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
+            raise HTTPException(422, NOT_A_PHOTO) from error
+        if min(image.size) < SMALL_SIZE:
+            raise HTTPException(422, TOO_SMALL)
+    except HTTPException as error:
+        logger.info("Refused a file of %d KB: %s", kilobytes, error.detail)
+        raise
+    return PreparedPhoto(prepare_image(image), image.size, kilobytes)
 
 
 def make_result(answers: dict[str, Answer], milliseconds: int) -> PhotoCheck:
@@ -92,16 +111,11 @@ def make_result(answers: dict[str, Answer], milliseconds: int) -> PhotoCheck:
 def create_check(photo: Annotated[UploadFile, File()], request: Request) -> PhotoCheck:
     """Return the main answer and both model answers for one photo."""
     start = time.perf_counter()
-    # One byte more than allowed is enough to see that the file is too big
-    content = photo.file.read(MOST_MEGABYTES * 1024 * 1024 + 1)
-    try:
-        answers = check_photo(content, request.app.state.models)
-    except HTTPException as error:
-        logger.info("Refused a file of %d KB: %s", len(content) // 1024, error.detail)
-        raise
+    prepared = read_photo(photo)
+    answers = {k: model.check(prepared.pixels) for k, model in request.app.state.models.items()}
     result = make_result(answers, round((time.perf_counter() - start) * 1000))
     # The name of the file can be private, so it is not in the log
     text = ", ".join(f"{a.name} {a.answer} {a.confidence:.0%}" for a in result.answers)
-    size, spent = len(content) // 1024, result.milliseconds
+    size, spent = prepared.kilobytes, result.milliseconds
     logger.info("Checked a photo of %d KB in %d ms: %s | %s", size, spent, result.main.answer, text)
     return result
