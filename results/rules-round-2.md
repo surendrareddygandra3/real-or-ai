@@ -185,3 +185,61 @@ Written on 27 December 2026, **before any model saw the new exam**. The rules ab
 - **"Not sure" rule:** the confidence of the new models was corrected with the validation images, as in the first round (`confidence-round-2.csv`). This never changes an answer.
 - **Rehearsal:** first the program runs with the first real-life set. The old models must give the scores that we know already. The scores of the new models there are a second use and decide nothing.
 - The exam runs on the laptop, because the first real-life test also ran there.
+
+## Result of the new exam
+
+Added on 27 December 2026. The exam ran once, without a problem. In the rehearsal before it, the old models gave exactly the scores that we knew already.
+
+**The 400 images as they are** (these decide)
+
+| | Old model | New model | Change | 95% range of the change |
+|---|---|---|---|---|
+| **Model 1, the best model** | 66.9 | **80.6** | **+13.8** | +9.6 to +17.9 |
+| Model 2 | 68.5 | 76.1 | +7.6 | +3.7 to +11.7 |
+
+**Compressed copies of the same images**
+
+| | Old model | New model | Change | 95% range of the change |
+|---|---|---|---|---|
+| Model 1 | 65.0 | 80.1 | +15.1 | +11.0 to +19.4 |
+| Model 2 | 67.7 | 76.8 | +9.1 | +4.9 to +13.4 |
+
+**What the rules say**
+
+| Rule | Result |
+|---|---|
+| Target: 80 or more with the best model | **Reached: 80.6.** The range is 76.4 to 84.4, so with other images it can also be a little below 80 |
+| The best new model beats the best old one, and the range is above 0 | **Yes: +13.8.** On this exam the old Model 2 was a little better than the old Model 1. The new Model 1 beats it too: +12.2 (range +8.3 to +16.2) |
+| Point 3 is still true for the final trainings | **Yes:** -0.7 on old images, at most -1 allowed |
+
+So the new models may go into the app.
+
+**Model 1 and Model 2:** on this exam the new Model 1 is 4.6 points better than the new Model 2 (range +1.3 to +8.0). With the compressed copies the difference is 3.3 (range 0.0 to +6.6).
+
+**Right answers for each kind of image**
+
+| | Images | Model 1, old | Model 1, new | Model 2, old | Model 2, new |
+|---|---|---|---|---|---|
+| Real phone photos | 200 | 74% | 89% | 79% | 85% |
+| ERNIE-Image-Turbo | 100 | 68% | 80% | 70% | 77% |
+| Seedream 4.5 | 50 | 66% | 76% | 64% | 74% |
+| Krea 2 Turbo | 50 | 40% | 56% | 32% | 42% |
+
+**The answer of the app**, with both models and the "Not sure" rule
+
+| | Old models | New models |
+|---|---|---|
+| Gives an answer | 76% | 74% |
+| Right when it gives an answer | 71% | **87%** |
+| Real photos wrongly called AI | 17% | **6%** |
+| AI images wrongly called real | 28% | 14% |
+
+**What is still weak**
+
+- Model 1 misses 27 of 100 AI images. Krea 2 Turbo is the hardest tool: it finds only 28 of 50.
+- About 1 of 4 images gets the answer "Not sure".
+- This exam is used now. If the models are improved again, that needs another new exam.
+
+**Second use of the first real-life set** (193 images, decides nothing): Model 1 went from 69.9 to 79.2, and Model 2 from 69.8 to 77.6.
+
+Every score is in `new-exam-scores.csv`, the tables are in `new-exam-results.csv` and `new-exam-app-answers.csv`. The files that end with `second-use` are from the first real-life set.

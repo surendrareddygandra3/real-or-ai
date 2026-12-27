@@ -1,0 +1,5 @@
+images,app,answered,right_when_answered,real_wrongly_called_ai,ai_wrongly_called_real
+as they are,old,76.2,70.8,16.5,28.0
+as they are,new,74.2,86.5,6.0,14.0
+compressed,old,77.2,70.6,13.5,32.0
+compressed,new,75.2,85.4,6.0,16.0
