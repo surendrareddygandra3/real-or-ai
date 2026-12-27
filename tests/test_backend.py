@@ -49,6 +49,7 @@ def send(server, content, name="photo.jpg"):
 def test_both_answers_come_back(server, models, kind):
     reply = send(server, photo(kind=kind))
     assert reply.status_code == 200
+    assert reply.json()["main"]["answer"] == "not_sure"  # the stand-ins disagree
     first, second = reply.json()["answers"]
     assert (first["name"], first["answer"], first["best_in_our_tests"]) == ("Model 1", "ai", True)
     assert (second["name"], second["answer"], second["best_in_our_tests"]) == (
@@ -58,6 +59,13 @@ def test_both_answers_come_back(server, models, kind):
     )
     assert first["confidence"] == pytest.approx(0.8808, abs=1e-3)
     assert models["cnn"].seen.shape == (3, 320, 320)
+
+
+def test_the_main_answer_is_sent(server, models):
+    models["hybrid"].score = 1.0
+    main = send(server, photo()).json()["main"]
+    assert (main["answer"], main["tip"]) == ("ai", None)
+    assert main["confidence"] == pytest.approx(0.8808, abs=1e-3)  # of the best model
 
 
 @pytest.mark.parametrize(
