@@ -1,6 +1,6 @@
 # Training report
 
-> **This is about the first round.** Since 27 December 2026 the app has newer models, which are better on everyday photos: [results of the second round](../results/rules-round-2.md#result-of-the-new-exam).
+> **This is about the first round.** Since 27 December 2026 the app has newer models, which are better on everyday photos: [all scores, old and new](test-proof.md).
 
 Both models learned from the same 10,189 images, with the same settings, for 20 rounds. Each was trained **3 times** with a different random start, so that luck does not decide. **The result is a tie.**
 

@@ -1,0 +1,830 @@
+test,file_name,truth,source,wrong,cnn_ai_chance,hybrid_ai_chance
+Clean images,ai/coco-000008-sd15.jpg,ai,Stable Diffusion 1.5,hybrid,0.68,0.26
+Clean images,ai/coco-000020-sd15.jpg,ai,Stable Diffusion 1.5,both,0.37,0.21
+Clean images,ai/coco-000027-sd15.jpg,ai,Stable Diffusion 1.5,both,0.29,0.47
+Clean images,ai/coco-000029-sd15.jpg,ai,Stable Diffusion 1.5,both,0.13,0.11
+Clean images,ai/coco-000066-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.46,0.89
+Clean images,ai/coco-000093-sd15.jpg,ai,Stable Diffusion 1.5,both,0.00,0.05
+Clean images,ai/coco-000153-sd15.jpg,ai,Stable Diffusion 1.5,both,0.17,0.16
+Clean images,ai/coco-000175-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.36,0.94
+Clean images,ai/coco-000203-sd15.jpg,ai,Stable Diffusion 1.5,both,0.18,0.17
+Clean images,ai/coco-000220-sd15.jpg,ai,Stable Diffusion 1.5,both,0.10,0.11
+Clean images,ai/coco-000221-sd15.jpg,ai,Stable Diffusion 1.5,hybrid,0.53,0.17
+Clean images,ai/coco-000222-sd15.jpg,ai,Stable Diffusion 1.5,both,0.14,0.09
+Clean images,ai/coco-000284-sd15.jpg,ai,Stable Diffusion 1.5,both,0.45,0.23
+Clean images,ai/coco-000295-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.29,0.62
+Clean images,ai/coco-000344-sd15.jpg,ai,Stable Diffusion 1.5,both,0.25,0.16
+Clean images,ai/coco-000362-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.22,0.58
+Clean images,ai/coco-000397-sd15.jpg,ai,Stable Diffusion 1.5,both,0.16,0.16
+Clean images,ai/coco-000416-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.38,0.55
+Clean images,ai/coco-000435-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.47,0.93
+Clean images,ai/coco-000458-sd15.jpg,ai,Stable Diffusion 1.5,both,0.50,0.20
+Clean images,ai/coco-000475-sd15.jpg,ai,Stable Diffusion 1.5,both,0.34,0.12
+Clean images,ai/coco-000508-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.49,0.93
+Clean images,ai/coco-000514-sd15.jpg,ai,Stable Diffusion 1.5,hybrid,0.90,0.16
+Clean images,ai/coco-000535-sdxl.jpg,ai,Stable Diffusion XL,both,0.49,0.32
+Clean images,ai/coco-000754-sdxl.jpg,ai,Stable Diffusion XL,both,0.25,0.06
+Clean images,ai/coco-000845-sdxl.jpg,ai,Stable Diffusion XL,both,0.38,0.13
+Clean images,ai/coco-000893-sdxl.jpg,ai,Stable Diffusion XL,both,0.47,0.24
+Clean images,ai/coco-001005-sdxl.jpg,ai,Stable Diffusion XL,both,0.30,0.22
+Clean images,ai/coco-001088-flux.jpg,ai,Flux,both,0.26,0.28
+Clean images,ai/coco-001245-flux.jpg,ai,Flux,both,0.10,0.05
+Clean images,ai/coco-001321-flux.jpg,ai,Flux,both,0.39,0.10
+Clean images,ai/coco-001425-flux.jpg,ai,Flux,cnn,0.42,0.92
+Clean images,ai/coco-001434-flux.jpg,ai,Flux,hybrid,0.69,0.42
+Clean images,ai/coco-001584-flux.jpg,ai,Flux,cnn,0.37,0.87
+Clean images,ai/dalle3-000221-1.jpg,ai,DALL-E 3,cnn,0.48,0.96
+Clean images,ai/dalle3-000332-1.jpg,ai,DALL-E 3,both,0.05,0.04
+Clean images,ai/dalle3-000354-1.jpg,ai,DALL-E 3,hybrid,0.80,0.47
+Clean images,ai/dalle3-000398-1.jpg,ai,DALL-E 3,both,0.36,0.20
+Clean images,ai/dalle3-000398-2.jpg,ai,DALL-E 3,both,0.44,0.22
+Clean images,ai/dalle3-000806-3.jpg,ai,DALL-E 3,cnn,0.44,0.90
+Clean images,ai/dalle3-000813-1.jpg,ai,DALL-E 3,both,0.32,0.12
+Clean images,ai/dalle3-000992-1.jpg,ai,DALL-E 3,cnn,0.50,0.94
+Clean images,ai/face-000517-stylegan.jpg,ai,StyleGAN,hybrid,0.68,0.15
+Clean images,ai/face-000901-stylegan.jpg,ai,StyleGAN,hybrid,0.68,0.33
+Clean images,ai/face-001161-stylegan.jpg,ai,StyleGAN,cnn,0.30,0.91
+Clean images,ai/face-002237-stylegan.jpg,ai,StyleGAN,cnn,0.41,0.91
+Clean images,ai/face-002593-stylegan.jpg,ai,StyleGAN,cnn,0.28,0.82
+Clean images,ai/face-002595-stylegan.jpg,ai,StyleGAN,cnn,0.50,0.61
+Clean images,ai/face-003127-stylegan.jpg,ai,StyleGAN,cnn,0.24,0.87
+Clean images,ai/face-003231-stylegan.jpg,ai,StyleGAN,cnn,0.28,0.68
+Clean images,ai/face-003781-stylegan.jpg,ai,StyleGAN,both,0.45,0.10
+Clean images,ai/imagenet-005012-sd15.jpg,ai,Stable Diffusion 1.5,both,0.35,0.13
+Clean images,ai/imagenet-005036-sd15.jpg,ai,Stable Diffusion 1.5,both,0.48,0.28
+Clean images,ai/imagenet-005043-sd15.jpg,ai,Stable Diffusion 1.5,both,0.43,0.09
+Clean images,ai/imagenet-005056-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.41,0.84
+Clean images,ai/imagenet-005098-sd15.jpg,ai,Stable Diffusion 1.5,hybrid,0.69,0.23
+Clean images,ai/imagenet-005113-sd15.jpg,ai,Stable Diffusion 1.5,both,0.23,0.08
+Clean images,ai/imagenet-005160-sd15.jpg,ai,Stable Diffusion 1.5,hybrid,0.98,0.37
+Clean images,ai/imagenet-005187-sd15.jpg,ai,Stable Diffusion 1.5,both,0.34,0.21
+Clean images,ai/imagenet-005231-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.36,0.59
+Clean images,ai/imagenet-005266-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.45,0.90
+Clean images,ai/imagenet-005268-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.40,0.96
+Clean images,ai/imagenet-005276-sd15.jpg,ai,Stable Diffusion 1.5,both,0.28,0.07
+Clean images,ai/imagenet-005328-sd15.jpg,ai,Stable Diffusion 1.5,both,0.09,0.04
+Clean images,ai/imagenet-005341-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.20,0.61
+Clean images,ai/imagenet-005374-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.44,0.80
+Clean images,ai/imagenet-005465-sd15.jpg,ai,Stable Diffusion 1.5,both,0.47,0.11
+Clean images,ai/imagenet-005468-sd15.jpg,ai,Stable Diffusion 1.5,hybrid,0.95,0.15
+Clean images,ai/imagenet-005480-sd15.jpg,ai,Stable Diffusion 1.5,both,0.21,0.29
+Clean images,ai/imagenet-005491-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.48,0.59
+Clean images,ai/imagenet-005727-sdxl.jpg,ai,Stable Diffusion XL,both,0.26,0.19
+Clean images,ai/imagenet-005733-sdxl.jpg,ai,Stable Diffusion XL,both,0.19,0.10
+Clean images,ai/imagenet-005858-sdxl.jpg,ai,Stable Diffusion XL,both,0.15,0.06
+Clean images,ai/imagenet-005885-sdxl.jpg,ai,Stable Diffusion XL,both,0.32,0.07
+Clean images,ai/imagenet-005891-sdxl.jpg,ai,Stable Diffusion XL,both,0.36,0.24
+Clean images,ai/imagenet-005951-sdxl.jpg,ai,Stable Diffusion XL,hybrid,0.64,0.30
+Clean images,ai/imagenet-005966-sdxl.jpg,ai,Stable Diffusion XL,both,0.08,0.07
+Clean images,ai/imagenet-006056-sdxl.jpg,ai,Stable Diffusion XL,both,0.26,0.05
+Clean images,ai/imagenet-006071-sdxl.jpg,ai,Stable Diffusion XL,both,0.32,0.06
+Clean images,ai/imagenet-006143-sdxl.jpg,ai,Stable Diffusion XL,hybrid,0.74,0.26
+Clean images,ai/imagenet-006159-sdxl.jpg,ai,Stable Diffusion XL,hybrid,0.57,0.08
+Clean images,ai/imagenet-006244-flux.jpg,ai,Flux,both,0.39,0.05
+Clean images,ai/imagenet-006318-flux.jpg,ai,Flux,both,0.03,0.05
+Clean images,ai/imagenet-006334-flux.jpg,ai,Flux,hybrid,0.95,0.49
+Clean images,ai/imagenet-006547-flux.jpg,ai,Flux,cnn,0.28,0.85
+Clean images,ai/imagenet-006636-flux.jpg,ai,Flux,hybrid,0.55,0.11
+Clean images,ai/imagenet-006728-flux.jpg,ai,Flux,hybrid,0.55,0.08
+Clean images,ai/imagenet-006861-flux.jpg,ai,Flux,both,0.43,0.11
+Clean images,ai/imagenet-006887-flux.jpg,ai,Flux,cnn,0.33,0.94
+Clean images,ai/midjourney-000100-2.jpg,ai,Midjourney v6,hybrid,0.64,0.24
+Clean images,ai/midjourney-000144-2.jpg,ai,Midjourney v6,both,0.45,0.05
+Clean images,ai/midjourney-000153-1.jpg,ai,Midjourney v6,cnn,0.31,0.86
+Clean images,ai/midjourney-000286-1.jpg,ai,Midjourney v6,cnn,0.38,0.92
+Clean images,ai/midjourney-000441-1.jpg,ai,Midjourney v6,cnn,0.49,0.71
+Clean images,ai/midjourney-000505-1.jpg,ai,Midjourney v6,both,0.34,0.05
+Clean images,ai/midjourney-000540-1.jpg,ai,Midjourney v6,both,0.38,0.16
+Clean images,ai/midjourney-000567-1.jpg,ai,Midjourney v6,hybrid,0.94,0.19
+Clean images,ai/midjourney-000710-1.jpg,ai,Midjourney v6,both,0.41,0.14
+Clean images,ai/midjourney-000734-1.jpg,ai,Midjourney v6,hybrid,0.85,0.05
+Clean images,ai/midjourney-000808-2.jpg,ai,Midjourney v6,hybrid,0.54,0.50
+Clean images,ai/midjourney-000867-1.jpg,ai,Midjourney v6,hybrid,0.51,0.10
+Clean images,real/coco-000013.jpg,real,COCO,both,0.94,0.93
+Clean images,real/coco-000093.jpg,real,COCO,hybrid,0.21,0.51
+Clean images,real/coco-000117.jpg,real,COCO,cnn,0.57,0.12
+Clean images,real/coco-000181.jpg,real,COCO,both,0.62,0.89
+Clean images,real/coco-000220.jpg,real,COCO,both,0.89,0.83
+Clean images,real/coco-000515.jpg,real,COCO,both,0.74,0.50
+Clean images,real/coco-000622.jpg,real,COCO,both,0.94,0.94
+Clean images,real/coco-000673.jpg,real,COCO,cnn,0.68,0.29
+Clean images,real/coco-000893.jpg,real,COCO,both,0.98,0.86
+Clean images,real/coco-001003.jpg,real,COCO,both,0.70,0.59
+Clean images,real/coco-001388.jpg,real,COCO,cnn,0.67,0.46
+Clean images,real/coco-001538.jpg,real,COCO,both,0.70,0.83
+Clean images,real/coco-001540.jpg,real,COCO,cnn,0.67,0.09
+Clean images,real/coco-001657.jpg,real,COCO,cnn,0.56,0.06
+Clean images,real/coco-001692.jpg,real,COCO,cnn,0.83,0.14
+Clean images,real/coco-001735.jpg,real,COCO,cnn,0.54,0.25
+Clean images,real/coco-002763.jpg,real,COCO,hybrid,0.25,0.52
+Clean images,real/coco-002872.jpg,real,COCO,both,0.72,0.87
+Clean images,real/coco-002874.jpg,real,COCO,cnn,0.73,0.41
+Clean images,real/coco-002934.jpg,real,COCO,both,0.96,0.88
+Clean images,real/coco-003372.jpg,real,COCO,both,0.59,0.73
+Clean images,real/coco-003556.jpg,real,COCO,both,0.89,0.74
+Clean images,real/coco-003585.jpg,real,COCO,hybrid,0.27,0.53
+Clean images,real/coco-003626.jpg,real,COCO,both,0.58,0.94
+Clean images,real/coco-003673.jpg,real,COCO,cnn,0.53,0.44
+Clean images,real/coco-003739.jpg,real,COCO,hybrid,0.36,0.73
+Clean images,real/coco-003833.jpg,real,COCO,both,0.98,0.94
+Clean images,real/coco-003840.jpg,real,COCO,cnn,0.59,0.12
+Clean images,real/coco-003912.jpg,real,COCO,hybrid,0.18,0.59
+Clean images,real/coco-003940.jpg,real,COCO,cnn,0.52,0.20
+Clean images,real/coco-004458.jpg,real,COCO,hybrid,0.07,0.79
+Clean images,real/coco-004581.jpg,real,COCO,both,0.76,0.57
+Clean images,real/face-000718.jpg,real,FFHQ,hybrid,0.28,0.69
+Clean images,real/face-000736.jpg,real,FFHQ,hybrid,0.37,0.84
+Clean images,real/face-000898.jpg,real,FFHQ,hybrid,0.30,0.95
+Clean images,real/face-001264.jpg,real,FFHQ,both,0.60,0.64
+Clean images,real/face-001448.jpg,real,FFHQ,hybrid,0.47,0.58
+Clean images,real/face-001816.jpg,real,FFHQ,hybrid,0.37,0.50
+Clean images,real/face-001854.jpg,real,FFHQ,hybrid,0.44,0.88
+Clean images,real/face-002152.jpg,real,FFHQ,cnn,0.58,0.29
+Clean images,real/face-002306.jpg,real,FFHQ,both,0.90,0.93
+Clean images,real/face-002444.jpg,real,FFHQ,both,0.81,0.93
+Clean images,real/face-002470.jpg,real,FFHQ,both,0.77,0.84
+Clean images,real/face-002870.jpg,real,FFHQ,hybrid,0.42,0.55
+Clean images,real/face-002936.jpg,real,FFHQ,hybrid,0.43,0.79
+Clean images,real/face-002966.jpg,real,FFHQ,both,0.70,0.94
+Clean images,real/face-003188.jpg,real,FFHQ,hybrid,0.06,0.56
+Clean images,real/face-003240.jpg,real,FFHQ,both,0.68,0.79
+Clean images,real/face-003264.jpg,real,FFHQ,hybrid,0.18,0.58
+Clean images,real/face-003314.jpg,real,FFHQ,cnn,0.56,0.23
+Clean images,real/face-003692.jpg,real,FFHQ,both,0.89,0.94
+Clean images,real/face-003832.jpg,real,FFHQ,hybrid,0.24,0.70
+Clean images,real/imagenet-005266.jpg,real,ImageNet,both,0.55,0.90
+Clean images,real/imagenet-005443.jpg,real,ImageNet,hybrid,0.16,0.56
+Clean images,real/imagenet-005480.jpg,real,ImageNet,both,0.75,0.96
+Clean images,real/imagenet-005481.jpg,real,ImageNet,both,0.89,0.91
+Clean images,real/imagenet-005713.jpg,real,ImageNet,both,0.71,0.93
+Clean images,real/imagenet-006439.jpg,real,ImageNet,hybrid,0.46,0.91
+Clean images,real/imagenet-006609.jpg,real,ImageNet,both,0.95,0.95
+Clean images,real/imagenet-006689.jpg,real,ImageNet,both,0.62,0.84
+Clean images,real/imagenet-006797.jpg,real,ImageNet,cnn,0.57,0.06
+Clean images,real/imagenet-006802.jpg,real,ImageNet,both,0.56,0.84
+Clean images,real/imagenet-006877.jpg,real,ImageNet,both,0.78,0.95
+Clean images,real/imagenet-008024.jpg,real,ImageNet,hybrid,0.04,0.65
+Clean images,real/imagenet-008158.jpg,real,ImageNet,both,0.80,0.96
+Clean images,real/imagenet-008251.jpg,real,ImageNet,both,0.59,0.59
+Clean images,real/imagenet-008350.jpg,real,ImageNet,cnn,0.63,0.10
+Clean images,real/imagenet-008372.jpg,real,ImageNet,hybrid,0.39,0.63
+Clean images,real/imagenet-008406.jpg,real,ImageNet,both,0.96,0.93
+Clean images,real/imagenet-008692.jpg,real,ImageNet,hybrid,0.47,0.56
+Clean images,real/imagenet-009115.jpg,real,ImageNet,both,0.89,0.90
+Clean images,real/imagenet-009167.jpg,real,ImageNet,cnn,0.53,0.11
+Damaged images,ai/coco-000027-sd15.jpg,ai,Stable Diffusion 1.5,both,0.29,0.36
+Damaged images,ai/coco-000029-sd15.jpg,ai,Stable Diffusion 1.5,both,0.38,0.33
+Damaged images,ai/coco-000093-sd15.jpg,ai,Stable Diffusion 1.5,both,0.01,0.05
+Damaged images,ai/coco-000153-sd15.jpg,ai,Stable Diffusion 1.5,both,0.23,0.30
+Damaged images,ai/coco-000158-sd15.jpg,ai,Stable Diffusion 1.5,hybrid,0.56,0.35
+Damaged images,ai/coco-000220-sd15.jpg,ai,Stable Diffusion 1.5,both,0.05,0.08
+Damaged images,ai/coco-000221-sd15.jpg,ai,Stable Diffusion 1.5,hybrid,0.60,0.28
+Damaged images,ai/coco-000222-sd15.jpg,ai,Stable Diffusion 1.5,both,0.46,0.32
+Damaged images,ai/coco-000284-sd15.jpg,ai,Stable Diffusion 1.5,both,0.30,0.14
+Damaged images,ai/coco-000295-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.38,0.87
+Damaged images,ai/coco-000344-sd15.jpg,ai,Stable Diffusion 1.5,hybrid,0.52,0.18
+Damaged images,ai/coco-000362-sd15.jpg,ai,Stable Diffusion 1.5,both,0.45,0.43
+Damaged images,ai/coco-000397-sd15.jpg,ai,Stable Diffusion 1.5,both,0.21,0.13
+Damaged images,ai/coco-000416-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.48,0.57
+Damaged images,ai/coco-000458-sd15.jpg,ai,Stable Diffusion 1.5,hybrid,0.62,0.50
+Damaged images,ai/coco-000508-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.46,0.95
+Damaged images,ai/coco-000514-sd15.jpg,ai,Stable Diffusion 1.5,hybrid,0.86,0.36
+Damaged images,ai/coco-000754-sdxl.jpg,ai,Stable Diffusion XL,hybrid,0.50,0.18
+Damaged images,ai/coco-000845-sdxl.jpg,ai,Stable Diffusion XL,both,0.38,0.14
+Damaged images,ai/coco-000893-sdxl.jpg,ai,Stable Diffusion XL,both,0.47,0.38
+Damaged images,ai/coco-001005-sdxl.jpg,ai,Stable Diffusion XL,cnn,0.29,0.59
+Damaged images,ai/coco-001046-flux.jpg,ai,Flux,hybrid,0.66,0.33
+Damaged images,ai/coco-001088-flux.jpg,ai,Flux,cnn,0.17,0.54
+Damaged images,ai/coco-001245-flux.jpg,ai,Flux,cnn,0.46,0.53
+Damaged images,ai/coco-001321-flux.jpg,ai,Flux,both,0.21,0.10
+Damaged images,ai/coco-001489-flux.jpg,ai,Flux,hybrid,0.63,0.13
+Damaged images,ai/coco-001584-flux.jpg,ai,Flux,both,0.18,0.27
+Damaged images,ai/coco-001708-flux.jpg,ai,Flux,hybrid,0.93,0.49
+Damaged images,ai/dalle3-000179-1.jpg,ai,DALL-E 3,hybrid,0.58,0.10
+Damaged images,ai/dalle3-000332-1.jpg,ai,DALL-E 3,both,0.04,0.07
+Damaged images,ai/dalle3-000354-2.jpg,ai,DALL-E 3,cnn,0.46,0.70
+Damaged images,ai/dalle3-000398-1.jpg,ai,DALL-E 3,both,0.12,0.12
+Damaged images,ai/dalle3-000398-2.jpg,ai,DALL-E 3,hybrid,0.66,0.43
+Damaged images,ai/dalle3-000668-1.jpg,ai,DALL-E 3,hybrid,0.62,0.28
+Damaged images,ai/dalle3-000992-1.jpg,ai,DALL-E 3,cnn,0.40,0.94
+Damaged images,ai/face-000901-stylegan.jpg,ai,StyleGAN,hybrid,0.56,0.25
+Damaged images,ai/face-001161-stylegan.jpg,ai,StyleGAN,cnn,0.22,0.92
+Damaged images,ai/face-002237-stylegan.jpg,ai,StyleGAN,both,0.14,0.46
+Damaged images,ai/face-002289-stylegan.jpg,ai,StyleGAN,hybrid,0.83,0.32
+Damaged images,ai/face-002593-stylegan.jpg,ai,StyleGAN,cnn,0.40,0.90
+Damaged images,ai/face-002595-stylegan.jpg,ai,StyleGAN,cnn,0.21,0.61
+Damaged images,ai/face-003095-stylegan.jpg,ai,StyleGAN,both,0.44,0.30
+Damaged images,ai/face-003127-stylegan.jpg,ai,StyleGAN,cnn,0.19,0.79
+Damaged images,ai/face-003781-stylegan.jpg,ai,StyleGAN,both,0.30,0.09
+Damaged images,ai/imagenet-005030-sd15.jpg,ai,Stable Diffusion 1.5,hybrid,0.68,0.39
+Damaged images,ai/imagenet-005036-sd15.jpg,ai,Stable Diffusion 1.5,both,0.48,0.15
+Damaged images,ai/imagenet-005043-sd15.jpg,ai,Stable Diffusion 1.5,hybrid,0.51,0.13
+Damaged images,ai/imagenet-005056-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.44,0.77
+Damaged images,ai/imagenet-005113-sd15.jpg,ai,Stable Diffusion 1.5,both,0.31,0.08
+Damaged images,ai/imagenet-005140-sd15.jpg,ai,Stable Diffusion 1.5,hybrid,0.56,0.28
+Damaged images,ai/imagenet-005187-sd15.jpg,ai,Stable Diffusion 1.5,hybrid,0.52,0.34
+Damaged images,ai/imagenet-005217-sd15.jpg,ai,Stable Diffusion 1.5,both,0.14,0.09
+Damaged images,ai/imagenet-005231-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.49,0.84
+Damaged images,ai/imagenet-005266-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.31,0.93
+Damaged images,ai/imagenet-005268-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.50,0.96
+Damaged images,ai/imagenet-005276-sd15.jpg,ai,Stable Diffusion 1.5,both,0.36,0.08
+Damaged images,ai/imagenet-005328-sd15.jpg,ai,Stable Diffusion 1.5,both,0.30,0.07
+Damaged images,ai/imagenet-005341-sd15.jpg,ai,Stable Diffusion 1.5,cnn,0.21,0.88
+Damaged images,ai/imagenet-005468-sd15.jpg,ai,Stable Diffusion 1.5,hybrid,0.69,0.07
+Damaged images,ai/imagenet-005480-sd15.jpg,ai,Stable Diffusion 1.5,both,0.28,0.48
+Damaged images,ai/imagenet-005491-sd15.jpg,ai,Stable Diffusion 1.5,both,0.41,0.25
+Damaged images,ai/imagenet-005727-sdxl.jpg,ai,Stable Diffusion XL,both,0.31,0.43
+Damaged images,ai/imagenet-005831-sdxl.jpg,ai,Stable Diffusion XL,cnn,0.47,0.86
+Damaged images,ai/imagenet-005858-sdxl.jpg,ai,Stable Diffusion XL,both,0.33,0.18
+Damaged images,ai/imagenet-005885-sdxl.jpg,ai,Stable Diffusion XL,hybrid,0.59,0.09
+Damaged images,ai/imagenet-005966-sdxl.jpg,ai,Stable Diffusion XL,both,0.30,0.13
+Damaged images,ai/imagenet-006056-sdxl.jpg,ai,Stable Diffusion XL,both,0.27,0.06
+Damaged images,ai/imagenet-006071-sdxl.jpg,ai,Stable Diffusion XL,hybrid,0.62,0.08
+Damaged images,ai/imagenet-006143-sdxl.jpg,ai,Stable Diffusion XL,hybrid,0.53,0.17
+Damaged images,ai/imagenet-006159-sdxl.jpg,ai,Stable Diffusion XL,hybrid,0.62,0.10
+Damaged images,ai/imagenet-006244-flux.jpg,ai,Flux,hybrid,0.61,0.05
+Damaged images,ai/imagenet-006318-flux.jpg,ai,Flux,cnn,0.19,0.51
+Damaged images,ai/imagenet-006547-flux.jpg,ai,Flux,both,0.32,0.26
+Damaged images,ai/imagenet-006728-flux.jpg,ai,Flux,hybrid,0.85,0.46
+Damaged images,ai/imagenet-006861-flux.jpg,ai,Flux,both,0.46,0.21
+Damaged images,ai/imagenet-006887-flux.jpg,ai,Flux,cnn,0.44,0.94
+Damaged images,ai/imagenet-007080-flux.jpg,ai,Flux,cnn,0.48,0.93
+Damaged images,ai/midjourney-000144-2.jpg,ai,Midjourney v6,hybrid,0.79,0.33
+Damaged images,ai/midjourney-000286-1.jpg,ai,Midjourney v6,cnn,0.39,0.83
+Damaged images,ai/midjourney-000505-1.jpg,ai,Midjourney v6,hybrid,0.50,0.12
+Damaged images,ai/midjourney-000505-2.jpg,ai,Midjourney v6,hybrid,0.91,0.20
+Damaged images,ai/midjourney-000540-1.jpg,ai,Midjourney v6,both,0.36,0.07
+Damaged images,ai/midjourney-000710-1.jpg,ai,Midjourney v6,hybrid,0.57,0.17
+Damaged images,ai/midjourney-000867-1.jpg,ai,Midjourney v6,both,0.43,0.09
+Damaged images,ai/midjourney-000875-1.jpg,ai,Midjourney v6,both,0.47,0.47
+Damaged images,real/coco-000013.jpg,real,COCO,both,0.97,0.95
+Damaged images,real/coco-000117.jpg,real,COCO,cnn,0.53,0.12
+Damaged images,real/coco-000123.jpg,real,COCO,both,0.63,0.85
+Damaged images,real/coco-000181.jpg,real,COCO,both,0.94,0.90
+Damaged images,real/coco-000220.jpg,real,COCO,both,0.77,0.88
+Damaged images,real/coco-000491.jpg,real,COCO,cnn,0.63,0.34
+Damaged images,real/coco-000515.jpg,real,COCO,cnn,0.57,0.35
+Damaged images,real/coco-000601.jpg,real,COCO,cnn,0.64,0.14
+Damaged images,real/coco-000622.jpg,real,COCO,both,0.99,0.95
+Damaged images,real/coco-000673.jpg,real,COCO,cnn,0.76,0.17
+Damaged images,real/coco-000750.jpg,real,COCO,cnn,0.89,0.41
+Damaged images,real/coco-000756.jpg,real,COCO,both,0.74,0.61
+Damaged images,real/coco-000845.jpg,real,COCO,hybrid,0.33,0.79
+Damaged images,real/coco-000854.jpg,real,COCO,cnn,0.66,0.14
+Damaged images,real/coco-000893.jpg,real,COCO,cnn,0.94,0.39
+Damaged images,real/coco-001119.jpg,real,COCO,hybrid,0.28,0.57
+Damaged images,real/coco-001388.jpg,real,COCO,both,0.69,0.79
+Damaged images,real/coco-001441.jpg,real,COCO,both,0.76,0.65
+Damaged images,real/coco-001538.jpg,real,COCO,both,0.89,0.91
+Damaged images,real/coco-001540.jpg,real,COCO,cnn,0.75,0.20
+Damaged images,real/coco-001657.jpg,real,COCO,cnn,0.79,0.15
+Damaged images,real/coco-001680.jpg,real,COCO,cnn,0.56,0.13
+Damaged images,real/coco-001692.jpg,real,COCO,cnn,0.90,0.34
+Damaged images,real/coco-001704.jpg,real,COCO,hybrid,0.23,0.81
+Damaged images,real/coco-001746.jpg,real,COCO,hybrid,0.47,0.56
+Damaged images,real/coco-002763.jpg,real,COCO,both,0.58,0.84
+Damaged images,real/coco-002781.jpg,real,COCO,both,0.83,0.90
+Damaged images,real/coco-002822.jpg,real,COCO,both,0.68,0.81
+Damaged images,real/coco-002872.jpg,real,COCO,cnn,0.70,0.50
+Damaged images,real/coco-002874.jpg,real,COCO,cnn,0.55,0.09
+Damaged images,real/coco-002934.jpg,real,COCO,both,0.95,0.85
+Damaged images,real/coco-003372.jpg,real,COCO,both,0.81,0.59
+Damaged images,real/coco-003474.jpg,real,COCO,cnn,0.54,0.05
+Damaged images,real/coco-003478.jpg,real,COCO,hybrid,0.39,0.54
+Damaged images,real/coco-003488.jpg,real,COCO,cnn,0.54,0.34
+Damaged images,real/coco-003521.jpg,real,COCO,cnn,0.86,0.39
+Damaged images,real/coco-003556.jpg,real,COCO,cnn,0.61,0.33
+Damaged images,real/coco-003585.jpg,real,COCO,both,0.62,0.82
+Damaged images,real/coco-003626.jpg,real,COCO,both,0.55,0.85
+Damaged images,real/coco-003673.jpg,real,COCO,both,0.77,0.81
+Damaged images,real/coco-003722.jpg,real,COCO,both,0.66,0.91
+Damaged images,real/coco-003739.jpg,real,COCO,hybrid,0.47,0.81
+Damaged images,real/coco-003833.jpg,real,COCO,both,0.99,0.95
+Damaged images,real/coco-003840.jpg,real,COCO,cnn,0.67,0.37
+Damaged images,real/coco-003912.jpg,real,COCO,hybrid,0.18,0.90
+Damaged images,real/coco-003933.jpg,real,COCO,hybrid,0.38,0.60
+Damaged images,real/coco-003988.jpg,real,COCO,cnn,0.56,0.05
+Damaged images,real/coco-004039.jpg,real,COCO,cnn,0.78,0.08
+Damaged images,real/coco-004087.jpg,real,COCO,cnn,0.60,0.38
+Damaged images,real/coco-004095.jpg,real,COCO,hybrid,0.49,0.68
+Damaged images,real/coco-004246.jpg,real,COCO,cnn,0.58,0.06
+Damaged images,real/coco-004558.jpg,real,COCO,hybrid,0.14,0.80
+Damaged images,real/coco-004561.jpg,real,COCO,hybrid,0.32,0.65
+Damaged images,real/coco-004574.jpg,real,COCO,hybrid,0.11,0.70
+Damaged images,real/coco-004581.jpg,real,COCO,both,0.82,0.77
+Damaged images,real/face-000710.jpg,real,FFHQ,hybrid,0.32,0.87
+Damaged images,real/face-000718.jpg,real,FFHQ,hybrid,0.33,0.74
+Damaged images,real/face-000736.jpg,real,FFHQ,both,0.50,0.79
+Damaged images,real/face-000898.jpg,real,FFHQ,hybrid,0.44,0.95
+Damaged images,real/face-001264.jpg,real,FFHQ,hybrid,0.47,0.62
+Damaged images,real/face-001448.jpg,real,FFHQ,both,0.76,0.91
+Damaged images,real/face-001816.jpg,real,FFHQ,both,0.57,0.78
+Damaged images,real/face-001854.jpg,real,FFHQ,hybrid,0.31,0.92
+Damaged images,real/face-002014.jpg,real,FFHQ,hybrid,0.41,0.72
+Damaged images,real/face-002152.jpg,real,FFHQ,cnn,0.62,0.32
+Damaged images,real/face-002306.jpg,real,FFHQ,both,0.92,0.93
+Damaged images,real/face-002444.jpg,real,FFHQ,hybrid,0.47,0.93
+Damaged images,real/face-002470.jpg,real,FFHQ,both,0.76,0.88
+Damaged images,real/face-002870.jpg,real,FFHQ,both,0.64,0.92
+Damaged images,real/face-002936.jpg,real,FFHQ,hybrid,0.38,0.56
+Damaged images,real/face-002966.jpg,real,FFHQ,hybrid,0.47,0.93
+Damaged images,real/face-003188.jpg,real,FFHQ,hybrid,0.15,0.59
+Damaged images,real/face-003240.jpg,real,FFHQ,hybrid,0.31,0.53
+Damaged images,real/face-003264.jpg,real,FFHQ,hybrid,0.21,0.58
+Damaged images,real/face-003314.jpg,real,FFHQ,both,0.60,0.51
+Damaged images,real/face-003692.jpg,real,FFHQ,both,0.91,0.73
+Damaged images,real/face-003832.jpg,real,FFHQ,hybrid,0.43,0.81
+Damaged images,real/imagenet-005079.jpg,real,ImageNet,cnn,0.53,0.07
+Damaged images,real/imagenet-005113.jpg,real,ImageNet,both,0.79,0.93
+Damaged images,real/imagenet-005143.jpg,real,ImageNet,hybrid,0.49,0.54
+Damaged images,real/imagenet-005266.jpg,real,ImageNet,both,0.81,0.95
+Damaged images,real/imagenet-005306.jpg,real,ImageNet,hybrid,0.31,0.53
+Damaged images,real/imagenet-005443.jpg,real,ImageNet,hybrid,0.36,0.71
+Damaged images,real/imagenet-005477.jpg,real,ImageNet,cnn,0.63,0.12
+Damaged images,real/imagenet-005480.jpg,real,ImageNet,both,0.78,0.97
+Damaged images,real/imagenet-005481.jpg,real,ImageNet,both,0.64,0.95
+Damaged images,real/imagenet-005592.jpg,real,ImageNet,cnn,0.52,0.29
+Damaged images,real/imagenet-005713.jpg,real,ImageNet,both,0.92,0.96
+Damaged images,real/imagenet-006070.jpg,real,ImageNet,cnn,0.50,0.18
+Damaged images,real/imagenet-006288.jpg,real,ImageNet,both,0.54,0.65
+Damaged images,real/imagenet-006345.jpg,real,ImageNet,both,0.55,0.86
+Damaged images,real/imagenet-006439.jpg,real,ImageNet,both,0.81,0.95
+Damaged images,real/imagenet-006609.jpg,real,ImageNet,both,0.99,0.95
+Damaged images,real/imagenet-006672.jpg,real,ImageNet,hybrid,0.10,0.86
+Damaged images,real/imagenet-006689.jpg,real,ImageNet,both,0.86,0.93
+Damaged images,real/imagenet-006797.jpg,real,ImageNet,cnn,0.55,0.08
+Damaged images,real/imagenet-006802.jpg,real,ImageNet,both,0.79,0.91
+Damaged images,real/imagenet-006829.jpg,real,ImageNet,both,0.64,0.87
+Damaged images,real/imagenet-006877.jpg,real,ImageNet,both,0.95,0.94
+Damaged images,real/imagenet-006894.jpg,real,ImageNet,hybrid,0.33,0.73
+Damaged images,real/imagenet-006936.jpg,real,ImageNet,cnn,0.73,0.12
+Damaged images,real/imagenet-007015.jpg,real,ImageNet,cnn,0.75,0.29
+Damaged images,real/imagenet-007067.jpg,real,ImageNet,both,0.63,0.53
+Damaged images,real/imagenet-007072.jpg,real,ImageNet,hybrid,0.40,0.59
+Damaged images,real/imagenet-007105.jpg,real,ImageNet,hybrid,0.49,0.78
+Damaged images,real/imagenet-008015.jpg,real,ImageNet,both,0.55,0.66
+Damaged images,real/imagenet-008024.jpg,real,ImageNet,hybrid,0.14,0.57
+Damaged images,real/imagenet-008109.jpg,real,ImageNet,hybrid,0.35,0.70
+Damaged images,real/imagenet-008158.jpg,real,ImageNet,both,0.91,0.96
+Damaged images,real/imagenet-008182.jpg,real,ImageNet,hybrid,0.29,0.75
+Damaged images,real/imagenet-008251.jpg,real,ImageNet,cnn,0.78,0.08
+Damaged images,real/imagenet-008350.jpg,real,ImageNet,cnn,0.53,0.11
+Damaged images,real/imagenet-008372.jpg,real,ImageNet,hybrid,0.30,0.59
+Damaged images,real/imagenet-008406.jpg,real,ImageNet,both,0.99,0.95
+Damaged images,real/imagenet-008564.jpg,real,ImageNet,hybrid,0.24,0.61
+Damaged images,real/imagenet-008651.jpg,real,ImageNet,hybrid,0.26,0.80
+Damaged images,real/imagenet-008692.jpg,real,ImageNet,cnn,0.74,0.26
+Damaged images,real/imagenet-009004.jpg,real,ImageNet,hybrid,0.36,0.93
+Damaged images,real/imagenet-009052.jpg,real,ImageNet,hybrid,0.26,0.93
+Damaged images,real/imagenet-009115.jpg,real,ImageNet,both,0.81,0.92
+Damaged images,real/imagenet-009133.jpg,real,ImageNet,both,0.81,0.90
+Damaged images,real/imagenet-009167.jpg,real,ImageNet,both,0.65,0.87
+Hidden tool,ai/coco-001796-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.75,0.26
+Hidden tool,ai/coco-001810-kandinsky.jpg,ai,Kandinsky 2.2,cnn,0.32,0.93
+Hidden tool,ai/coco-001861-kandinsky.jpg,ai,Kandinsky 2.2,cnn,0.48,0.83
+Hidden tool,ai/coco-001882-kandinsky.jpg,ai,Kandinsky 2.2,cnn,0.42,0.81
+Hidden tool,ai/coco-001919-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.64,0.29
+Hidden tool,ai/coco-001929-kandinsky.jpg,ai,Kandinsky 2.2,both,0.28,0.37
+Hidden tool,ai/coco-002018-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.50,0.10
+Hidden tool,ai/coco-002022-kandinsky.jpg,ai,Kandinsky 2.2,cnn,0.41,0.91
+Hidden tool,ai/coco-002120-kandinsky.jpg,ai,Kandinsky 2.2,both,0.24,0.11
+Hidden tool,ai/coco-002143-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.51,0.28
+Hidden tool,ai/coco-002225-kandinsky.jpg,ai,Kandinsky 2.2,cnn,0.50,0.77
+Hidden tool,ai/coco-002238-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.90,0.21
+Hidden tool,ai/coco-002247-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.70,0.33
+Hidden tool,ai/coco-002295-kandinsky.jpg,ai,Kandinsky 2.2,both,0.35,0.39
+Hidden tool,ai/coco-002306-kandinsky.jpg,ai,Kandinsky 2.2,both,0.49,0.34
+Hidden tool,ai/coco-002328-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.63,0.25
+Hidden tool,ai/coco-002332-kandinsky.jpg,ai,Kandinsky 2.2,both,0.12,0.07
+Hidden tool,ai/coco-002359-kandinsky.jpg,ai,Kandinsky 2.2,both,0.41,0.10
+Hidden tool,ai/coco-002361-kandinsky.jpg,ai,Kandinsky 2.2,cnn,0.34,0.56
+Hidden tool,ai/coco-002363-kandinsky.jpg,ai,Kandinsky 2.2,both,0.07,0.05
+Hidden tool,ai/coco-002392-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.96,0.41
+Hidden tool,ai/coco-002465-kandinsky.jpg,ai,Kandinsky 2.2,both,0.31,0.22
+Hidden tool,ai/coco-002502-kandinsky.jpg,ai,Kandinsky 2.2,cnn,0.32,0.84
+Hidden tool,ai/imagenet-007114-kandinsky.jpg,ai,Kandinsky 2.2,both,0.26,0.04
+Hidden tool,ai/imagenet-007194-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.56,0.40
+Hidden tool,ai/imagenet-007211-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.94,0.27
+Hidden tool,ai/imagenet-007236-kandinsky.jpg,ai,Kandinsky 2.2,both,0.22,0.07
+Hidden tool,ai/imagenet-007237-kandinsky.jpg,ai,Kandinsky 2.2,both,0.40,0.38
+Hidden tool,ai/imagenet-007241-kandinsky.jpg,ai,Kandinsky 2.2,both,0.24,0.07
+Hidden tool,ai/imagenet-007248-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.67,0.46
+Hidden tool,ai/imagenet-007250-kandinsky.jpg,ai,Kandinsky 2.2,cnn,0.32,0.73
+Hidden tool,ai/imagenet-007267-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.61,0.06
+Hidden tool,ai/imagenet-007271-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.85,0.45
+Hidden tool,ai/imagenet-007282-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.51,0.08
+Hidden tool,ai/imagenet-007292-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.57,0.06
+Hidden tool,ai/imagenet-007324-kandinsky.jpg,ai,Kandinsky 2.2,both,0.32,0.35
+Hidden tool,ai/imagenet-007335-kandinsky.jpg,ai,Kandinsky 2.2,cnn,0.32,0.64
+Hidden tool,ai/imagenet-007344-kandinsky.jpg,ai,Kandinsky 2.2,both,0.06,0.05
+Hidden tool,ai/imagenet-007357-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.56,0.11
+Hidden tool,ai/imagenet-007407-kandinsky.jpg,ai,Kandinsky 2.2,both,0.11,0.06
+Hidden tool,ai/imagenet-007430-kandinsky.jpg,ai,Kandinsky 2.2,both,0.27,0.15
+Hidden tool,ai/imagenet-007433-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.67,0.07
+Hidden tool,ai/imagenet-007452-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.70,0.34
+Hidden tool,ai/imagenet-007456-kandinsky.jpg,ai,Kandinsky 2.2,both,0.33,0.37
+Hidden tool,ai/imagenet-007464-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.59,0.18
+Hidden tool,ai/imagenet-007485-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.89,0.24
+Hidden tool,ai/imagenet-007553-kandinsky.jpg,ai,Kandinsky 2.2,cnn,0.40,0.88
+Hidden tool,ai/imagenet-007568-kandinsky.jpg,ai,Kandinsky 2.2,both,0.36,0.49
+Hidden tool,ai/imagenet-007569-kandinsky.jpg,ai,Kandinsky 2.2,both,0.27,0.06
+Hidden tool,ai/imagenet-007581-kandinsky.jpg,ai,Kandinsky 2.2,both,0.17,0.07
+Hidden tool,ai/imagenet-007584-kandinsky.jpg,ai,Kandinsky 2.2,both,0.20,0.10
+Hidden tool,ai/imagenet-007640-kandinsky.jpg,ai,Kandinsky 2.2,both,0.46,0.10
+Hidden tool,ai/imagenet-007648-kandinsky.jpg,ai,Kandinsky 2.2,both,0.34,0.09
+Hidden tool,ai/imagenet-007675-kandinsky.jpg,ai,Kandinsky 2.2,cnn,0.23,0.53
+Hidden tool,ai/imagenet-007738-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.83,0.12
+Hidden tool,ai/imagenet-007749-kandinsky.jpg,ai,Kandinsky 2.2,cnn,0.21,0.59
+Hidden tool,ai/imagenet-007759-kandinsky.jpg,ai,Kandinsky 2.2,both,0.25,0.07
+Hidden tool,ai/imagenet-007766-kandinsky.jpg,ai,Kandinsky 2.2,both,0.22,0.16
+Hidden tool,ai/imagenet-007769-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.93,0.12
+Hidden tool,ai/imagenet-007834-kandinsky.jpg,ai,Kandinsky 2.2,cnn,0.42,0.82
+Hidden tool,ai/imagenet-007901-kandinsky.jpg,ai,Kandinsky 2.2,cnn,0.43,0.78
+Hidden tool,ai/imagenet-007981-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.55,0.06
+Hidden tool,ai/imagenet-007984-kandinsky.jpg,ai,Kandinsky 2.2,both,0.08,0.19
+Hidden tool,ai/imagenet-007991-kandinsky.jpg,ai,Kandinsky 2.2,hybrid,0.92,0.30
+Hidden tool,ai/imagenet-007997-kandinsky.jpg,ai,Kandinsky 2.2,cnn,0.38,0.93
+Hidden tool,real/coco-001879.jpg,real,COCO,cnn,0.74,0.06
+Hidden tool,real/coco-001961.jpg,real,COCO,both,0.83,0.91
+Hidden tool,real/coco-001962.jpg,real,COCO,hybrid,0.47,0.66
+Hidden tool,real/coco-001974.jpg,real,COCO,both,0.51,0.66
+Hidden tool,real/coco-001980.jpg,real,COCO,both,0.77,0.88
+Hidden tool,real/coco-001990.jpg,real,COCO,cnn,0.57,0.34
+Hidden tool,real/coco-002023.jpg,real,COCO,both,0.68,0.87
+Hidden tool,real/coco-002032.jpg,real,COCO,both,0.77,0.92
+Hidden tool,real/coco-002087.jpg,real,COCO,hybrid,0.32,0.53
+Hidden tool,real/coco-002109.jpg,real,COCO,both,0.73,0.70
+Hidden tool,real/coco-002126.jpg,real,COCO,cnn,0.54,0.47
+Hidden tool,real/coco-002162.jpg,real,COCO,both,0.54,0.53
+Hidden tool,real/coco-002194.jpg,real,COCO,cnn,0.64,0.44
+Hidden tool,real/coco-002203.jpg,real,COCO,hybrid,0.28,0.89
+Hidden tool,real/coco-002241.jpg,real,COCO,hybrid,0.37,0.87
+Hidden tool,real/coco-002242.jpg,real,COCO,hybrid,0.29,0.95
+Hidden tool,real/coco-002266.jpg,real,COCO,cnn,0.57,0.12
+Hidden tool,real/coco-002267.jpg,real,COCO,cnn,0.86,0.12
+Hidden tool,real/coco-002271.jpg,real,COCO,both,0.57,0.75
+Hidden tool,real/coco-002279.jpg,real,COCO,both,0.96,0.94
+Hidden tool,real/coco-002369.jpg,real,COCO,both,0.91,0.95
+Hidden tool,real/coco-002388.jpg,real,COCO,both,0.70,0.96
+Hidden tool,real/coco-002389.jpg,real,COCO,both,0.66,0.92
+Hidden tool,real/coco-002415.jpg,real,COCO,both,0.53,0.76
+Hidden tool,real/coco-002441.jpg,real,COCO,both,0.67,0.59
+Hidden tool,real/coco-002449.jpg,real,COCO,hybrid,0.43,0.57
+Hidden tool,real/coco-002506.jpg,real,COCO,hybrid,0.45,0.92
+Hidden tool,real/coco-002515.jpg,real,COCO,hybrid,0.27,0.63
+Hidden tool,real/coco-002525.jpg,real,COCO,both,0.88,0.81
+Hidden tool,real/imagenet-007148.jpg,real,ImageNet,both,0.62,0.50
+Hidden tool,real/imagenet-007185.jpg,real,ImageNet,hybrid,0.39,0.73
+Hidden tool,real/imagenet-007214.jpg,real,ImageNet,cnn,0.63,0.10
+Hidden tool,real/imagenet-007259.jpg,real,ImageNet,hybrid,0.15,0.71
+Hidden tool,real/imagenet-007277.jpg,real,ImageNet,hybrid,0.50,0.80
+Hidden tool,real/imagenet-007285.jpg,real,ImageNet,cnn,0.66,0.19
+Hidden tool,real/imagenet-007288.jpg,real,ImageNet,both,0.86,0.94
+Hidden tool,real/imagenet-007289.jpg,real,ImageNet,hybrid,0.36,0.85
+Hidden tool,real/imagenet-007318.jpg,real,ImageNet,cnn,0.51,0.09
+Hidden tool,real/imagenet-007332.jpg,real,ImageNet,hybrid,0.09,0.94
+Hidden tool,real/imagenet-007357.jpg,real,ImageNet,cnn,0.92,0.08
+Hidden tool,real/imagenet-007358.jpg,real,ImageNet,hybrid,0.43,0.87
+Hidden tool,real/imagenet-007382.jpg,real,ImageNet,hybrid,0.15,0.90
+Hidden tool,real/imagenet-007398.jpg,real,ImageNet,cnn,0.70,0.05
+Hidden tool,real/imagenet-007438.jpg,real,ImageNet,both,0.52,0.88
+Hidden tool,real/imagenet-007440.jpg,real,ImageNet,both,0.56,0.88
+Hidden tool,real/imagenet-007487.jpg,real,ImageNet,both,0.54,0.64
+Hidden tool,real/imagenet-007490.jpg,real,ImageNet,hybrid,0.22,0.77
+Hidden tool,real/imagenet-007510.jpg,real,ImageNet,cnn,0.75,0.22
+Hidden tool,real/imagenet-007577.jpg,real,ImageNet,both,0.86,0.92
+Hidden tool,real/imagenet-007586.jpg,real,ImageNet,hybrid,0.13,0.62
+Hidden tool,real/imagenet-007602.jpg,real,ImageNet,hybrid,0.44,0.91
+Hidden tool,real/imagenet-007615.jpg,real,ImageNet,hybrid,0.33,0.57
+Hidden tool,real/imagenet-007626.jpg,real,ImageNet,hybrid,0.21,0.92
+Hidden tool,real/imagenet-007635.jpg,real,ImageNet,both,0.57,0.52
+Hidden tool,real/imagenet-007648.jpg,real,ImageNet,cnn,0.63,0.06
+Hidden tool,real/imagenet-007684.jpg,real,ImageNet,hybrid,0.37,0.92
+Hidden tool,real/imagenet-007731.jpg,real,ImageNet,hybrid,0.47,0.86
+Hidden tool,real/imagenet-007786.jpg,real,ImageNet,hybrid,0.39,0.65
+Hidden tool,real/imagenet-007825.jpg,real,ImageNet,hybrid,0.07,0.58
+Hidden tool,real/imagenet-007883.jpg,real,ImageNet,both,0.96,0.88
+Hidden tool,real/imagenet-007910.jpg,real,ImageNet,hybrid,0.47,0.75
+Hidden tool,real/imagenet-007983.jpg,real,ImageNet,both,0.67,0.76
+First real-life set,phone/01-home/home-01.jpg,real,01-home,hybrid,0.25,0.66
+First real-life set,phone/01-home/home-02.jpg,real,01-home,hybrid,0.45,0.95
+First real-life set,phone/02-plain/plain-01.jpg,real,02-plain,both,0.87,0.51
+First real-life set,phone/02-plain/plain-02.jpg,real,02-plain,cnn,0.56,0.07
+First real-life set,phone/02-plain/plain-04.jpg,real,02-plain,cnn,0.58,0.10
+First real-life set,phone/02-plain/plain-06.jpg,real,02-plain,both,0.70,0.90
+First real-life set,phone/02-plain/plain-07.jpg,real,02-plain,both,0.92,0.91
+First real-life set,phone/02-plain/plain-09.jpg,real,02-plain,both,0.85,0.85
+First real-life set,phone/02-plain/plain-10.jpg,real,02-plain,cnn,0.54,0.36
+First real-life set,phone/04-food/food-07.jpg,real,04-food,both,0.55,0.56
+First real-life set,phone/04-food/food-08.jpg,real,04-food,both,0.92,0.95
+First real-life set,phone/05-nature-pets/nature-pets-10.jpg,real,05-nature-pets,both,0.89,0.93
+First real-life set,phone/07-objects/objects-04.jpg,real,07-objects,both,0.89,0.95
+First real-life set,phone/10-random/random-03.jpg,real,10-random,both,0.82,0.83
+First real-life set,phone/10-random/random-04.jpg,real,10-random,hybrid,0.42,0.70
+First real-life set,ai/flux2-klein/01-home-1.png,ai,flux2-klein,hybrid,0.56,0.13
+First real-life set,ai/flux2-klein/01-home-2.png,ai,flux2-klein,cnn,0.38,0.76
+First real-life set,ai/flux2-klein/01-home-4.png,ai,flux2-klein,hybrid,0.51,0.10
+First real-life set,ai/flux2-klein/02-plain-1.png,ai,flux2-klein,cnn,0.41,0.60
+First real-life set,ai/flux2-klein/02-plain-4.png,ai,flux2-klein,both,0.21,0.12
+First real-life set,ai/flux2-klein/02-plain-5.png,ai,flux2-klein,hybrid,0.51,0.07
+First real-life set,ai/flux2-klein/03-streets-2.png,ai,flux2-klein,both,0.46,0.35
+First real-life set,ai/flux2-klein/03-streets-4.png,ai,flux2-klein,both,0.05,0.06
+First real-life set,ai/flux2-klein/03-streets-5.png,ai,flux2-klein,cnn,0.39,0.85
+First real-life set,ai/flux2-klein/06-selfies-2.png,ai,flux2-klein,both,0.18,0.07
+First real-life set,ai/flux2-klein/06-selfies-3.png,ai,flux2-klein,hybrid,0.78,0.26
+First real-life set,ai/flux2-klein/06-selfies-4.png,ai,flux2-klein,hybrid,0.61,0.38
+First real-life set,ai/flux2-klein/06-selfies-5.png,ai,flux2-klein,both,0.49,0.08
+First real-life set,ai/flux2-klein/07-objects-5.png,ai,flux2-klein,both,0.36,0.11
+First real-life set,ai/flux2-klein/08-dark-1.png,ai,flux2-klein,both,0.02,0.05
+First real-life set,ai/flux2-klein/08-dark-2.png,ai,flux2-klein,both,0.32,0.20
+First real-life set,ai/flux2-klein/08-dark-4.png,ai,flux2-klein,hybrid,0.68,0.22
+First real-life set,ai/flux2-klein/08-dark-5.png,ai,flux2-klein,hybrid,0.66,0.08
+First real-life set,ai/flux2-klein/09-blurry-1.png,ai,flux2-klein,both,0.16,0.37
+First real-life set,ai/flux2-klein/10-random-1.png,ai,flux2-klein,cnn,0.38,0.95
+First real-life set,ai/z-image-turbo/01-home-2.png,ai,z-image-turbo,both,0.08,0.08
+First real-life set,ai/z-image-turbo/01-home-5.png,ai,z-image-turbo,both,0.41,0.18
+First real-life set,ai/z-image-turbo/02-plain-1.png,ai,z-image-turbo,both,0.36,0.08
+First real-life set,ai/z-image-turbo/02-plain-4.png,ai,z-image-turbo,both,0.27,0.10
+First real-life set,ai/z-image-turbo/03-streets-2.png,ai,z-image-turbo,both,0.21,0.20
+First real-life set,ai/z-image-turbo/04-food-1.png,ai,z-image-turbo,cnn,0.40,0.94
+First real-life set,ai/z-image-turbo/05-nature-pets-3.png,ai,z-image-turbo,both,0.06,0.12
+First real-life set,ai/z-image-turbo/05-nature-pets-5.png,ai,z-image-turbo,both,0.44,0.30
+First real-life set,ai/z-image-turbo/06-selfies-1.png,ai,z-image-turbo,both,0.22,0.21
+First real-life set,ai/z-image-turbo/06-selfies-2.png,ai,z-image-turbo,both,0.12,0.05
+First real-life set,ai/z-image-turbo/06-selfies-3.png,ai,z-image-turbo,hybrid,0.87,0.45
+First real-life set,ai/z-image-turbo/08-dark-1.png,ai,z-image-turbo,both,0.06,0.06
+First real-life set,ai/z-image-turbo/08-dark-2.png,ai,z-image-turbo,cnn,0.48,0.65
+First real-life set,ai/z-image-turbo/08-dark-4.png,ai,z-image-turbo,both,0.09,0.05
+First real-life set,ai/z-image-turbo/08-dark-5.png,ai,z-image-turbo,both,0.02,0.04
+First real-life set,ai/z-image-turbo/09-blurry-1.png,ai,z-image-turbo,cnn,0.38,0.55
+First real-life set,ai/z-image-turbo/09-blurry-4.png,ai,z-image-turbo,hybrid,0.57,0.18
+First real-life set,ai/z-image-turbo/10-random-5.png,ai,z-image-turbo,hybrid,0.60,0.13
+"First real-life set, compressed",shared/ai/flux2-klein/01-home-1.jpg,ai,flux2-klein,both,0.49,0.10
+"First real-life set, compressed",shared/ai/flux2-klein/01-home-2.jpg,ai,flux2-klein,cnn,0.34,0.53
+"First real-life set, compressed",shared/ai/flux2-klein/01-home-4.jpg,ai,flux2-klein,both,0.44,0.08
+"First real-life set, compressed",shared/ai/flux2-klein/02-plain-1.jpg,ai,flux2-klein,both,0.29,0.37
+"First real-life set, compressed",shared/ai/flux2-klein/02-plain-4.jpg,ai,flux2-klein,both,0.26,0.09
+"First real-life set, compressed",shared/ai/flux2-klein/02-plain-5.jpg,ai,flux2-klein,both,0.37,0.11
+"First real-life set, compressed",shared/ai/flux2-klein/03-streets-2.jpg,ai,flux2-klein,both,0.36,0.35
+"First real-life set, compressed",shared/ai/flux2-klein/03-streets-4.jpg,ai,flux2-klein,both,0.05,0.06
+"First real-life set, compressed",shared/ai/flux2-klein/03-streets-5.jpg,ai,flux2-klein,cnn,0.29,0.74
+"First real-life set, compressed",shared/ai/flux2-klein/05-nature-pets-4.jpg,ai,flux2-klein,hybrid,0.81,0.29
+"First real-life set, compressed",shared/ai/flux2-klein/06-selfies-2.jpg,ai,flux2-klein,both,0.13,0.06
+"First real-life set, compressed",shared/ai/flux2-klein/06-selfies-3.jpg,ai,flux2-klein,hybrid,0.79,0.29
+"First real-life set, compressed",shared/ai/flux2-klein/06-selfies-4.jpg,ai,flux2-klein,hybrid,0.55,0.23
+"First real-life set, compressed",shared/ai/flux2-klein/06-selfies-5.jpg,ai,flux2-klein,both,0.37,0.09
+"First real-life set, compressed",shared/ai/flux2-klein/07-objects-5.jpg,ai,flux2-klein,both,0.31,0.08
+"First real-life set, compressed",shared/ai/flux2-klein/08-dark-1.jpg,ai,flux2-klein,both,0.02,0.05
+"First real-life set, compressed",shared/ai/flux2-klein/08-dark-2.jpg,ai,flux2-klein,both,0.23,0.12
+"First real-life set, compressed",shared/ai/flux2-klein/08-dark-4.jpg,ai,flux2-klein,hybrid,0.69,0.21
+"First real-life set, compressed",shared/ai/flux2-klein/08-dark-5.jpg,ai,flux2-klein,hybrid,0.58,0.09
+"First real-life set, compressed",shared/ai/flux2-klein/09-blurry-1.jpg,ai,flux2-klein,both,0.12,0.21
+"First real-life set, compressed",shared/ai/flux2-klein/09-blurry-5.jpg,ai,flux2-klein,cnn,0.44,0.69
+"First real-life set, compressed",shared/ai/flux2-klein/10-random-1.jpg,ai,flux2-klein,cnn,0.42,0.95
+"First real-life set, compressed",shared/ai/z-image-turbo/01-home-2.jpg,ai,z-image-turbo,both,0.07,0.06
+"First real-life set, compressed",shared/ai/z-image-turbo/01-home-5.jpg,ai,z-image-turbo,both,0.36,0.15
+"First real-life set, compressed",shared/ai/z-image-turbo/02-plain-1.jpg,ai,z-image-turbo,both,0.24,0.09
+"First real-life set, compressed",shared/ai/z-image-turbo/02-plain-4.jpg,ai,z-image-turbo,both,0.31,0.09
+"First real-life set, compressed",shared/ai/z-image-turbo/03-streets-2.jpg,ai,z-image-turbo,both,0.20,0.12
+"First real-life set, compressed",shared/ai/z-image-turbo/04-food-1.jpg,ai,z-image-turbo,cnn,0.41,0.95
+"First real-life set, compressed",shared/ai/z-image-turbo/05-nature-pets-3.jpg,ai,z-image-turbo,both,0.05,0.11
+"First real-life set, compressed",shared/ai/z-image-turbo/05-nature-pets-5.jpg,ai,z-image-turbo,both,0.48,0.42
+"First real-life set, compressed",shared/ai/z-image-turbo/06-selfies-1.jpg,ai,z-image-turbo,both,0.28,0.27
+"First real-life set, compressed",shared/ai/z-image-turbo/06-selfies-2.jpg,ai,z-image-turbo,both,0.10,0.05
+"First real-life set, compressed",shared/ai/z-image-turbo/08-dark-1.jpg,ai,z-image-turbo,both,0.04,0.05
+"First real-life set, compressed",shared/ai/z-image-turbo/08-dark-2.jpg,ai,z-image-turbo,cnn,0.42,0.60
+"First real-life set, compressed",shared/ai/z-image-turbo/08-dark-4.jpg,ai,z-image-turbo,both,0.07,0.04
+"First real-life set, compressed",shared/ai/z-image-turbo/08-dark-5.jpg,ai,z-image-turbo,both,0.01,0.04
+"First real-life set, compressed",shared/ai/z-image-turbo/09-blurry-1.jpg,ai,z-image-turbo,both,0.29,0.49
+"First real-life set, compressed",shared/ai/z-image-turbo/09-blurry-4.jpg,ai,z-image-turbo,both,0.38,0.13
+"First real-life set, compressed",shared/ai/z-image-turbo/10-random-5.jpg,ai,z-image-turbo,hybrid,0.67,0.18
+"First real-life set, compressed",shared/phone/01-home/home-01.jpg,real,01-home,hybrid,0.24,0.53
+"First real-life set, compressed",shared/phone/01-home/home-02.jpg,real,01-home,hybrid,0.44,0.95
+"First real-life set, compressed",shared/phone/02-plain/plain-01.jpg,real,02-plain,cnn,0.73,0.27
+"First real-life set, compressed",shared/phone/02-plain/plain-02.jpg,real,02-plain,cnn,0.52,0.09
+"First real-life set, compressed",shared/phone/02-plain/plain-04.jpg,real,02-plain,cnn,0.57,0.09
+"First real-life set, compressed",shared/phone/02-plain/plain-06.jpg,real,02-plain,both,0.66,0.90
+"First real-life set, compressed",shared/phone/02-plain/plain-07.jpg,real,02-plain,both,0.89,0.90
+"First real-life set, compressed",shared/phone/02-plain/plain-09.jpg,real,02-plain,both,0.85,0.84
+"First real-life set, compressed",shared/phone/02-plain/plain-10.jpg,real,02-plain,cnn,0.50,0.24
+"First real-life set, compressed",shared/phone/04-food/food-07.jpg,real,04-food,hybrid,0.49,0.51
+"First real-life set, compressed",shared/phone/04-food/food-08.jpg,real,04-food,both,0.90,0.95
+"First real-life set, compressed",shared/phone/05-nature-pets/nature-pets-10.jpg,real,05-nature-pets,both,0.90,0.93
+"First real-life set, compressed",shared/phone/07-objects/objects-04.jpg,real,07-objects,both,0.87,0.94
+"First real-life set, compressed",shared/phone/10-random/random-03.jpg,real,10-random,both,0.70,0.66
+"First real-life set, compressed",shared/phone/10-random/random-04.jpg,real,10-random,hybrid,0.39,0.68
+New exam,phone/01-home/5c251f81d9.jpg,real,phone photos,hybrid,0.42,0.84
+New exam,phone/01-home/7e9b63849f.jpg,real,phone photos,both,0.94,0.95
+New exam,phone/02-plain/36cc2a9515.jpg,real,phone photos,both,0.82,0.79
+New exam,phone/02-plain/37fa054e68.jpg,real,phone photos,both,0.73,0.61
+New exam,phone/02-plain/a658fc2d8d.jpg,real,phone photos,hybrid,0.42,0.69
+New exam,phone/03-streets/1942c1bd40.jpg,real,phone photos,both,0.61,0.73
+New exam,phone/03-streets/f055e97d69.jpg,real,phone photos,both,0.77,0.87
+New exam,phone/04-food/2b445d4e5a.jpg,real,phone photos,hybrid,0.44,0.58
+New exam,phone/04-food/59aa716fd1.jpg,real,phone photos,hybrid,0.32,0.74
+New exam,phone/04-food/5b2b8cb929.jpg,real,phone photos,both,0.95,0.86
+New exam,phone/04-food/b3a871a43f.jpg,real,phone photos,both,0.65,0.52
+New exam,phone/05-nature-pets/0e14447cd6.jpg,real,phone photos,both,0.98,0.95
+New exam,phone/05-nature-pets/3147beab9d.jpg,real,phone photos,cnn,0.89,0.24
+New exam,phone/05-nature-pets/7995d93648.jpg,real,phone photos,cnn,0.79,0.11
+New exam,phone/05-nature-pets/c7620b1d75.jpg,real,phone photos,both,0.69,0.90
+New exam,phone/05-nature-pets/e3ab3c7c54.jpg,real,phone photos,hybrid,0.29,0.58
+New exam,phone/06-selfies/33444d3d47.jpg,real,phone photos,hybrid,0.49,0.88
+New exam,phone/06-selfies/6367a12acb.jpg,real,phone photos,hybrid,0.46,0.93
+New exam,phone/06-selfies/98b37661ee.jpg,real,phone photos,both,0.96,0.96
+New exam,phone/06-selfies/a386afd3c2.jpg,real,phone photos,both,0.52,0.86
+New exam,phone/06-selfies/a562bee84f.jpg,real,phone photos,both,0.95,0.65
+New exam,phone/06-selfies/d68e90f544.jpg,real,phone photos,both,0.77,0.87
+New exam,phone/06-selfies/ff1e2ff405.jpg,real,phone photos,both,0.93,0.90
+New exam,phone/07-objects/39bccd58b8.jpg,real,phone photos,both,0.85,0.60
+New exam,phone/07-objects/7008d2bf46.jpg,real,phone photos,cnn,0.62,0.10
+New exam,phone/07-objects/f2088a3435.jpg,real,phone photos,hybrid,0.31,0.62
+New exam,phone/07-objects/fe2b7f702a.jpg,real,phone photos,both,0.64,0.62
+New exam,phone/08-dark/4ae15e4991.jpg,real,phone photos,hybrid,0.34,0.70
+New exam,phone/08-dark/ec669c5e6c.jpg,real,phone photos,both,0.64,0.71
+New exam,phone/10-random/1a1d01eebc.jpg,real,phone photos,both,0.69,0.75
+New exam,phone/10-random/7dbc6d93cb.jpg,real,phone photos,both,0.70,0.88
+New exam,phone/10-random/d3c3744824.jpg,real,phone photos,both,1.00,0.96
+New exam,phone/10-random/e243a9b27a.jpg,real,phone photos,hybrid,0.17,0.71
+New exam,ai/ernie-image-turbo/01-home-1.png,ai,ernie-image-turbo,both,0.28,0.26
+New exam,ai/ernie-image-turbo/01-home-4.png,ai,ernie-image-turbo,cnn,0.46,0.65
+New exam,ai/ernie-image-turbo/01-home-9.png,ai,ernie-image-turbo,both,0.37,0.08
+New exam,ai/ernie-image-turbo/02-plain-1.png,ai,ernie-image-turbo,hybrid,0.76,0.41
+New exam,ai/ernie-image-turbo/02-plain-10.png,ai,ernie-image-turbo,both,0.46,0.15
+New exam,ai/ernie-image-turbo/02-plain-3.png,ai,ernie-image-turbo,both,0.12,0.06
+New exam,ai/ernie-image-turbo/02-plain-4.png,ai,ernie-image-turbo,cnn,0.31,0.81
+New exam,ai/ernie-image-turbo/02-plain-9.png,ai,ernie-image-turbo,hybrid,0.54,0.11
+New exam,ai/ernie-image-turbo/03-streets-3.png,ai,ernie-image-turbo,hybrid,0.81,0.41
+New exam,ai/ernie-image-turbo/03-streets-6.png,ai,ernie-image-turbo,both,0.10,0.05
+New exam,ai/ernie-image-turbo/03-streets-9.png,ai,ernie-image-turbo,both,0.14,0.07
+New exam,ai/ernie-image-turbo/04-food-4.png,ai,ernie-image-turbo,hybrid,0.81,0.12
+New exam,ai/ernie-image-turbo/05-nature-pets-10.png,ai,ernie-image-turbo,cnn,0.40,0.83
+New exam,ai/ernie-image-turbo/05-nature-pets-4.png,ai,ernie-image-turbo,both,0.11,0.04
+New exam,ai/ernie-image-turbo/05-nature-pets-7.png,ai,ernie-image-turbo,both,0.11,0.15
+New exam,ai/ernie-image-turbo/05-nature-pets-9.png,ai,ernie-image-turbo,both,0.40,0.07
+New exam,ai/ernie-image-turbo/06-selfies-1.png,ai,ernie-image-turbo,hybrid,0.54,0.35
+New exam,ai/ernie-image-turbo/07-objects-1.png,ai,ernie-image-turbo,both,0.14,0.13
+New exam,ai/ernie-image-turbo/07-objects-4.png,ai,ernie-image-turbo,hybrid,0.90,0.41
+New exam,ai/ernie-image-turbo/07-objects-8.png,ai,ernie-image-turbo,hybrid,0.55,0.09
+New exam,ai/ernie-image-turbo/08-dark-1.png,ai,ernie-image-turbo,hybrid,0.90,0.25
+New exam,ai/ernie-image-turbo/08-dark-10.png,ai,ernie-image-turbo,both,0.40,0.35
+New exam,ai/ernie-image-turbo/08-dark-6.png,ai,ernie-image-turbo,cnn,0.21,0.77
+New exam,ai/ernie-image-turbo/09-blurry-1.png,ai,ernie-image-turbo,cnn,0.42,0.91
+New exam,ai/ernie-image-turbo/09-blurry-4.png,ai,ernie-image-turbo,both,0.12,0.16
+New exam,ai/ernie-image-turbo/09-blurry-6.png,ai,ernie-image-turbo,both,0.07,0.06
+New exam,ai/ernie-image-turbo/10-random-10.png,ai,ernie-image-turbo,both,0.20,0.08
+New exam,ai/ernie-image-turbo/10-random-2.png,ai,ernie-image-turbo,both,0.37,0.20
+New exam,ai/krea-2-turbo/part-00-001.png,ai,krea-2-turbo,hybrid,0.68,0.08
+New exam,ai/krea-2-turbo/part-00-011.png,ai,krea-2-turbo,hybrid,0.74,0.43
+New exam,ai/krea-2-turbo/part-00-016.png,ai,krea-2-turbo,both,0.01,0.05
+New exam,ai/krea-2-turbo/part-00-033.png,ai,krea-2-turbo,both,0.27,0.12
+New exam,ai/krea-2-turbo/part-00-035.png,ai,krea-2-turbo,both,0.16,0.14
+New exam,ai/krea-2-turbo/part-00-036.png,ai,krea-2-turbo,hybrid,0.54,0.22
+New exam,ai/krea-2-turbo/part-00-039.png,ai,krea-2-turbo,both,0.06,0.13
+New exam,ai/krea-2-turbo/part-00-047.png,ai,krea-2-turbo,both,0.09,0.05
+New exam,ai/krea-2-turbo/part-00-057.png,ai,krea-2-turbo,hybrid,0.71,0.13
+New exam,ai/krea-2-turbo/part-00-069.png,ai,krea-2-turbo,both,0.33,0.08
+New exam,ai/krea-2-turbo/part-00-070.png,ai,krea-2-turbo,both,0.40,0.31
+New exam,ai/krea-2-turbo/part-00-078.png,ai,krea-2-turbo,hybrid,0.66,0.08
+New exam,ai/krea-2-turbo/part-00-092.png,ai,krea-2-turbo,hybrid,0.72,0.23
+New exam,ai/krea-2-turbo/part-03-001.png,ai,krea-2-turbo,both,0.50,0.07
+New exam,ai/krea-2-turbo/part-03-007.png,ai,krea-2-turbo,hybrid,0.72,0.29
+New exam,ai/krea-2-turbo/part-03-015.png,ai,krea-2-turbo,hybrid,0.88,0.14
+New exam,ai/krea-2-turbo/part-03-022.png,ai,krea-2-turbo,both,0.34,0.42
+New exam,ai/krea-2-turbo/part-03-029.png,ai,krea-2-turbo,both,0.27,0.06
+New exam,ai/krea-2-turbo/part-03-057.png,ai,krea-2-turbo,both,0.07,0.05
+New exam,ai/krea-2-turbo/part-03-072.png,ai,krea-2-turbo,hybrid,0.54,0.17
+New exam,ai/krea-2-turbo/part-03-089.png,ai,krea-2-turbo,cnn,0.45,0.90
+New exam,ai/krea-2-turbo/part-03-090.png,ai,krea-2-turbo,both,0.19,0.06
+New exam,ai/krea-2-turbo/part-03-098.png,ai,krea-2-turbo,both,0.13,0.13
+New exam,ai/krea-2-turbo/part-08-000.png,ai,krea-2-turbo,both,0.04,0.04
+New exam,ai/krea-2-turbo/part-08-007.png,ai,krea-2-turbo,both,0.18,0.09
+New exam,ai/krea-2-turbo/part-08-051.png,ai,krea-2-turbo,both,0.13,0.12
+New exam,ai/krea-2-turbo/part-08-058.png,ai,krea-2-turbo,both,0.18,0.15
+New exam,ai/krea-2-turbo/part-08-061.png,ai,krea-2-turbo,both,0.42,0.19
+New exam,ai/krea-2-turbo/part-08-074.png,ai,krea-2-turbo,both,0.01,0.05
+New exam,ai/krea-2-turbo/part-08-079.png,ai,krea-2-turbo,cnn,0.40,0.95
+New exam,ai/krea-2-turbo/part-08-087.png,ai,krea-2-turbo,both,0.36,0.23
+New exam,ai/seedream-4.5/image_0002.png,ai,seedream-4.5,both,0.20,0.23
+New exam,ai/seedream-4.5/image_0023.png,ai,seedream-4.5,both,0.34,0.43
+New exam,ai/seedream-4.5/image_0029.png,ai,seedream-4.5,both,0.34,0.38
+New exam,ai/seedream-4.5/image_0032.png,ai,seedream-4.5,cnn,0.27,0.54
+New exam,ai/seedream-4.5/image_0040.png,ai,seedream-4.5,cnn,0.23,0.78
+New exam,ai/seedream-4.5/image_0051.png,ai,seedream-4.5,both,0.04,0.05
+New exam,ai/seedream-4.5/image_0056.png,ai,seedream-4.5,both,0.20,0.14
+New exam,ai/seedream-4.5/image_0068.png,ai,seedream-4.5,hybrid,0.62,0.27
+New exam,ai/seedream-4.5/image_0087.png,ai,seedream-4.5,both,0.42,0.16
+New exam,ai/seedream-4.5/image_0130.png,ai,seedream-4.5,both,0.12,0.07
+New exam,ai/seedream-4.5/image_0138.png,ai,seedream-4.5,hybrid,0.60,0.34
+New exam,ai/seedream-4.5/image_0151.png,ai,seedream-4.5,both,0.41,0.09
+New exam,ai/seedream-4.5/image_0167.png,ai,seedream-4.5,hybrid,0.65,0.50
+New exam,ai/seedream-4.5/image_0183.png,ai,seedream-4.5,both,0.40,0.36
+New exam,ai/seedream-4.5/image_0191.png,ai,seedream-4.5,hybrid,0.71,0.12
+New exam,ai/seedream-4.5/image_0198.png,ai,seedream-4.5,cnn,0.24,0.91
+"New exam, compressed",shared/ai/ernie-image-turbo/01-home-1.jpg,ai,ernie-image-turbo,both,0.28,0.28
+"New exam, compressed",shared/ai/ernie-image-turbo/01-home-4.jpg,ai,ernie-image-turbo,cnn,0.49,0.59
+"New exam, compressed",shared/ai/ernie-image-turbo/01-home-9.jpg,ai,ernie-image-turbo,both,0.35,0.09
+"New exam, compressed",shared/ai/ernie-image-turbo/02-plain-1.jpg,ai,ernie-image-turbo,hybrid,0.69,0.23
+"New exam, compressed",shared/ai/ernie-image-turbo/02-plain-10.jpg,ai,ernie-image-turbo,both,0.39,0.19
+"New exam, compressed",shared/ai/ernie-image-turbo/02-plain-3.jpg,ai,ernie-image-turbo,both,0.20,0.06
+"New exam, compressed",shared/ai/ernie-image-turbo/02-plain-4.jpg,ai,ernie-image-turbo,cnn,0.31,0.80
+"New exam, compressed",shared/ai/ernie-image-turbo/02-plain-9.jpg,ai,ernie-image-turbo,both,0.50,0.11
+"New exam, compressed",shared/ai/ernie-image-turbo/03-streets-3.jpg,ai,ernie-image-turbo,hybrid,0.76,0.32
+"New exam, compressed",shared/ai/ernie-image-turbo/03-streets-6.jpg,ai,ernie-image-turbo,both,0.09,0.05
+"New exam, compressed",shared/ai/ernie-image-turbo/03-streets-9.jpg,ai,ernie-image-turbo,both,0.07,0.06
+"New exam, compressed",shared/ai/ernie-image-turbo/04-food-4.jpg,ai,ernie-image-turbo,hybrid,0.85,0.11
+"New exam, compressed",shared/ai/ernie-image-turbo/05-nature-pets-10.jpg,ai,ernie-image-turbo,cnn,0.44,0.77
+"New exam, compressed",shared/ai/ernie-image-turbo/05-nature-pets-4.jpg,ai,ernie-image-turbo,both,0.08,0.04
+"New exam, compressed",shared/ai/ernie-image-turbo/05-nature-pets-7.jpg,ai,ernie-image-turbo,both,0.16,0.17
+"New exam, compressed",shared/ai/ernie-image-turbo/05-nature-pets-9.jpg,ai,ernie-image-turbo,both,0.37,0.06
+"New exam, compressed",shared/ai/ernie-image-turbo/06-selfies-1.jpg,ai,ernie-image-turbo,hybrid,0.54,0.44
+"New exam, compressed",shared/ai/ernie-image-turbo/07-objects-1.jpg,ai,ernie-image-turbo,both,0.16,0.22
+"New exam, compressed",shared/ai/ernie-image-turbo/07-objects-4.jpg,ai,ernie-image-turbo,hybrid,0.88,0.25
+"New exam, compressed",shared/ai/ernie-image-turbo/07-objects-8.jpg,ai,ernie-image-turbo,both,0.49,0.07
+"New exam, compressed",shared/ai/ernie-image-turbo/08-dark-1.jpg,ai,ernie-image-turbo,hybrid,0.92,0.49
+"New exam, compressed",shared/ai/ernie-image-turbo/08-dark-10.jpg,ai,ernie-image-turbo,both,0.38,0.17
+"New exam, compressed",shared/ai/ernie-image-turbo/08-dark-5.jpg,ai,ernie-image-turbo,cnn,0.48,0.93
+"New exam, compressed",shared/ai/ernie-image-turbo/08-dark-6.jpg,ai,ernie-image-turbo,cnn,0.18,0.81
+"New exam, compressed",shared/ai/ernie-image-turbo/09-blurry-1.jpg,ai,ernie-image-turbo,cnn,0.35,0.91
+"New exam, compressed",shared/ai/ernie-image-turbo/09-blurry-4.jpg,ai,ernie-image-turbo,both,0.12,0.14
+"New exam, compressed",shared/ai/ernie-image-turbo/09-blurry-6.jpg,ai,ernie-image-turbo,both,0.08,0.06
+"New exam, compressed",shared/ai/ernie-image-turbo/10-random-10.jpg,ai,ernie-image-turbo,both,0.20,0.10
+"New exam, compressed",shared/ai/ernie-image-turbo/10-random-2.jpg,ai,ernie-image-turbo,both,0.42,0.29
+"New exam, compressed",shared/ai/krea-2-turbo/part-00-001.jpg,ai,krea-2-turbo,hybrid,0.74,0.07
+"New exam, compressed",shared/ai/krea-2-turbo/part-00-016.jpg,ai,krea-2-turbo,both,0.01,0.06
+"New exam, compressed",shared/ai/krea-2-turbo/part-00-033.jpg,ai,krea-2-turbo,both,0.26,0.10
+"New exam, compressed",shared/ai/krea-2-turbo/part-00-035.jpg,ai,krea-2-turbo,both,0.17,0.25
+"New exam, compressed",shared/ai/krea-2-turbo/part-00-036.jpg,ai,krea-2-turbo,both,0.42,0.22
+"New exam, compressed",shared/ai/krea-2-turbo/part-00-039.jpg,ai,krea-2-turbo,both,0.04,0.10
+"New exam, compressed",shared/ai/krea-2-turbo/part-00-047.jpg,ai,krea-2-turbo,both,0.08,0.06
+"New exam, compressed",shared/ai/krea-2-turbo/part-00-057.jpg,ai,krea-2-turbo,hybrid,0.64,0.11
+"New exam, compressed",shared/ai/krea-2-turbo/part-00-069.jpg,ai,krea-2-turbo,both,0.35,0.08
+"New exam, compressed",shared/ai/krea-2-turbo/part-00-078.jpg,ai,krea-2-turbo,hybrid,0.53,0.06
+"New exam, compressed",shared/ai/krea-2-turbo/part-00-092.jpg,ai,krea-2-turbo,hybrid,0.69,0.18
+"New exam, compressed",shared/ai/krea-2-turbo/part-03-001.jpg,ai,krea-2-turbo,hybrid,0.54,0.07
+"New exam, compressed",shared/ai/krea-2-turbo/part-03-007.jpg,ai,krea-2-turbo,hybrid,0.54,0.17
+"New exam, compressed",shared/ai/krea-2-turbo/part-03-015.jpg,ai,krea-2-turbo,hybrid,0.83,0.16
+"New exam, compressed",shared/ai/krea-2-turbo/part-03-022.jpg,ai,krea-2-turbo,both,0.27,0.33
+"New exam, compressed",shared/ai/krea-2-turbo/part-03-029.jpg,ai,krea-2-turbo,both,0.25,0.07
+"New exam, compressed",shared/ai/krea-2-turbo/part-03-057.jpg,ai,krea-2-turbo,both,0.09,0.07
+"New exam, compressed",shared/ai/krea-2-turbo/part-03-072.jpg,ai,krea-2-turbo,hybrid,0.55,0.13
+"New exam, compressed",shared/ai/krea-2-turbo/part-03-089.jpg,ai,krea-2-turbo,cnn,0.35,0.72
+"New exam, compressed",shared/ai/krea-2-turbo/part-03-090.jpg,ai,krea-2-turbo,both,0.19,0.06
+"New exam, compressed",shared/ai/krea-2-turbo/part-03-098.jpg,ai,krea-2-turbo,both,0.12,0.12
+"New exam, compressed",shared/ai/krea-2-turbo/part-08-000.jpg,ai,krea-2-turbo,both,0.05,0.04
+"New exam, compressed",shared/ai/krea-2-turbo/part-08-007.jpg,ai,krea-2-turbo,both,0.16,0.09
+"New exam, compressed",shared/ai/krea-2-turbo/part-08-051.jpg,ai,krea-2-turbo,both,0.15,0.12
+"New exam, compressed",shared/ai/krea-2-turbo/part-08-058.jpg,ai,krea-2-turbo,both,0.22,0.30
+"New exam, compressed",shared/ai/krea-2-turbo/part-08-061.jpg,ai,krea-2-turbo,hybrid,0.51,0.23
+"New exam, compressed",shared/ai/krea-2-turbo/part-08-074.jpg,ai,krea-2-turbo,both,0.01,0.05
+"New exam, compressed",shared/ai/krea-2-turbo/part-08-079.jpg,ai,krea-2-turbo,cnn,0.39,0.95
+"New exam, compressed",shared/ai/krea-2-turbo/part-08-087.jpg,ai,krea-2-turbo,both,0.22,0.10
+"New exam, compressed",shared/ai/seedream-4.5/image_0002.jpg,ai,seedream-4.5,both,0.19,0.17
+"New exam, compressed",shared/ai/seedream-4.5/image_0023.jpg,ai,seedream-4.5,both,0.30,0.23
+"New exam, compressed",shared/ai/seedream-4.5/image_0029.jpg,ai,seedream-4.5,both,0.37,0.34
+"New exam, compressed",shared/ai/seedream-4.5/image_0032.jpg,ai,seedream-4.5,both,0.19,0.47
+"New exam, compressed",shared/ai/seedream-4.5/image_0040.jpg,ai,seedream-4.5,cnn,0.21,0.64
+"New exam, compressed",shared/ai/seedream-4.5/image_0051.jpg,ai,seedream-4.5,both,0.05,0.05
+"New exam, compressed",shared/ai/seedream-4.5/image_0056.jpg,ai,seedream-4.5,both,0.20,0.11
+"New exam, compressed",shared/ai/seedream-4.5/image_0068.jpg,ai,seedream-4.5,hybrid,0.57,0.18
+"New exam, compressed",shared/ai/seedream-4.5/image_0087.jpg,ai,seedream-4.5,both,0.36,0.10
+"New exam, compressed",shared/ai/seedream-4.5/image_0109.jpg,ai,seedream-4.5,both,0.34,0.27
+"New exam, compressed",shared/ai/seedream-4.5/image_0130.jpg,ai,seedream-4.5,both,0.07,0.06
+"New exam, compressed",shared/ai/seedream-4.5/image_0138.jpg,ai,seedream-4.5,hybrid,0.52,0.41
+"New exam, compressed",shared/ai/seedream-4.5/image_0140.jpg,ai,seedream-4.5,cnn,0.47,0.83
+"New exam, compressed",shared/ai/seedream-4.5/image_0151.jpg,ai,seedream-4.5,both,0.41,0.08
+"New exam, compressed",shared/ai/seedream-4.5/image_0183.jpg,ai,seedream-4.5,both,0.34,0.28
+"New exam, compressed",shared/ai/seedream-4.5/image_0191.jpg,ai,seedream-4.5,hybrid,0.60,0.09
+"New exam, compressed",shared/ai/seedream-4.5/image_0198.jpg,ai,seedream-4.5,cnn,0.24,0.89
+"New exam, compressed",shared/phone/01-home/5c251f81d9.jpg,real,phone photos,hybrid,0.23,0.69
+"New exam, compressed",shared/phone/01-home/7e9b63849f.jpg,real,phone photos,both,0.92,0.95
+"New exam, compressed",shared/phone/02-plain/36cc2a9515.jpg,real,phone photos,both,0.80,0.63
+"New exam, compressed",shared/phone/02-plain/37fa054e68.jpg,real,phone photos,cnn,0.62,0.42
+"New exam, compressed",shared/phone/02-plain/da03adef28.jpg,real,phone photos,hybrid,0.13,0.56
+"New exam, compressed",shared/phone/03-streets/1942c1bd40.jpg,real,phone photos,both,0.60,0.72
+"New exam, compressed",shared/phone/03-streets/f055e97d69.jpg,real,phone photos,both,0.77,0.89
+"New exam, compressed",shared/phone/04-food/2b445d4e5a.jpg,real,phone photos,hybrid,0.45,0.59
+"New exam, compressed",shared/phone/04-food/59aa716fd1.jpg,real,phone photos,hybrid,0.36,0.76
+"New exam, compressed",shared/phone/04-food/5b2b8cb929.jpg,real,phone photos,both,0.93,0.66
+"New exam, compressed",shared/phone/04-food/b3a871a43f.jpg,real,phone photos,both,0.63,0.51
+"New exam, compressed",shared/phone/05-nature-pets/0e14447cd6.jpg,real,phone photos,both,0.97,0.94
+"New exam, compressed",shared/phone/05-nature-pets/3147beab9d.jpg,real,phone photos,cnn,0.86,0.26
+"New exam, compressed",shared/phone/05-nature-pets/7995d93648.jpg,real,phone photos,cnn,0.70,0.12
+"New exam, compressed",shared/phone/05-nature-pets/c7620b1d75.jpg,real,phone photos,both,0.73,0.81
+"New exam, compressed",shared/phone/05-nature-pets/e3ab3c7c54.jpg,real,phone photos,hybrid,0.26,0.55
+"New exam, compressed",shared/phone/06-selfies/33444d3d47.jpg,real,phone photos,hybrid,0.46,0.86
+"New exam, compressed",shared/phone/06-selfies/6367a12acb.jpg,real,phone photos,hybrid,0.39,0.91
+"New exam, compressed",shared/phone/06-selfies/98b37661ee.jpg,real,phone photos,both,0.95,0.96
+"New exam, compressed",shared/phone/06-selfies/a386afd3c2.jpg,real,phone photos,hybrid,0.42,0.85
+"New exam, compressed",shared/phone/06-selfies/a562bee84f.jpg,real,phone photos,both,0.95,0.55
+"New exam, compressed",shared/phone/06-selfies/d68e90f544.jpg,real,phone photos,both,0.71,0.80
+"New exam, compressed",shared/phone/06-selfies/ff1e2ff405.jpg,real,phone photos,both,0.97,0.92
+"New exam, compressed",shared/phone/07-objects/39bccd58b8.jpg,real,phone photos,both,0.82,0.62
+"New exam, compressed",shared/phone/07-objects/7008d2bf46.jpg,real,phone photos,cnn,0.60,0.12
+"New exam, compressed",shared/phone/07-objects/fe2b7f702a.jpg,real,phone photos,both,0.62,0.82
+"New exam, compressed",shared/phone/08-dark/4ae15e4991.jpg,real,phone photos,hybrid,0.26,0.50
+"New exam, compressed",shared/phone/08-dark/ec669c5e6c.jpg,real,phone photos,both,0.62,0.69
+"New exam, compressed",shared/phone/10-random/1a1d01eebc.jpg,real,phone photos,both,0.65,0.64
+"New exam, compressed",shared/phone/10-random/7dbc6d93cb.jpg,real,phone photos,both,0.64,0.87
+"New exam, compressed",shared/phone/10-random/d3c3744824.jpg,real,phone photos,both,1.00,0.96
+"New exam, compressed",shared/phone/10-random/e243a9b27a.jpg,real,phone photos,hybrid,0.14,0.51

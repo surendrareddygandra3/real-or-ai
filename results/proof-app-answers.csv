@@ -1,0 +1,15 @@
+test,app,Right,Not sure,Wrong,right_when_answered
+Clean images,old,90.7,7.4,1.9,98.0
+Clean images,new,88.6,9.3,2.1,97.6
+Damaged images,old,89.0,8.5,2.5,97.3
+Damaged images,new,86.0,12.0,2.1,97.7
+Hidden tool,old,92.0,6.1,1.8,98.1
+Hidden tool,new,88.6,9.8,1.6,98.2
+First real-life set,old,55.4,24.4,20.2,73.3
+First real-life set,new,63.7,24.9,11.4,84.8
+"First real-life set, compressed",old,56.0,24.4,19.7,74.0
+"First real-life set, compressed",new,65.3,23.3,11.4,85.1
+New exam,old,54.0,23.8,22.2,70.8
+New exam,new,64.2,25.8,10.0,86.5
+"New exam, compressed",old,54.5,22.8,22.8,70.6
+"New exam, compressed",new,64.2,24.8,11.0,85.4
