@@ -30,6 +30,7 @@ Press `Ctrl+C` to stop the server. Only this computer can open it.
 | `GET /api/checks` | The history, newest first. `search` looks in the file names, `answer` is `ai`, `real` or `not_sure`, and `page` counts from 1 |
 | `GET /api/checks/{id}` | Opens a saved check |
 | `GET /api/checks/{id}/photo` | The photo of a saved check |
+| `GET /api/checks/{id}/report` | Downloads the PDF report. `utc_minutes` is the time zone of the user, for example 330 for India |
 | `DELETE /api/checks/{id}` | Deletes a check and its photo |
 | `DELETE /api/checks` | Deletes the whole history of the user |
 | `GET /api/checks/{id}/areas/{model}` | Marks the parts of a photo that affected one model most (`model` is `cnn` or `hybrid`). The first time it takes some seconds, so the website asks for it after the answer. Then the result is saved |
@@ -69,6 +70,12 @@ The photos are in `storage/photos/`, with two files for each check:
 
 Both files hold only the picture itself. Hidden details, such as the place where the photo was taken, are not saved. Deleting a check deletes its photo too.
 
+## The PDF report
+
+One A4 page with the photo, the main answer, both models and their important parts. Square, wide and tall photos all fit on it.
+
+The report uses the fonts of Windows. File names in Indian languages, Chinese, Japanese and Korean show correctly. On a computer without these fonts, the report still works, but such letters are shown as "?".
+
 ## The main answer
 
 | Models say | Main answer |
@@ -101,6 +108,8 @@ A grey square covers one part of the photo at a time, in 81 places. If a model i
 | `database.py` | The tables of the database |
 | `photo_check.py` | The photo check |
 | `history.py` | The saved checks |
+| `report.py` | The download of the PDF report |
+| `report_page.py` | Draws the page of the report |
 | `photo_store.py` | Saves and deletes the photos |
 | `important_areas.py` | The important parts of a photo |
 | `static/test-page.html` | The test page, until the real website is ready |

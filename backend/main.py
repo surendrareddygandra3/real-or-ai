@@ -13,7 +13,7 @@ from fastapi import Depends, FastAPI
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 
-from backend import accounts, history, important_areas, photo_check
+from backend import accounts, history, important_areas, photo_check, report
 from backend.database import Check, open_database
 from backend.photo_store import PhotoStore
 from backend.safety import TryLimit, refuse_other_websites
@@ -53,7 +53,7 @@ def create_app(
     app.middleware("http")(refuse_other_websites)
     app.include_router(accounts.router)
     # Only for users who are logged in
-    for part in (photo_check, history, important_areas):
+    for part in (photo_check, history, important_areas, report):
         app.include_router(part.router, dependencies=[Depends(accounts.get_login)])
 
     @app.get("/api/health", tags=["Server"], summary="Is the server ready?")

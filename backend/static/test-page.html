@@ -275,6 +275,31 @@ async function showAreas(check) {
   waiting.textContent = "The colour shows which parts affected each model most. It does not prove that these parts are fake. The models look only at the square in the middle of the photo.";
 }
 
+// A button that downloads the PDF report of a check
+function reportButton(check) {
+  const button = show("button", "Download PDF");
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    button.textContent = "Making the PDF…";
+    say("");
+    try {
+      const minutes = -new Date(check.checked_at).getTimezoneOffset();
+      const reply = await fetch(`/api/checks/${check.id}/report?utc_minutes=${minutes}`);
+      if (!reply.ok) throw new Error((await reply.json()).detail);
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(await reply.blob());
+      link.download = decodeURIComponent(reply.headers.get("content-disposition").split("UTF-8''")[1]);
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    } catch (error) {
+      button.after(show("p", error instanceof TypeError ? "The PDF could not be made. Try again." : error.message, "error"));
+    }
+    button.disabled = false;
+    button.textContent = "Download PDF";
+  });
+  return button;
+}
+
 // Show the answers of a new or saved check
 function showCheck(check, note) {
   const table = document.createElement("table");
@@ -291,7 +316,7 @@ function showCheck(check, note) {
   const parts = [show("p", title, "main"), show("p", main.reason)];
   if (main.tip) parts.push(show("p", main.tip));
   $("result").dataset.check = check.id;
-  $("result").replaceChildren(...parts, table, show("p", `${note} The models can be wrong, so don't use this as the only proof.`, "note"));
+  $("result").replaceChildren(...parts, table, show("p", `${note} The models can be wrong, so don't use this as the only proof.`, "note"), reportButton(check));
   // The answer is visible already. The first time, the marks come some seconds later
   showAreas(check).catch((error) => $("areas").replaceChildren(show("p", error.message, "error")));
 }
