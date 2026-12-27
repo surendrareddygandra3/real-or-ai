@@ -108,3 +108,24 @@ Written on 27 December 2026, **before any mix was made or scored**. This is our 
 - **Choice:** both models get the same share. From the shares that pass, we take the one with the best score on the damaged new images.
 - **Danger:** when we choose from 9 mixes, the best one can look a little better than it is. So the share is then fixed. Trainings 42 and 44 use it without a new choice, and the new exam gives the final answer.
 - If no share passes, we report that and decide together what to do.
+
+## Result of the mixing test
+
+Added on 27 December 2026, after the test. All scores are the average F1 of both models on damaged validation images.
+
+| Share of the new model | New images | Old images | Inside both limits |
+|---|---|---|---|
+| 0% (the models in the app) | 63.8 | 94.8 | |
+| 50% | 75.3 | 94.3 | yes |
+| **60%** | **77.2** | **94.1** | **yes, the best one that passes** |
+| 70% | 79.7 | 93.7 | no |
+| 80% | 81.8 | 93.4 | no |
+| 100% (second trial) | 84.2 | 92.9 | no |
+
+- **The mix with 60% passed**, so this share is fixed now. New images: +13.4 (95% range +11.0 to +16.0). Old images: -0.8 (range -1.4 to -0.1).
+- The range of the old images goes a little past -1, so the other trainings must show that the loss stays small.
+- Every mix from 10% to 60% passed. More of the new model gives better scores on new images and worse scores on old images.
+- With 60%, the models still miss many images from Qwen-Image (they find about 39%) and quick phone photos from FLUX.2 klein (about 57%).
+- The mixes with 0% and 100% gave the same answers as the models we knew already, so the program is right.
+- The new exam was not used. Every score is in `validation-scores-mixes.csv`.
+- **Next:** trainings 42 and 44 with the settings of the second trial, then the same 60% mix.
