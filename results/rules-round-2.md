@@ -82,3 +82,29 @@ Written on 27 December 2026, **before the second trial**. Point 2 of the trainin
 - **The limits stay the same:** at least +3 on the new images and at most -1 on the old images, with damaged validation images and the average of both models.
 - If it passes, trainings 42 and 44 use the same setting. If it does not pass, we report that and decide together what to do.
 - The new exam is still not used.
+
+## Result of the second trial
+
+Added on 27 December 2026, after the second trial. The best round was 7 for both models.
+
+| | Old models | New models | Change | 95% range of the change | Allowed |
+|---|---|---|---|---|---|
+| New images, damaged | 63.8 | 84.2 | **+20.4** | +17.3 to +23.8 | at least +3: **passed** |
+| Old images, damaged | 94.8 | 92.9 | **-2.0** | -2.8 to -1.2 | at most -1: **missed** |
+| New images, clean | 61.8 | 82.8 | +21.0 | +17.9 to +24.0 | |
+| Old images, clean | 95.6 | 93.4 | -2.3 | -3.0 to -1.5 | |
+
+- **The second trial did not pass either.** It is a little worse than the first trial in all four rows, so starting from the trained models did not help by itself.
+- The new exam was not used.
+- Every score is in `validation-scores-round-2-second-trial.csv` and `training-rounds-round-2-second-trial.csv`.
+
+## Mixing the models from before and after
+
+Written on 27 December 2026, **before any mix was made or scored**. This is our third try for the same two limits, and we say so in the report.
+
+- **Idea:** every model of the second trial started from a model of the first round. So the numbers inside both can be mixed, for example 60% old and 40% new. Such a mix often keeps most of the old knowledge and most of the new. It is one normal model, so the app does not get slower. Nothing is trained.
+- **Test:** 9 mixes for each model, from 10% to 90% new, with validation images only. The mixes with 0% and 100% must give the scores we know already. This checks the program.
+- **The limits stay the same:** at least +3 on the new images and at most -1 on the old images, with damaged validation images and the average of both models.
+- **Choice:** both models get the same share. From the shares that pass, we take the one with the best score on the damaged new images.
+- **Danger:** when we choose from 9 mixes, the best one can look a little better than it is. So the share is then fixed. Trainings 42 and 44 use it without a new choice, and the new exam gives the final answer.
+- If no share passes, we report that and decide together what to do.

@@ -23,6 +23,24 @@ def load_model(path: Path) -> tuple[nn.Module, dict]:
     return model.eval(), saved["details"]
 
 
+def mix_models(before: Path, after: Path, share: float) -> nn.Module:
+    """Return a model between two saved ones. Share 0 is the first model, share 1 the second.
+
+    This works only when the second model was trained further from the first one.
+    """
+    if not 0 <= share <= 1:
+        raise ValueError("The share must be between 0 and 1")
+    first, second = load_model(before)[0], load_model(after)[0]
+    if type(first) is not type(second):
+        raise ValueError("Only two models of the same kind can be mixed")
+    old, mixed = first.state_dict(), second.state_dict()
+    for name, values in mixed.items():
+        if values.is_floating_point():  # the others only count training steps
+            mixed[name] = old[name] * (1 - share) + values * share
+    second.load_state_dict(mixed)
+    return second
+
+
 def save_safely(content: dict, path: Path) -> None:
     """Write to another name first, so a stopped program never leaves half a file."""
     unfinished = path.with_suffix(".part")
