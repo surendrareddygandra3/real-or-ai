@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real or AI: test page</title>
+<style>
+  body { font: 16px/1.5 "Segoe UI", system-ui, sans-serif; color: #1c2726; background: #fff; max-width: 560px; margin: 40px auto; padding: 0 20px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  p { margin: 0 0 20px; }
+  button { font: inherit; font-weight: 600; color: #fff; background: #0f766e; border: 0; border-radius: 6px; padding: 10px 18px; margin-top: 16px; cursor: pointer; }
+  button:disabled { background: #6b7a78; cursor: default; }
+  :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  img { display: block; max-width: 100%; max-height: 320px; margin-top: 16px; border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 24px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #d5dddc; }
+  .error { color: #b42318; margin-top: 20px; }
+  .note { color: #52615f; font-size: 14px; margin-top: 12px; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<h1>Real or AI: test page</h1>
+<p>Choose a photo and see what both models say. This plain page is only for testing.</p>
+<form id="form">
+  <label for="photo">Photo (JPG or PNG, up to 10 MB)</label><br>
+  <input id="photo" type="file" accept="image/*" required>
+  <img id="preview" alt="Your photo" hidden>
+  <button id="send">Check photo</button>
+</form>
+<div id="result" aria-live="polite"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const words = { ai: "AI-generated", real: "Real photo" };
+
+function show(tag, text, className) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
+$("photo").addEventListener("change", () => {
+  const file = $("photo").files[0];
+  $("result").replaceChildren();
+  $("preview").hidden = !file;
+  if (file) $("preview").src = URL.createObjectURL(file);
+});
+$("preview").addEventListener("error", () => { $("preview").hidden = true; });
+
+$("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  $("send").disabled = true;
+  $("send").textContent = "Checking…";
+  try {
+    const data = new FormData();
+    data.append("photo", $("photo").files[0]);
+    const reply = await fetch("/api/checks", { method: "POST", body: data });
+    const result = await reply.json();
+    if (!reply.ok) throw new Error(typeof result.detail === "string" ? result.detail : "The check did not work. Try again.");
+    const table = document.createElement("table");
+    const head = table.insertRow();
+    for (const title of ["Model", "Answer", "How sure"]) head.append(show("th", title));
+    for (const answer of result.answers) {
+      const row = table.insertRow();
+      row.append(show("td", answer.name + (answer.best_in_our_tests ? " (best in our tests)" : "")));
+      row.append(show("td", words[answer.answer]));
+      row.append(show("td", Math.round(answer.confidence * 100) + "%"));
+    }
+    const note = `Checked in ${(result.milliseconds / 1000).toFixed(1)} seconds. The models can be wrong, so don't use this as the only proof.`;
+    $("result").replaceChildren(table, show("p", note, "note"));
+  } catch (error) {
+    const text = error instanceof TypeError ? "The server does not answer. Is it still running?" : error.message;
+    $("result").replaceChildren(show("p", text, "error"));
+  }
+  $("send").disabled = false;
+  $("send").textContent = "Check photo";
+});
+</script>
+</body>
+</html>

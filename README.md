@@ -11,7 +11,7 @@ An app that tells real photos from AI-generated ones. Two models check every pho
 
 ```
 .github/       Template for merge requests
-backend/       Server that checks photos (FastAPI, Phase 6)
+backend/       Server that checks photos (FastAPI)
 data/          Images (not on GitHub) and sources.csv, which records where each one came from
 docs/          Git workflow and logging guide
 frontend/      Website (React, Phase 7)

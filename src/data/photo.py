@@ -5,6 +5,7 @@ Only small libraries are used here, because the app runs this for every photo.
 
 from io import BytesIO
 from pathlib import Path
+from typing import BinaryIO
 
 import numpy as np
 from PIL import Image, ImageOps
@@ -14,9 +15,9 @@ from src.common.config import PREPARED_SIZE, SMALL_SIZE
 JPEG_QUALITY = 95
 
 
-def load_image(path: Path) -> Image.Image:
+def load_image(file: Path | BinaryIO) -> Image.Image:
     """Open an image fully, turned the right way up and in normal colours."""
-    with Image.open(path) as image:
+    with Image.open(file) as image:
         image.load()  # reads the whole file, so a damaged image fails here
         return ImageOps.exif_transpose(image).convert("RGB")
 
