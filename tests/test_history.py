@@ -214,3 +214,24 @@ def test_the_colours_of_the_saved_photo_are_right(server):
     new = check(server, content=make_photo("orange"))
     saved = Image.open(BytesIO(server.get(f"/api/checks/{new['id']}/photo").content))
     assert np.abs(np.asarray(saved).mean(axis=(0, 1)) - (255, 165, 0)).max() < 4
+
+
+def test_delete_an_account_with_everything_in_it(server, other_user, folder, tmp_path):
+    mine, theirs = check(server, "mine.jpg"), check(other_user, "theirs.jpg")
+    phone = TestClient(server.app)
+    phone.post("/api/login", json=PERSON).raise_for_status()
+    assert server.post("/api/account/delete", json={"password": "wrong-one"}).status_code == 403
+    assert names(server) == ["mine.jpg"]
+
+    reply = server.post("/api/account/delete", json={"password": PERSON["password"]})
+    assert reply.status_code == 204
+    assert server.get("/api/account").status_code == 401
+    assert phone.get("/api/account").status_code == 401
+    assert phone.post("/api/login", json=PERSON).status_code == 401
+    assert {file.stem[:32] for file in folder.iterdir()} == {theirs["id"]}
+    assert names(other_user) == ["theirs.jpg"]
+
+    # The email is free again, and the new account does not see the old checks
+    assert server.post("/api/accounts", json=PERSON).status_code == 201
+    assert names(server) == []
+    assert server.get(f"/api/checks/{mine['id']}").status_code == 404
