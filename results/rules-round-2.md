@@ -46,3 +46,22 @@ We have studied the mistakes in the first real-life set, so it is not a fair exa
 2. We report every score, also the bad ones. The scores of the first round are not replaced.
 3. If the target is missed, we say so. We do not train again and again for the same exam.
 4. The tests of the first round may run again with the new models. Those scores are marked "second use" and decide nothing.
+
+## Result of the trial
+
+Added on 27 December 2026, after the trial. The rules above were not changed.
+
+Each model was trained once, with 14,037 old and new images together, for 20 rounds. The best round was 18 for Model 1 and 19 for Model 2. The old models are the two in the app. All scores are F1 on validation images.
+
+| | Old models | New models | Change | 95% range of the change | Allowed |
+|---|---|---|---|---|---|
+| New images, damaged | 63.8 | 84.8 | **+21.0** | +17.9 to +24.4 | at least +3: **passed** |
+| Old images, damaged | 94.8 | 93.3 | **-1.5** | -2.3 to -0.7 | at most -1: **missed** |
+| New images, clean | 61.8 | 85.7 | +24.0 | +21.0 to +27.4 | |
+| Old images, clean | 95.6 | 94.2 | -1.5 | -2.2 to -0.7 | |
+
+- **The trial did not pass**, because it missed the second point by half a point. So the training does not go on with these settings.
+- The largest losses on old images are real photos of objects (ImageNet) and images from Stable Diffusion 1.5.
+- The weakest new type is Qwen-Image: the models find only about half of these images.
+- The new exam was not used.
+- Every score is in `validation-scores-round-2-trial.csv`, `validation-scores-new-images.csv` (the old models on the new images) and `training-rounds-round-2-trial.csv`.
