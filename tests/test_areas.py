@@ -88,12 +88,17 @@ def test_the_server_sends_the_areas_of_one_model(start_server):
     file = BytesIO()
     Image.new("RGB", (900, 600), "white").save(file, "PNG")
     server = start_server(models, log_in=True)
-    photo, model = {"photo": ("photo.png", file.getvalue())}, {"model": "hybrid"}
-    reply = server.post("/api/areas", files=photo, data=model)
-    wrong = server.post("/api/areas", files={"photo": ("photo.png", b"text")}, data=model)
-    unknown = server.post("/api/areas", files=photo, data={"model": "other"})
-    result = reply.json()
+    check = server.post("/api/checks", files={"photo": ("photo.png", file.getvalue())}).json()
+    address = f"/api/checks/{check['id']}/areas"
+    result = server.get(f"{address}/hybrid").json()
     assert result["areas"]["name"] == "Model 2"
     assert np.shape(result["areas"]["grid"]) == (CELLS, CELLS)
     assert result["square"]["height"] == pytest.approx(320 / 384)
-    assert wrong.status_code == unknown.status_code == 422
+    # The saved photo gives the models exactly the same pixels as the original
+    assert result["areas"]["confidence"] == check["answers"][1]["confidence"]
+    assert server.get(f"{address}/other").status_code == 422
+
+    # The second time, the saved result is used and the models do nothing
+    server.get(f"{address}/cnn")
+    models["hybrid"].scores = models["cnn"].scores = None
+    assert server.get(f"{address}/hybrid").json() == result

@@ -26,13 +26,18 @@ Press `Ctrl+C` to stop the server. Only this computer can open it.
 | `POST /api/recover` | Sets a new password with the recovery code, and returns a new code |
 | `GET /api/account`, `PATCH /api/account` | Reads the name and email, or changes the name |
 | `PUT /api/account/password` | Changes the password. The old one is needed |
-| `POST /api/checks` | Checks one photo, sent as `photo`. Returns the main answer, and the answer and confidence of each model |
-| `POST /api/areas` | Marks the parts of a photo that affected one model most (`model` is `cnn` or `hybrid`). It takes some seconds, so the website asks for it after the answer |
+| `POST /api/checks` | Checks one photo, sent as `photo`, and saves the check. Returns the main answer, and the answer and confidence of each model |
+| `GET /api/checks` | The history, newest first. `search` looks in the file names, `answer` is `ai`, `real` or `not_sure`, and `page` counts from 1 |
+| `GET /api/checks/{id}` | Opens a saved check |
+| `GET /api/checks/{id}/photo` | The photo of a saved check |
+| `DELETE /api/checks/{id}` | Deletes a check and its photo |
+| `DELETE /api/checks` | Deletes the whole history of the user |
+| `GET /api/checks/{id}/areas/{model}` | Marks the parts of a photo that affected one model most (`model` is `cnn` or `hybrid`). The first time it takes some seconds, so the website asks for it after the answer. Then the result is saved |
 | `GET /api/health` | Says `ok` when the server is ready |
 
 The photo functions work only for users who are logged in.
 
-A file that is not a photo, is damaged, is larger than 10 MB or is smaller than 256 x 256 pixels gets a clear message. The photo is not saved, and its name is not written in the log.
+A file that is not a photo, is damaged, is larger than 10 MB or is smaller than 256 x 256 pixels gets a clear message and is not saved. The name of a photo is never written in the log.
 
 ## Accounts
 
@@ -52,6 +57,17 @@ The accounts are in `storage/app.db`, a small SQLite file that the server makes 
 - The recovery code has 20 random characters. It works once, and then the user gets a new one.
 - The log has no names, emails, passwords or codes.
 - Creating an account shows if an email has one already. Without an email service this cannot be avoided, so the number of new accounts from one address is limited.
+
+## Saved checks
+
+Each check belongs to one user. For everybody else it looks as if it does not exist.
+
+The photos are in `storage/photos/`, with two files for each check:
+
+- **A small copy** to look at, at most 1280 pixels wide or high. The original is not kept.
+- **The square that the models saw,** so that the important parts are exactly right, also later.
+
+Both files hold only the picture itself. Hidden details, such as the place where the photo was taken, are not saved. Deleting a check deletes its photo too.
 
 ## The main answer
 
@@ -84,6 +100,8 @@ A grey square covers one part of the photo at a time, in 81 places. If a model i
 | `safety.py` | Limits wrong tries, and refuses other websites |
 | `database.py` | The tables of the database |
 | `photo_check.py` | The photo check |
+| `history.py` | The saved checks |
+| `photo_store.py` | Saves and deletes the photos |
 | `important_areas.py` | The important parts of a photo |
 | `static/test-page.html` | The test page, until the real website is ready |
 

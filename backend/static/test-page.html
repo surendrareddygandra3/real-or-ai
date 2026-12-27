@@ -18,6 +18,11 @@
   .main + p { margin: 4px 0 0; }
   input:not([type=file]) { font: inherit; display: block; box-sizing: border-box; width: 100%; padding: 9px 11px; margin: 4px 0 14px; border: 1px solid #7b8a88; border-radius: 6px; }
   button.link { color: #0f766e; background: none; padding: 4px 0; margin: 12px 20px 0 0; text-decoration: underline; }
+  #search-form { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+  #search-form label { flex: 1 1 160px; }
+  #search-form input, select { font: inherit; display: block; box-sizing: border-box; width: 100%; margin: 4px 0 0; padding: 9px 11px; border: 1px solid #7b8a88; border-radius: 6px; background: #fff; }
+  #rows td { overflow-wrap: anywhere; }
+  #rows button { margin: 0 12px 0 0; }
   .code { font: 600 22px/1.4 Consolas, monospace; margin: 12px 0; }
   summary { cursor: pointer; }
   details form { margin-top: 16px; }
@@ -94,6 +99,25 @@
 </form>
 <div id="result" aria-live="polite"></div>
 <div id="areas" aria-live="polite"></div>
+
+<section id="history" hidden>
+  <h2>History</h2>
+  <form id="search-form">
+    <label>File name <input name="search" type="search" maxlength="120"></label>
+    <label>Answer
+      <select name="answer">
+        <option value="">All</option>
+        <option value="ai">AI-generated</option>
+        <option value="real">Real photo</option>
+        <option value="not_sure">Not sure</option>
+      </select>
+    </label>
+    <button>Search</button>
+  </form>
+  <table id="rows"></table>
+  <p id="count" class="note" role="status"></p>
+  <button class="link" id="more" hidden>Show more</button>
+</section>
 <script>
 const $ = (id) => document.getElementById(id);
 const words = { ai: "AI-generated", real: "Real photo", not_sure: "Not sure" };
@@ -134,7 +158,7 @@ function showAccount(account) {
   $("visitor").hidden = Boolean(account);
   $("code-box").hidden = !code;
   $("code").textContent = code || "";
-  $("member").hidden = $("form").hidden = !account || Boolean(code);
+  showMember(account && !code);
   if (account) {
     $("who").textContent = `Logged in as ${account.name} (${account.email})`;
     $("name-form").elements.name.value = account.name;
@@ -146,6 +170,12 @@ function showAccount(account) {
   }
 }
 
+function showMember(isMember) {
+  $("member").hidden = $("form").hidden = $("history").hidden = !isMember;
+  $("rows").replaceChildren();
+  if (isMember) showHistory();
+}
+
 function openForm(id) {
   for (const form of $("visitor").querySelectorAll("form")) form.hidden = form.id !== id;
   for (const button of document.querySelectorAll("[data-open]")) button.hidden = button.dataset.open === id;
@@ -154,6 +184,7 @@ function openForm(id) {
 function clearResult() {
   $("result").replaceChildren();
   $("areas").replaceChildren();
+  delete $("result").dataset.check;
 }
 
 // Send a form, and show the message of the server if something is wrong
@@ -187,7 +218,7 @@ for (const button of document.querySelectorAll("[data-open]")) {
 $("code-saved").addEventListener("click", () => {
   $("code-box").hidden = true;
   $("code").textContent = "";
-  $("member").hidden = $("form").hidden = false;
+  showMember(true);
 });
 $("logout").addEventListener("click", () => {
   ask("POST", "/api/logout").then(() => { showAccount(null); say("You are logged out."); }, (error) => say(error.message, true));
@@ -221,19 +252,16 @@ function draw(square, grid) {
   return canvas;
 }
 
-async function showAreas(file) {
+async function showAreas(check) {
   const pictures = document.createElement("div");
   pictures.className = "areas";
   const waiting = show("p", "Looking for the important parts of the photo…", "note");
   $("areas").replaceChildren(show("h2", "Important parts"), pictures, waiting);
   for (const model of ["cnn", "hybrid"]) {
-    const data = new FormData();
-    data.append("photo", file);
-    data.append("model", model);
-    const { square, areas } = await ask("POST", "/api/areas", data).catch(() => {
+    const { square, areas } = await ask("GET", `/api/checks/${check.id}/areas/${model}`).catch(() => {
       throw new Error("The important parts could not be marked. The answer above is still valid.");
     });
-    if (!pictures.isConnected) return; // the user has started another check
+    if (!pictures.isConnected) return; // the user has opened another check
     const canvas = draw(square, areas.clear ? areas.grid : [[0]]);
     canvas.setAttribute("role", "img");
     canvas.setAttribute("aria-label", `Photo with the important parts for ${areas.name}`);
@@ -247,44 +275,111 @@ async function showAreas(file) {
   waiting.textContent = "The colour shows which parts affected each model most. It does not prove that these parts are fake. The models look only at the square in the middle of the photo.";
 }
 
+// Show the answers of a new or saved check
+function showCheck(check, note) {
+  const table = document.createElement("table");
+  const head = table.insertRow();
+  for (const title of ["Model", "Answer", "How sure"]) head.append(show("th", title));
+  for (const answer of check.answers) {
+    const row = table.insertRow();
+    row.append(show("td", answer.name + (answer.best_in_our_tests ? " (best in our tests)" : "")));
+    row.append(show("td", words[answer.answer]));
+    row.append(show("td", percent(answer.confidence)));
+  }
+  const main = check.main;
+  const title = words[main.answer] + (main.confidence === null ? "" : `, ${percent(main.confidence)} sure`);
+  const parts = [show("p", title, "main"), show("p", main.reason)];
+  if (main.tip) parts.push(show("p", main.tip));
+  $("result").dataset.check = check.id;
+  $("result").replaceChildren(...parts, table, show("p", `${note} The models can be wrong, so don't use this as the only proof.`, "note"));
+  // The answer is visible already. The first time, the marks come some seconds later
+  showAreas(check).catch((error) => $("areas").replaceChildren(show("p", error.message, "error")));
+}
+
+// Show an error in the result, or the login if the user is not logged in any more
+function showProblem(error) {
+  if (error.status === 401) {
+    showAccount(null);
+    say(error.message, true);
+  } else {
+    clearResult();
+    $("result").replaceChildren(show("p", error.message, "error"));
+  }
+}
+
 $("form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const file = $("photo").files[0];
-  $("areas").replaceChildren();
   $("send").disabled = true;
   $("send").textContent = "Checking…";
+  clearResult();
   try {
     const data = new FormData();
-    data.append("photo", file);
-    const result = await ask("POST", "/api/checks", data);
-    const table = document.createElement("table");
-    const head = table.insertRow();
-    for (const title of ["Model", "Answer", "How sure"]) head.append(show("th", title));
-    for (const answer of result.answers) {
-      const row = table.insertRow();
-      row.append(show("td", answer.name + (answer.best_in_our_tests ? " (best in our tests)" : "")));
-      row.append(show("td", words[answer.answer]));
-      row.append(show("td", percent(answer.confidence)));
-    }
-    const note = `Checked in ${(result.milliseconds / 1000).toFixed(1)} seconds. The models can be wrong, so don't use this as the only proof.`;
-    const main = result.main;
-    const title = words[main.answer] + (main.confidence === null ? "" : `, ${percent(main.confidence)} sure`);
-    const parts = [show("p", title, "main"), show("p", main.reason)];
-    if (main.tip) parts.push(show("p", main.tip));
-    $("result").replaceChildren(...parts, table, show("p", note, "note"));
-    // The answer is visible already. The marks come some seconds later
-    showAreas(file).catch((error) => $("areas").replaceChildren(show("p", error.message, "error")));
+    data.append("photo", $("photo").files[0]);
+    const check = await ask("POST", "/api/checks", data);
+    showCheck(check, `Checked in ${(check.milliseconds / 1000).toFixed(1)} seconds.`);
+    showHistory();
   } catch (error) {
-    if (error.status === 401) {
-      showAccount(null);
-      say(error.message, true);
-    } else {
-      $("result").replaceChildren(show("p", error.message, "error"));
-    }
+    showProblem(error);
   }
   $("send").disabled = false;
   $("send").textContent = "Check photo";
 });
+
+let historyPage = 1;
+
+async function showHistory(page = 1) {
+  const search = new URLSearchParams({ page, search: $("search-form").elements.search.value });
+  if ($("search-form").elements.answer.value) search.set("answer", $("search-form").elements.answer.value);
+  try {
+    const history = await ask("GET", `/api/checks?${search}`);
+    historyPage = page;
+    if (page === 1) $("rows").replaceChildren();
+    for (const check of history.checks) addRow(check);
+    $("count").textContent = history.total ? `${history.total} ${history.total === 1 ? "check" : "checks"}` : "No checks found.";
+    $("more").hidden = page * history.page_size >= history.total;
+  } catch (error) {
+    showProblem(error);
+  }
+}
+
+function addRow(check) {
+  const row = $("rows").insertRow();
+  const time = new Date(check.checked_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  const sure = check.confidence === null ? "" : `, ${percent(check.confidence)}`;
+  row.append(show("td", check.file_name), show("td", words[check.answer] + sure), show("td", time));
+  const buttons = row.insertCell();
+  for (const [text, action] of [["Open", openCheck], ["Delete", deleteCheck]]) {
+    const button = show("button", text, "link");
+    button.setAttribute("aria-label", `${text} ${check.file_name}`);
+    button.addEventListener("click", () => action(check.id).catch(showProblem));
+    buttons.append(button);
+  }
+}
+
+async function openCheck(id) {
+  const check = await ask("GET", `/api/checks/${id}`);
+  $("form").reset();
+  clearResult();
+  $("preview").src = `/api/checks/${id}/photo`;
+  $("preview").hidden = false;
+  await $("preview").decode();
+  showCheck(check, `${check.file_name}, checked on ${new Date(check.checked_at).toLocaleString()}.`);
+  $("preview").scrollIntoView({ block: "start" });
+}
+
+async function deleteCheck(id) {
+  if (!confirm("Delete this check and its photo? You cannot undo this.")) return;
+  await ask("DELETE", `/api/checks/${id}`);
+  if ($("result").dataset.check === id) {
+    clearResult();
+    $("form").reset();
+    $("preview").hidden = true;
+  }
+  showHistory();
+}
+
+$("search-form").addEventListener("submit", (event) => { event.preventDefault(); showHistory(); });
+$("more").addEventListener("click", () => showHistory(historyPage + 1));
 </script>
 </body>
 </html>

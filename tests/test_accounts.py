@@ -251,13 +251,13 @@ def test_an_old_login_ends(server):
         assert len(database.scalars(select(Login)).all()) == 1  # the old one is removed
 
 
-@pytest.mark.parametrize("path", ["/api/checks", "/api/areas"])
-def test_photos_are_only_checked_after_logging_in(server, path):
-    reply = server.post(path, files={"photo": ("photo.jpg", b"x")}, data={"model": "cnn"})
+@pytest.mark.parametrize("key", [None, "invented-key"])
+def test_photos_are_only_checked_after_logging_in(server, key):
+    if key:
+        server.cookies.set(COOKIE, key)
+    reply = server.post("/api/checks", files={"photo": ("photo.jpg", b"x")})
     assert (reply.status_code, reply.json()["detail"]) == (401, LOG_IN_FIRST)
-    server.cookies.set(COOKIE, "invented-key")
-    reply = server.post(path, files={"photo": ("photo.jpg", b"x")}, data={"model": "cnn"})
-    assert reply.status_code == 401
+    assert server.get("/api/checks").status_code == 401
 
 
 @pytest.mark.parametrize("source", ["cross-site", "same-site"])

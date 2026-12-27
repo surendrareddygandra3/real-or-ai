@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, Request
-from sqlalchemy import ForeignKey, create_engine, event
+from sqlalchemy import JSON, ForeignKey, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 from sqlalchemy.orm import sessionmaker as make_sessions
 
@@ -43,6 +43,25 @@ class Login(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     ends_at: Mapped[datetime] = mapped_column(index=True)
     user: Mapped[User] = relationship()
+
+
+class Check(Base):
+    """One checked photo in the history of a user."""
+
+    __tablename__ = "checks"
+
+    id: Mapped[str] = mapped_column(primary_key=True)  # random, so nobody can guess it
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    file_name: Mapped[str]
+    width: Mapped[int]  # of the original photo
+    height: Mapped[int]
+    answer: Mapped[str]  # the main answer: ai, real or not_sure
+    confidence: Mapped[float | None]
+    reason: Mapped[str]
+    tip: Mapped[str | None]
+    answers: Mapped[list] = mapped_column(JSON)  # of each model
+    areas: Mapped[dict] = mapped_column(JSON, default=dict)  # the important parts, by model
 
 
 def open_database(file: Path) -> make_sessions[Session]:

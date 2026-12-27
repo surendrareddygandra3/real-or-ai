@@ -11,9 +11,11 @@ from pathlib import Path
 import uvicorn
 from fastapi import Depends, FastAPI
 from fastapi.responses import FileResponse
+from sqlalchemy import select
 
-from backend import accounts, important_areas, photo_check
-from backend.database import open_database
+from backend import accounts, history, important_areas, photo_check
+from backend.database import Check, open_database
+from backend.photo_store import PhotoStore
 from backend.safety import TryLimit, refuse_other_websites
 from src.common.config import DATABASE_FILE, LIGHT_MODELS_DIR
 from src.common.logger import get_logger, setup_logging
@@ -36,6 +38,11 @@ def create_app(
             LIGHT_MODELS_DIR, list(photo_check.MODEL_NAMES)
         )
         app.state.database = open_database(database_file)
+        app.state.photos = PhotoStore(database_file.parent / "photos")
+        with app.state.database() as database:
+            count = app.state.photos.delete_leftovers(set(database.scalars(select(Check.id))))
+        if count:
+            logger.info("Deleted %d photos that had no check", count)
         logger.info("Ready with %d models", len(app.state.models))
         yield
         app.state.database.kw["bind"].dispose()
@@ -46,7 +53,7 @@ def create_app(
     app.middleware("http")(refuse_other_websites)
     app.include_router(accounts.router)
     # Only for users who are logged in
-    for part in (photo_check, important_areas):
+    for part in (photo_check, history, important_areas):
         app.include_router(part.router, dependencies=[Depends(accounts.get_login)])
 
     @app.get("/api/health", tags=["Server"], summary="Is the server ready?")
