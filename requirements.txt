@@ -21,6 +21,10 @@ sqlalchemy==2.1.10
 argon2-cffi==25.1.0
 email-validator==2.4.0
 
+# PDF report
+fpdf2==2.9.0
+uharfbuzz==0.57.0
+
 # Data and scores
 numpy==2.4.6
 pandas==3.1.2
@@ -40,5 +44,6 @@ ImageHash==5.0.3
 
 # Code checks and tests
 httpx==0.29.0
+pypdf==7.4.2
 pytest==9.2.0
 ruff==0.17.8
