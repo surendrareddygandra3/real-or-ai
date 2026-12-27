@@ -30,7 +30,12 @@ def to_answer(score: float) -> Answer:
 
 def prepare_pixels(file: Path | BinaryIO) -> np.ndarray:
     """Prepare a photo like the training images: whole numbers with shape (3, 320, 320)."""
-    with Image.open(BytesIO(to_jpeg(make_square(load_image(file))))) as image:
+    return prepare_image(load_image(file))
+
+
+def prepare_image(photo: Image.Image) -> np.ndarray:
+    """Do the same for a photo that is open already."""
+    with Image.open(BytesIO(to_jpeg(make_square(photo)))) as image:
         pixels = np.asarray(image.convert("RGB"))
     start = (len(pixels) - IMAGE_SIZE) // 2  # keep the middle
     middle = pixels[start : start + IMAGE_SIZE, start : start + IMAGE_SIZE]
