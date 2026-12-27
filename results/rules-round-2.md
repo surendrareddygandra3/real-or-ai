@@ -129,3 +129,48 @@ Added on 27 December 2026, after the test. All scores are the average F1 of both
 - The mixes with 0% and 100% gave the same answers as the models we knew already, so the program is right.
 - The new exam was not used. Every score is in `validation-scores-mixes.csv`.
 - **Next:** trainings 42 and 44 with the settings of the second trial, then the same 60% mix.
+
+## Result of all three trainings
+
+Added on 27 December 2026, after trainings 42 and 44. They used the settings of the second trial (10 rounds) and the fixed 60% mix. All scores are F1 on validation images, as the average of the 3 trainings of both models.
+
+| | First round | Mixes with 60% | Change | 95% range of the change | Allowed |
+|---|---|---|---|---|---|
+| New images, damaged | 63.7 | 78.0 | **+14.3** | +12.3 to +16.6 | at least +3: **passed** |
+| Old images, damaged | 94.7 | 94.0 | **-0.7** | -1.2 to -0.2 | at most -1: **passed** |
+| New images, clean | 61.9 | 76.5 | +14.6 | +12.4 to +16.9 | |
+| Old images, clean | 95.7 | 95.2 | -0.5 | -0.9 to -0.1 | |
+
+- **Point 3 is still true for the final trainings.** The range of the old images goes a little past -1, so a loss of slightly more than 1 point is possible.
+- Trainings 42 and 44 did not help to choose the 60%. Alone they give almost the same result: +14.8 on new images and -0.7 on old images.
+
+Each training on damaged images, before and after:
+
+| | New images | Old images | Old and new together |
+|---|---|---|---|
+| Model 1, training 42 | 63.5 → 78.4 | 94.7 → 93.8 | 87.7 → 90.2 |
+| Model 1, training 43 | 63.1 → 77.0 | 95.0 → 93.9 | 87.8 → 90.0 |
+| Model 1, training 44 | 61.6 → 77.5 | 94.5 → 94.1 | 87.0 → **90.3** |
+| Model 2, training 42 | 65.0 → 79.5 | 94.4 → 93.6 | 87.8 → 90.4 |
+| Model 2, training 43 | 64.5 → 77.4 | 94.7 → 94.2 | 88.0 → 90.4 |
+| Model 2, training 44 | 64.5 → 78.4 | 94.7 → 94.2 | 87.9 → **90.5** |
+
+**What the rules choose for the new exam**
+
+- **Training 44 for both models**, because it has the best score on old and new damaged images together.
+- **Model 1 is the best new model.** The averages are 90.2 for Model 1 and 90.4 for Model 2. The difference is less than 1 point (range of Model 1 minus Model 2: -0.8 to +0.4), so the smaller and faster model wins.
+
+**Correct answers on the damaged new images** (average of all 6 trainings)
+
+| | Images | First round | Mixes with 60% |
+|---|---|---|---|
+| Real phone photos | 360 | 83% | 89% |
+| Z-Image-Turbo | 45 | 80% | 89% |
+| FLUX.2 klein | 141 | 48% | 77% |
+| FLUX.2 klein, like quick phone photos | 47 | 30% | 59% |
+| Z-Image-Turbo, like quick phone photos | 20 | 44% | 58% |
+| Qwen-Image 2.1 | 68 | 32% | 40% |
+
+- Qwen-Image and AI images like quick phone photos are still the weak points.
+- The new exam was not used. Every score is in `validation-scores-round-2-final.csv`, and every round is in `training-rounds-round-2-races-2-3.csv` and `training-rounds-round-2-second-trial.csv`.
+- **Next:** the new exam, once, for the old and the new app models.
