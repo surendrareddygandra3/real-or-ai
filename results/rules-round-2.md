@@ -65,3 +65,20 @@ Each model was trained once, with 14,037 old and new images together, for 20 rou
 - The weakest new type is Qwen-Image: the models find only about half of these images.
 - The new exam was not used.
 - Every score is in `validation-scores-round-2-trial.csv`, `validation-scores-new-images.csv` (the old models on the new images) and `training-rounds-round-2-trial.csv`.
+
+## Second trial, with another setting
+
+Written on 27 December 2026, **before the second trial**. Point 2 of the training rules allows another setting if it is chosen with validation images only.
+
+| | First trial | Second trial |
+|---|---|---|
+| Start | CNN that knows general images (ImageNet) | The trained models of the first round, each from its own training (43) |
+| Images | Old and new together | The same |
+| Rounds | 20 | 10 |
+| Learning speed of the CNN | 0.0001 | 0.00005 |
+| Learning speed of the other layers | 0.001 | 0.0001 |
+
+- **Why:** the first round models already know the old images. If they start from there and learn slowly, they should forget less.
+- **The limits stay the same:** at least +3 on the new images and at most -1 on the old images, with damaged validation images and the average of both models.
+- If it passes, trainings 42 and 44 use the same setting. If it does not pass, we report that and decide together what to do.
+- The new exam is still not used.

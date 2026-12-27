@@ -40,6 +40,7 @@ class Settings:
     patience: int | None = None
     seed: int = SEED
     pretrained: bool = True
+    start_from: str | None = None  # a trained model file. None = start with the pretrained CNN
     limit: int | None = None  # use only some images, for a quick test
 
 
@@ -76,7 +77,7 @@ def train(settings: Settings, data: Path, output: Path, workers: int = 0) -> dic
         raise ValueError("The batch size is bigger than the number of training images")
 
     torch.manual_seed(settings.seed)
-    model = create_model(settings.model, settings.pretrained).to(device)
+    model = _first_model(settings).to(device)
     optimizer = torch.optim.AdamW(_learning_rates(model, settings))
     total_steps = settings.epochs * len(train_loader)
     schedule = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda s: _rate_at(s, total_steps))
@@ -209,6 +210,19 @@ def best_round(history: list[dict]) -> dict:
 
 def _summary(name: str, best: dict) -> tuple[str, int, float]:
     return name, best["epoch"], best["damaged_f1"] * 100
+
+
+def _first_model(settings: Settings) -> nn.Module:
+    """Return the model as it is before the first round."""
+    if settings.start_from is None:
+        return create_model(settings.model, settings.pretrained)
+    saved = torch.load(settings.start_from, map_location="cpu", weights_only=True)
+    if saved["name"] != settings.model:
+        raise ValueError(f"{settings.start_from} is a '{saved['name']}', not '{settings.model}'")
+    model = create_model(settings.model, pretrained=False)
+    model.load_state_dict(saved["weights"])
+    logger.info("Starting from the trained model %s", settings.start_from)
+    return model
 
 
 def _learning_rates(model: nn.Module, settings: Settings) -> list[dict]:

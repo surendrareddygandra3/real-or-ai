@@ -110,6 +110,24 @@ def test_old_and_new_images_get_their_own_score(data, tiny, tmp_path):
     assert {"f1_old", "f1_new", "damaged_f1_old", "damaged_f1_new"} <= set(best)
 
 
+def test_training_can_start_from_a_trained_model(data, tiny, tmp_path):
+    engine.train(settings(epochs=1), data, tmp_path / "first")
+    trained = tmp_path / "first/cnn.pt"
+    # With a learning speed of 0 nothing changes, so the start is what we get back
+    again = settings(epochs=1, start_from=str(trained), backbone_rate=0.0, new_layers_rate=0.0)
+    engine.train(again, data, tmp_path / "again")
+
+    before = torch.load(trained, weights_only=True)["weights"]
+    after = torch.load(tmp_path / "again/cnn.pt", weights_only=True)["weights"]
+    assert all(torch.equal(before[name], after[name]) for name in before)
+
+
+def test_starting_from_the_other_model_is_refused(data, tiny, tmp_path):
+    save_model(tmp_path / "hybrid.pt", "hybrid", TinyModel(), {})
+    with pytest.raises(ValueError, match="not 'cnn'"):
+        engine.train(settings(start_from=str(tmp_path / "hybrid.pt")), data, tmp_path / "out")
+
+
 def test_stopped_training_continues_with_the_same_result(data, tiny, tmp_path, monkeypatch):
     engine.train(settings(), data, tmp_path / "full")
 
