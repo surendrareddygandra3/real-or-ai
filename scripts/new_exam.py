@@ -16,9 +16,9 @@ import torch
 from scripts.final_tests import RealLifePhotos
 from scripts.score_images import score
 from src.common.config import (
-    MODELS_DIR,
     NEW_EXAM_DIR,
     NEW_MODELS_DIR,
+    OLD_MODELS_DIR,
     REAL_LIFE_DIR,
     RESULTS_DIR,
 )
@@ -66,9 +66,9 @@ def load_both_rounds() -> dict[str, torch.nn.Module]:
     models = {}
     for kind in MODEL_CLASSES:
         name = f"{kind}.pt"
-        require_unchanged(f"model {name}", MODELS_DIR, [name], NEW_LOCK_FILE)
+        require_unchanged(f"model {name}", OLD_MODELS_DIR, [name], NEW_LOCK_FILE)
         require_unchanged(f"model new {name}", NEW_MODELS_DIR, [name], NEW_MODELS_LOCK_FILE)
-        models[f"old-{kind}"] = load_model(MODELS_DIR / name)[0]
+        models[f"old-{kind}"] = load_model(OLD_MODELS_DIR / name)[0]
         models[f"new-{kind}"] = load_model(NEW_MODELS_DIR / name)[0]
     return models
 

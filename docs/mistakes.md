@@ -1,6 +1,8 @@
 # When do the models fail?
 
-Both models are strong on images like the ones they learned from, and **weak on everyday phone photos and on images from very new AI tools**. The numbers here are for the two models in the app.
+> **This is about the first round.** Since 27 December 2026 the app has newer models, which are better on everyday photos: [results of the second round](../results/rules-round-2.md#result-of-the-new-exam).
+
+Both models are strong on images like the ones they learned from, and **weak on everyday phone photos and on images from very new AI tools**. The numbers here are for the two models that were in the app then.
 
 | Test | Images | Wrong: Model 1 | Wrong: Model 2 | Both wrong |
 |---|---|---|---|---|

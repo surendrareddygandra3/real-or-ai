@@ -11,9 +11,9 @@ from pathlib import Path
 
 from src.common.config import (
     MEASUREMENTS_FILE,
-    MODELS_DIR,
     NEW_EXAM_DIR,
     NEW_EXAM_FILE,
+    OLD_MODELS_DIR,
     PHONE_LIST_FILE,
     REAL_LIFE_DIR,
 )
@@ -87,7 +87,7 @@ def make_copies(names: list[str]) -> None:
 def make_fingerprints() -> list[dict[str, str]]:
     """Return one row for each old app model and each part of the exam."""
     groups: dict[str, tuple[Path, list[str]]] = {
-        f"model {name}": (MODELS_DIR, [name]) for name in APP_MODELS
+        f"model {name}": (OLD_MODELS_DIR, [name]) for name in APP_MODELS
     }
     for part in ("phone", "ai", SHARED):
         files = list_files(NEW_EXAM_DIR / part)

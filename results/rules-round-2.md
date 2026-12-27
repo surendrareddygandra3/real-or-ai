@@ -243,3 +243,9 @@ So the new models may go into the app.
 **Second use of the first real-life set** (193 images, decides nothing): Model 1 went from 69.9 to 79.2, and Model 2 from 69.8 to 77.6.
 
 Every score is in `new-exam-scores.csv`, the tables are in `new-exam-results.csv` and `new-exam-app-answers.csv`. The files that end with `second-use` are from the first real-life set.
+
+## Decision
+
+Added on 27 December 2026. All points of the rules are met, and the change was approved, so **the new models are in the app now**: training 44 of both models, each a 60% mix. Model 1 stays the one that is marked as best. The old models are kept as a backup in `models/first-round/`.
+
+No training follows in this round. "Not sure" stays in the app, because the models still miss some AI images.
