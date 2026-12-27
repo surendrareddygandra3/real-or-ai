@@ -16,6 +16,12 @@
   th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #d5dddc; }
   .main { font-size: 28px; font-weight: 600; margin: 24px 0 0; }
   .main + p { margin: 4px 0 0; }
+  input:not([type=file]) { font: inherit; display: block; box-sizing: border-box; width: 100%; padding: 9px 11px; margin: 4px 0 14px; border: 1px solid #7b8a88; border-radius: 6px; }
+  button.link { color: #0f766e; background: none; padding: 4px 0; margin: 12px 20px 0 0; text-decoration: underline; }
+  .code { font: 600 22px/1.4 Consolas, monospace; margin: 12px 0; }
+  summary { cursor: pointer; }
+  details form { margin-top: 16px; }
+  #member { border-bottom: 1px solid #d5dddc; padding-bottom: 16px; margin-bottom: 24px; }
   .error { color: #b42318; margin-top: 20px; }
   .areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-top: 12px; }
   .areas figure { margin: 0; }
@@ -27,8 +33,60 @@
 </head>
 <body>
 <h1>Real or AI: test page</h1>
-<p>Choose a photo and see the answer. This plain page is only for testing.</p>
-<form id="form">
+<p>This plain page is only for testing. Use an invented email and password.</p>
+
+<section id="visitor" hidden>
+  <form id="login-form">
+    <h2>Log in</h2>
+    <label>Email <input name="email" type="email" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button>Log in</button>
+  </form>
+  <form id="new-form" hidden>
+    <h2>Create account</h2>
+    <label>Name <input name="name" autocomplete="name" maxlength="60" required></label>
+    <label>Email <input name="email" type="email" autocomplete="username" required></label>
+    <label>Password (at least 8 characters) <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+    <button>Create account</button>
+  </form>
+  <form id="recover-form" hidden>
+    <h2>Set a new password</h2>
+    <label>Email <input name="email" type="email" autocomplete="username" required></label>
+    <label>Recovery code <input name="recovery_code" autocomplete="off" required></label>
+    <label>New password (at least 8 characters) <input name="new_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+    <button>Set new password</button>
+  </form>
+  <button class="link" data-open="login-form" hidden>Log in</button>
+  <button class="link" data-open="new-form">Create account</button>
+  <button class="link" data-open="recover-form">Forgot password?</button>
+</section>
+
+<section id="code-box" hidden>
+  <h2>Save your recovery code</h2>
+  <p class="code" id="code"></p>
+  <p>If you forget your password, you need this code to set a new one. It is shown only now, so write it down.</p>
+  <button id="code-saved">I have saved it</button>
+</section>
+
+<section id="member" hidden>
+  <p id="who"></p>
+  <details>
+    <summary>Change name or password</summary>
+    <form id="name-form">
+      <label>Name <input name="name" autocomplete="name" maxlength="60" required></label>
+      <button>Save name</button>
+    </form>
+    <form id="password-form">
+      <label>Old password <input name="old_password" type="password" autocomplete="current-password" required></label>
+      <label>New password (at least 8 characters) <input name="new_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+      <button>Change password</button>
+    </form>
+  </details>
+  <button class="link" id="logout">Log out</button>
+</section>
+<p id="message" role="status"></p>
+
+<form id="form" hidden>
   <label for="photo">Photo (JPG or PNG, up to 10 MB)</label><br>
   <input id="photo" type="file" accept="image/*" required>
   <img id="preview" alt="Your photo" hidden>
@@ -48,10 +106,97 @@ function show(tag, text, className) {
   return element;
 }
 
-$("photo").addEventListener("change", () => {
-  const file = $("photo").files[0];
+// Send something to the server, and return its answer or throw its message
+async function ask(method, address, body) {
+  const options = { method };
+  if (body instanceof FormData) options.body = body;
+  else if (body) Object.assign(options, { body: JSON.stringify(body), headers: { "Content-Type": "application/json" } });
+  let reply;
+  try {
+    reply = await fetch(address, options);
+  } catch {
+    throw new Error("The server does not answer. Is it still running?");
+  }
+  const result = reply.status === 204 ? null : await reply.json().catch(() => ({}));
+  if (reply.ok) return result;
+  const text = typeof result.detail === "string" ? result.detail : "This did not work. Try again.";
+  throw Object.assign(new Error(text), { status: reply.status });
+}
+
+function say(text, isError) {
+  $("message").textContent = text;
+  $("message").className = isError ? "error" : "note";
+}
+
+// Show the parts for a user who is logged in, or the login if account is null
+function showAccount(account) {
+  const code = account?.recovery_code;
+  $("visitor").hidden = Boolean(account);
+  $("code-box").hidden = !code;
+  $("code").textContent = code || "";
+  $("member").hidden = $("form").hidden = !account || Boolean(code);
+  if (account) {
+    $("who").textContent = `Logged in as ${account.name} (${account.email})`;
+    $("name-form").elements.name.value = account.name;
+  } else {
+    clearResult();
+    $("form").reset();
+    $("preview").hidden = true;
+    openForm("login-form");
+  }
+}
+
+function openForm(id) {
+  for (const form of $("visitor").querySelectorAll("form")) form.hidden = form.id !== id;
+  for (const button of document.querySelectorAll("[data-open]")) button.hidden = button.dataset.open === id;
+}
+
+function clearResult() {
   $("result").replaceChildren();
   $("areas").replaceChildren();
+}
+
+// Send a form, and show the message of the server if something is wrong
+function onSubmit(id, method, address, done) {
+  $(id).addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = $(id).querySelector("button");
+    button.disabled = true;
+    say("");
+    try {
+      const result = await ask(method, address, Object.fromEntries(new FormData($(id))));
+      $(id).reset();
+      done(result);
+    } catch (error) {
+      if (error.status === 401 && !$("member").hidden) showAccount(null);
+      say(error.message, true);
+    }
+    button.disabled = false;
+  });
+}
+
+onSubmit("login-form", "POST", "/api/login", showAccount);
+onSubmit("new-form", "POST", "/api/accounts", showAccount);
+onSubmit("recover-form", "POST", "/api/recover", showAccount);
+onSubmit("name-form", "PATCH", "/api/account", (account) => { showAccount(account); say("Name saved."); });
+onSubmit("password-form", "PUT", "/api/account/password", () => say("Password changed. Other browsers are logged out."));
+
+for (const button of document.querySelectorAll("[data-open]")) {
+  button.addEventListener("click", () => { say(""); openForm(button.dataset.open); });
+}
+$("code-saved").addEventListener("click", () => {
+  $("code-box").hidden = true;
+  $("code").textContent = "";
+  $("member").hidden = $("form").hidden = false;
+});
+$("logout").addEventListener("click", () => {
+  ask("POST", "/api/logout").then(() => { showAccount(null); say("You are logged out."); }, (error) => say(error.message, true));
+});
+ask("GET", "/api/account").then(showAccount, (error) => { showAccount(null); if (error.status !== 401) say(error.message, true); });
+
+$("photo").addEventListener("change", () => {
+  const file = $("photo").files[0];
+  clearResult();
   $("preview").hidden = !file;
   if (file) $("preview").src = URL.createObjectURL(file);
 });
@@ -85,9 +230,9 @@ async function showAreas(file) {
     const data = new FormData();
     data.append("photo", file);
     data.append("model", model);
-    const reply = await fetch("/api/areas", { method: "POST", body: data });
-    if (!reply.ok) throw new Error("The important parts could not be marked. The answer above is still valid.");
-    const { square, areas } = await reply.json();
+    const { square, areas } = await ask("POST", "/api/areas", data).catch(() => {
+      throw new Error("The important parts could not be marked. The answer above is still valid.");
+    });
     if (!pictures.isConnected) return; // the user has started another check
     const canvas = draw(square, areas.clear ? areas.grid : [[0]]);
     canvas.setAttribute("role", "img");
@@ -111,9 +256,7 @@ $("form").addEventListener("submit", async (event) => {
   try {
     const data = new FormData();
     data.append("photo", file);
-    const reply = await fetch("/api/checks", { method: "POST", body: data });
-    const result = await reply.json();
-    if (!reply.ok) throw new Error(typeof result.detail === "string" ? result.detail : "The check did not work. Try again.");
+    const result = await ask("POST", "/api/checks", data);
     const table = document.createElement("table");
     const head = table.insertRow();
     for (const title of ["Model", "Answer", "How sure"]) head.append(show("th", title));
@@ -132,8 +275,12 @@ $("form").addEventListener("submit", async (event) => {
     // The answer is visible already. The marks come some seconds later
     showAreas(file).catch((error) => $("areas").replaceChildren(show("p", error.message, "error")));
   } catch (error) {
-    const text = error instanceof TypeError ? "The server does not answer. Is it still running?" : error.message;
-    $("result").replaceChildren(show("p", text, "error"));
+    if (error.status === 401) {
+      showAccount(null);
+      say(error.message, true);
+    } else {
+      $("result").replaceChildren(show("p", error.message, "error"));
+    }
   }
   $("send").disabled = false;
   $("send").textContent = "Check photo";

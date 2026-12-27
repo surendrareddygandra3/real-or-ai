@@ -12,7 +12,7 @@ The light models must be in `models/light/` ([how to make them](../models/README
 
 | Address | What you see |
 |---|---|
-| http://127.0.0.1:8000 | A plain test page: choose a photo and see the answer |
+| http://127.0.0.1:8000 | A plain test page: create an account, choose a photo and see the answer |
 | http://127.0.0.1:8000/docs | A list of all functions, made by FastAPI. It needs the internet |
 
 Press `Ctrl+C` to stop the server. Only this computer can open it.
@@ -21,11 +21,37 @@ Press `Ctrl+C` to stop the server. Only this computer can open it.
 
 | Function | What it does |
 |---|---|
+| `POST /api/accounts` | Creates an account and logs in. Returns the recovery code, only this one time |
+| `POST /api/login`, `POST /api/logout` | Log in and out |
+| `POST /api/recover` | Sets a new password with the recovery code, and returns a new code |
+| `GET /api/account`, `PATCH /api/account` | Reads the name and email, or changes the name |
+| `PUT /api/account/password` | Changes the password. The old one is needed |
 | `POST /api/checks` | Checks one photo, sent as `photo`. Returns the main answer, and the answer and confidence of each model |
 | `POST /api/areas` | Marks the parts of a photo that affected one model most (`model` is `cnn` or `hybrid`). It takes some seconds, so the website asks for it after the answer |
 | `GET /api/health` | Says `ok` when the server is ready |
 
+The photo functions work only for users who are logged in.
+
 A file that is not a photo, is damaged, is larger than 10 MB or is smaller than 256 x 256 pixels gets a clear message. The photo is not saved, and its name is not written in the log.
+
+## Accounts
+
+The accounts are in `storage/app.db`, a small SQLite file that the server makes at the first start. It is private and never on GitHub.
+
+| Danger | Protection |
+|---|---|
+| Somebody copies the database | Passwords are scrambled with Argon2id. Recovery codes and login keys are scrambled too |
+| Somebody guesses a password or recovery code | After 5 wrong tries for one email, or 30 from one address, they must wait 15 minutes |
+| Somebody wants to know who has an account | A wrong email and a wrong password get the same message, in the same time |
+| Another website acts for a user | The login cookie works only on our own website, and requests from other websites are refused |
+| A script in the page steals the login | Scripts cannot read the login cookie |
+| Somebody knows the old password | After a new password, all other browsers are logged out |
+
+- A password needs 8 to 128 characters. Very common passwords are refused.
+- A login ends after 30 days, or after logging out.
+- The recovery code has 20 random characters. It works once, and then the user gets a new one.
+- The log has no names, emails, passwords or codes.
+- Creating an account shows if an email has one already. Without an email service this cannot be avoided, so the number of new accounts from one address is limited.
 
 ## The main answer
 
@@ -53,13 +79,17 @@ A grey square covers one part of the photo at a time, in 81 places. If a model i
 | File | What it holds |
 |---|---|
 | `main.py` | Starts the server and loads the models once |
+| `accounts.py` | Accounts, login and recovery code |
+| `secret_values.py` | Makes and compares scrambled passwords, codes and keys |
+| `safety.py` | Limits wrong tries, and refuses other websites |
+| `database.py` | The tables of the database |
 | `photo_check.py` | The photo check |
 | `important_areas.py` | The important parts of a photo |
 | `static/test-page.html` | The test page, until the real website is ready |
 
 ## Check that the answers are right
 
-With the server running, this sends 200 photos to it and compares the answers with the saved scores:
+This starts the server with an empty database, sends 200 photos to it and compares the answers with the saved scores:
 
 ```powershell
 .venv\Scripts\python -m scripts.check_server

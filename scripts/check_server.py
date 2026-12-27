@@ -1,17 +1,21 @@
-"""Send photos to the running server, and compare its answers with the saved scores.
+"""Send photos through the whole server, and compare its answers with the saved scores.
 
-Start the server first:  python -m backend.main
-Then, in a second window: python -m scripts.check_server
+Run: python -m scripts.check_server
+It starts the server itself, with an empty database that is removed afterwards.
 """
 
 import argparse
+import secrets
 import statistics
 import sys
+import tempfile
 import time
+from pathlib import Path
 
-import httpx
 import numpy as np
+from fastapi.testclient import TestClient
 
+from backend.main import create_app
 from scripts.check_light_models import KINDS, SETS
 from scripts.report_final_tests import read_rows
 from scripts.report_new_exam import read_temperatures
@@ -35,13 +39,18 @@ def is_same(answer: dict, score: float) -> bool:
 def main() -> int:
     """Return 1 if the server gives another answer for any photo."""
     parser = argparse.ArgumentParser(description="Compare the server with the saved scores")
-    parser.add_argument("--address", default="http://127.0.0.1:8000")
     parser.add_argument("--photos", type=int, default=100, help="photos of each set")
     options = parser.parse_args()
     setup_logging("check_server")
     temperatures = read_temperatures()
     same, total, same_main, times = 0, 0, 0, []
-    with httpx.Client(base_url=options.address, timeout=30) as client:
+    with (
+        tempfile.TemporaryDirectory() as empty_folder,
+        TestClient(create_app(database_file=Path(empty_folder) / "check.db")) as client,
+    ):
+        # The server checks photos only for users who are logged in
+        person = {"name": "Check", "email": "check@example.com", "password": secrets.token_hex()}
+        client.post("/api/accounts", json=person).raise_for_status()
         for folder, file_name in SETS.values():
             rows = read_rows(RESULTS_DIR / file_name)
             count = min(options.photos, len(rows))

@@ -4,10 +4,8 @@ from io import BytesIO
 
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
 from PIL import Image
 
-from backend.main import create_app
 from src.light.areas import CELLS, draw_areas, find_areas, mark, seen_square
 from src.light.checker import prepare_image, to_answer
 
@@ -85,15 +83,15 @@ def test_only_the_important_part_gets_colour():
     assert np.asarray(photo).min() == 255
 
 
-def test_the_server_sends_the_areas_of_one_model():
+def test_the_server_sends_the_areas_of_one_model(start_server):
     models = {"cnn": CornerModel(), "hybrid": CornerModel(-1)}
     file = BytesIO()
     Image.new("RGB", (900, 600), "white").save(file, "PNG")
-    with TestClient(create_app(models)) as server:
-        photo, model = {"photo": ("photo.png", file.getvalue())}, {"model": "hybrid"}
-        reply = server.post("/api/areas", files=photo, data=model)
-        wrong = server.post("/api/areas", files={"photo": ("photo.png", b"text")}, data=model)
-        unknown = server.post("/api/areas", files=photo, data={"model": "other"})
+    server = start_server(models, log_in=True)
+    photo, model = {"photo": ("photo.png", file.getvalue())}, {"model": "hybrid"}
+    reply = server.post("/api/areas", files=photo, data=model)
+    wrong = server.post("/api/areas", files={"photo": ("photo.png", b"text")}, data=model)
+    unknown = server.post("/api/areas", files=photo, data={"model": "other"})
     result = reply.json()
     assert result["areas"]["name"] == "Model 2"
     assert np.shape(result["areas"]["grid"]) == (CELLS, CELLS)
