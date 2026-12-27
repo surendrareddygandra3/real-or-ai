@@ -16,7 +16,7 @@ data/          Images (not on GitHub) and sources.csv, which records where each 
 docs/          Git workflow and logging guide
 frontend/      Website (React, Phase 7)
 logs/          Log files, created when a program runs (not on GitHub)
-storage/       Accounts of the app, created by the server (not on GitHub)
+storage/       Accounts and saved checks, created by the server (not on GitHub)
 models/        Trained models (not on GitHub)
 notebooks/     Kaggle notebooks for training
 prototype/     Clickable demo of the app, without real AI

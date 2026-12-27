@@ -1,19 +1,24 @@
-"""Receive a photo, ask both models, and send back the main answer and both answers."""
+"""Receive a photo, ask both models, save the check, and send back the answers."""
 
 import time
+import uuid
 from dataclasses import dataclass
+from datetime import datetime
 from io import BytesIO
 from typing import Annotated, Literal
 
-import numpy as np
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from PIL import Image
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
+from backend.accounts import CurrentLogin
+from backend.database import Check, Database, now
+from backend.photo_store import PhotoStore
 from src.common.config import SMALL_SIZE
 from src.common.logger import get_logger
-from src.data.photo import load_image
-from src.light.checker import Answer, prepare_image
+from src.data.photo import load_image, make_square, to_jpeg
+from src.light.checker import Answer, read_square
 from src.light.main_answer import BEST_MODEL, find_main_answer
 
 logger = get_logger(__name__)
@@ -21,6 +26,7 @@ router = APIRouter(prefix="/api", tags=["Photo check"])
 
 MODEL_NAMES = {"cnn": "Model 1", "hybrid": "Model 2"}
 MOST_MEGABYTES = 10
+LONGEST_FILE_NAME = 120
 
 NOT_A_PHOTO = "This file is not a photo we can read. Choose a JPG or PNG file."
 TOO_BIG = f"This photo is larger than {MOST_MEGABYTES} MB. Choose a smaller one."
@@ -49,8 +55,16 @@ class MainResult(BaseModel):
 class PhotoCheck(BaseModel):
     """The result of one check."""
 
+    id: str
+    file_name: str
+    checked_at: datetime
     main: MainResult
     answers: list[ModelAnswer]
+
+
+class NewCheck(PhotoCheck):
+    """The result of a check that was made just now."""
+
     milliseconds: int = Field(description="How long the check took")
 
 
@@ -58,8 +72,8 @@ class PhotoCheck(BaseModel):
 class PreparedPhoto:
     """A photo that is ready for the models."""
 
-    pixels: np.ndarray
-    size: tuple[int, int]  # width and height of the whole photo
+    image: Image.Image  # the whole photo
+    square: bytes  # the middle of it as a JPG, which the models get
     kilobytes: int
 
 
@@ -80,40 +94,78 @@ def read_photo(photo: UploadFile) -> PreparedPhoto:
     except HTTPException as error:
         logger.info("Refused a file of %d KB: %s", kilobytes, error.detail)
         raise
-    return PreparedPhoto(prepare_image(image), image.size, kilobytes)
+    return PreparedPhoto(image, to_jpeg(make_square(image)), kilobytes)
 
 
-def make_result(answers: dict[str, Answer], milliseconds: int) -> PhotoCheck:
-    """Return the main answer and the answer of each model, ready to send."""
+def clean_file_name(name: str | None) -> str:
+    """Return a file name that is safe to show: no folders and no invisible characters."""
+    name = (name or "").replace("\\", "/").split("/")[-1]
+    name = "".join(letter for letter in name if letter.isprintable()).strip()
+    return name[:LONGEST_FILE_NAME] or "photo"
+
+
+def make_answers(answers: dict[str, Answer]) -> list[ModelAnswer]:
+    """Return the answer of each model, ready to send and to save."""
+    return [
+        ModelAnswer(
+            model=kind,
+            name=MODEL_NAMES[kind],
+            answer=answer.label,
+            confidence=round(answer.confidence, 4),
+            best_in_our_tests=kind == BEST_MODEL,
+        )
+        for kind, answer in answers.items()
+    ]
+
+
+def save_check(
+    prepared: PreparedPhoto, result: NewCheck, user_id: int, database: Session, photos: PhotoStore
+) -> None:
+    """Save the photo and the result in the history of the user."""
+    try:
+        photos.save(result.id, prepared.image, prepared.square)
+        width, height = prepared.image.size
+        check = Check(
+            id=result.id,
+            user_id=user_id,
+            created_at=result.checked_at,
+            file_name=result.file_name,
+            width=width,
+            height=height,
+            answers=[answer.model_dump() for answer in result.answers],
+            **result.main.model_dump(),
+        )
+        database.add(check)
+        database.commit()
+    except Exception:
+        photos.delete(result.id)  # no photo without a check
+        raise
+
+
+@router.post("/checks", summary="Check a photo with both models, and save it in the history")
+def create_check(
+    photo: Annotated[UploadFile, File()], login: CurrentLogin, database: Database, request: Request
+) -> NewCheck:
+    """Return the main answer and both model answers for one photo."""
+    start = time.perf_counter()
+    prepared = read_photo(photo)
+    pixels = read_square(prepared.square)
+    answers = {kind: model.check(pixels) for kind, model in request.app.state.models.items()}
     main = find_main_answer(answers)
-    return PhotoCheck(
+    result = NewCheck(
+        id=uuid.uuid4().hex,
+        file_name=clean_file_name(photo.filename),
+        checked_at=now(),
         main=MainResult(
             answer=main.answer,
             confidence=None if main.confidence is None else round(main.confidence, 4),
             reason=main.reason,
             tip=main.tip,
         ),
-        answers=[
-            ModelAnswer(
-                model=kind,
-                name=MODEL_NAMES[kind],
-                answer=answer.label,
-                confidence=round(answer.confidence, 4),
-                best_in_our_tests=kind == BEST_MODEL,
-            )
-            for kind, answer in answers.items()
-        ],
-        milliseconds=milliseconds,
+        answers=make_answers(answers),
+        milliseconds=round((time.perf_counter() - start) * 1000),
     )
-
-
-@router.post("/checks", summary="Check a photo with both models")
-def create_check(photo: Annotated[UploadFile, File()], request: Request) -> PhotoCheck:
-    """Return the main answer and both model answers for one photo."""
-    start = time.perf_counter()
-    prepared = read_photo(photo)
-    answers = {k: model.check(prepared.pixels) for k, model in request.app.state.models.items()}
-    result = make_result(answers, round((time.perf_counter() - start) * 1000))
+    save_check(prepared, result, login.user_id, database, request.app.state.photos)
     # The name of the file can be private, so it is not in the log
     text = ", ".join(f"{a.name} {a.answer} {a.confidence:.0%}" for a in result.answers)
     size, spent = prepared.kilobytes, result.milliseconds

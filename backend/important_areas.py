@@ -4,17 +4,21 @@ This is a second request, because it takes some seconds. The user sees the answe
 """
 
 import time
-from typing import Annotated, Literal
+from typing import Literal
 
-from fastapi import APIRouter, File, Form, Request, UploadFile
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
+from sqlalchemy import update
 
-from backend.photo_check import MODEL_NAMES, read_photo
+from backend.database import Check, Database
+from backend.history import NO_CHECK, OwnCheck
+from backend.photo_check import MODEL_NAMES
 from src.common.logger import get_logger
 from src.light.areas import find_areas, seen_square
+from src.light.checker import read_square
 
 logger = get_logger(__name__)
-router = APIRouter(prefix="/api", tags=["Photo check"])
+router = APIRouter(prefix="/api/checks", tags=["History"])
 
 
 class Square(BaseModel):
@@ -46,34 +50,42 @@ class PhotoAreas(BaseModel):
 
     square: Square
     areas: ModelAreas
-    milliseconds: int
 
 
-@router.post("/areas", summary="Mark the parts that affected the answers most")
-def create_areas(
-    photo: Annotated[UploadFile, File()],
-    model: Annotated[Literal["cnn", "hybrid"], Form()],
-    request: Request,
+@router.get("/{check_id}/areas/{model}", summary="Mark the parts that affected the answer most")
+def read_areas(
+    check: OwnCheck, model: Literal["cnn", "hybrid"], database: Database, request: Request
 ) -> PhotoAreas:
-    """Cover small parts of the photo one by one, and measure how much the answer changes.
+    """Return the important parts of a saved photo, for one model.
 
-    One model for each request, so that the website can show the first marks sooner.
+    The first time, small parts of the photo are covered one by one, and the change of the answer
+    is measured. The result is saved, so the next time it is there at once.
     """
+    left, top, width, height = seen_square(check.width, check.height)
+    square = Square(left=left, top=top, width=width, height=height)
+    if saved := check.areas.get(model):
+        return PhotoAreas(square=square, areas=ModelAreas(**saved))
+
     start = time.perf_counter()
-    prepared = read_photo(photo)
-    areas = find_areas(request.app.state.models[model], prepared.pixels)
-    left, top, width, height = seen_square(*prepared.size)
-    milliseconds = round((time.perf_counter() - start) * 1000)
-    logger.info("Marked the areas of a photo for %s in %d ms", MODEL_NAMES[model], milliseconds)
-    return PhotoAreas(
-        square=Square(left=left, top=top, width=width, height=height),
-        areas=ModelAreas(
-            model=model,
-            name=MODEL_NAMES[model],
-            grid=areas.grid,
-            confidence=round(areas.confidence, 4),
-            confidence_covered=round(areas.confidence_covered, 4),
-            clear=areas.clear,
-        ),
-        milliseconds=milliseconds,
+    check_id, known = check.id, check.areas
+    database.commit()  # the database must not wait for the models
+    try:
+        pixels = read_square(request.app.state.photos.square_file(check_id).read_bytes())
+    except FileNotFoundError as error:
+        raise HTTPException(404, NO_CHECK) from error
+    found = find_areas(request.app.state.models[model], pixels)
+    areas = ModelAreas(
+        model=model,
+        name=MODEL_NAMES[model],
+        grid=found.grid,
+        confidence=round(found.confidence, 4),
+        confidence_covered=round(found.confidence_covered, 4),
+        clear=found.clear,
     )
+    # This changes nothing if the user has deleted the check in the meantime
+    new = {**known, model: areas.model_dump()}
+    database.execute(update(Check).where(Check.id == check_id).values(areas=new))
+    database.commit()
+    milliseconds = (time.perf_counter() - start) * 1000
+    logger.info("Marked the areas of a photo for %s in %d ms", MODEL_NAMES[model], milliseconds)
+    return PhotoAreas(square=square, areas=areas)

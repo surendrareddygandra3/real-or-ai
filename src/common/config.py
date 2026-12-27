@@ -28,7 +28,7 @@ NEW_MODELS_DIR = MODELS_DIR / "second-round"  # where the app models of now came
 LIGHT_MODELS_DIR = MODELS_DIR / "light"  # the app models in a light format, for the backend
 RESULTS_DIR = PROJECT_ROOT / "results"
 LOGS_DIR = PROJECT_ROOT / "logs"
-STORAGE_DIR = PROJECT_ROOT / "storage"  # accounts of the app, private
+STORAGE_DIR = PROJECT_ROOT / "storage"  # accounts and photos of the app, private
 DATABASE_FILE = STORAGE_DIR / "app.db"
 DOCS_IMAGES_DIR = PROJECT_ROOT / "docs" / "images"  # pictures of the guides and reports
 

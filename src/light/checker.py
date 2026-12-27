@@ -35,7 +35,12 @@ def prepare_pixels(file: Path | BinaryIO) -> np.ndarray:
 
 def prepare_image(photo: Image.Image) -> np.ndarray:
     """Do the same for a photo that is open already."""
-    with Image.open(BytesIO(to_jpeg(make_square(photo)))) as image:
+    return read_square(to_jpeg(make_square(photo)))
+
+
+def read_square(square: bytes) -> np.ndarray:
+    """Do the last part: open the square JPG of a photo, and keep the middle."""
+    with Image.open(BytesIO(square)) as image:
         pixels = np.asarray(image.convert("RGB"))
     start = (len(pixels) - IMAGE_SIZE) // 2  # keep the middle
     middle = pixels[start : start + IMAGE_SIZE, start : start + IMAGE_SIZE]
