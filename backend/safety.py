@@ -1,4 +1,4 @@
-"""Protection against guessing passwords, and against requests from other websites."""
+"""Protection against guessed passwords, other websites, huge uploads and unexpected errors."""
 
 import math
 import time
@@ -6,10 +6,17 @@ from collections.abc import Awaitable, Callable
 from threading import Lock
 
 from fastapi import HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 WAIT_MINUTES = 15
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+MOST_FORM_BYTES = 64 * 1024  # much more than any name, email or password needs
+
+UPLOAD_TOO_BIG = "This is too much data. Choose a smaller file."
+WRONG_REQUEST = "Something is missing or wrong in this request."
+UNEXPECTED = "Something went wrong on our side. Try again in a moment."
 
 
 class TryLimit:
@@ -64,3 +71,46 @@ async def refuse_other_websites(
     if request.method not in SAFE_METHODS and source not in ("same-origin", "none"):
         return JSONResponse({"detail": "This request came from another website."}, 403)
     return await call_next(request)
+
+
+class UploadLimit:
+    """Stops uploads that are too big, also from visitors who are not logged in."""
+
+    def __init__(self, app: ASGIApp, photo_path: str, most_photo_bytes: int) -> None:
+        self.app = app
+        self.photo_path = photo_path
+        self.most_photo_bytes = most_photo_bytes
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Pass a request on, and count its bytes while they arrive."""
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        is_photo = scope["path"] == self.photo_path
+        most = self.most_photo_bytes if is_photo else MOST_FORM_BYTES
+        size = dict(scope["headers"]).get(b"content-length", b"0")
+        if not size.isdigit() or int(size) > most:
+            await JSONResponse({"detail": UPLOAD_TOO_BIG}, 413)(scope, receive, send)
+            return
+        total = 0
+
+        async def count_and_receive() -> Message:
+            nonlocal total
+            message = await receive()
+            total += len(message.get("body", b""))
+            if total > most:  # the browser did not say the size, or it was not true
+                raise HTTPException(413, UPLOAD_TOO_BIG)
+            return message
+
+        await self.app(scope, count_and_receive, send)
+
+
+async def explain_wrong_request(_: Request, error: RequestValidationError) -> JSONResponse:
+    """Send a short text for a wrong request. Never repeat what the user typed."""
+    fields = sorted({str(problem["loc"][-1]) for problem in error.errors()})
+    return JSONResponse({"detail": WRONG_REQUEST, "fields": fields}, 422)
+
+
+async def explain_unexpected_error(_: Request, __: Exception) -> JSONResponse:
+    """Send a clear text instead of a technical error. The details are only in our log."""
+    return JSONResponse({"detail": UNEXPECTED}, 500)

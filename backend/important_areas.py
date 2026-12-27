@@ -4,11 +4,12 @@ This is a second request, because it takes some seconds. The user sees the answe
 """
 
 import time
+from threading import Lock
 from typing import Literal
 
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from backend.database import Check, Database
@@ -20,6 +21,7 @@ from src.light.checker import read_square
 
 logger = get_logger(__name__)
 router = APIRouter(prefix="/api/checks", tags=["History"])
+_one_at_a_time = Lock()
 
 
 class Square(BaseModel):
@@ -61,10 +63,22 @@ def get_areas(check: Check, model: str, database: Session, app: FastAPI) -> Mode
     """
     if saved := check.areas.get(model):
         return ModelAreas(**saved)
-
-    start = time.perf_counter()
-    check_id, known = check.id, check.areas
+    check_id = check.id
     database.commit()  # the database must not wait for the models
+    # One at a time, because each needs the whole processor for some seconds
+    with _one_at_a_time:
+        return measure_areas(check_id, model, database, app)
+
+
+def measure_areas(check_id: str, model: str, database: Session, app: FastAPI) -> ModelAreas:
+    """Find the important parts and save them."""
+    known = database.scalar(select(Check.areas).where(Check.id == check_id))
+    if known is None:  # deleted while this request was waiting
+        raise HTTPException(404, NO_CHECK)
+    if saved := known.get(model):  # another request has just done it
+        return ModelAreas(**saved)
+    database.commit()
+    start = time.perf_counter()
     try:
         pixels = read_square(app.state.photos.square_file(check_id).read_bytes())
     except FileNotFoundError as error:

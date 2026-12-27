@@ -26,6 +26,8 @@ Press `Ctrl+C` to stop the server. Only this computer can open it.
 | `POST /api/recover` | Sets a new password with the recovery code, and returns a new code |
 | `GET /api/account`, `PATCH /api/account` | Reads the name and email, or changes the name |
 | `PUT /api/account/password` | Changes the password. The old one is needed |
+| `POST /api/account/recovery-code` | Gives a new recovery code. The password is needed |
+| `POST /api/account/delete` | Deletes the account with all checks and photos. The password is needed |
 | `POST /api/checks` | Checks one photo, sent as `photo`, and saves the check. Returns the main answer, and the answer and confidence of each model |
 | `GET /api/checks` | The history, newest first. `search` looks in the file names, `answer` is `ai`, `real` or `not_sure`, and `page` counts from 1 |
 | `GET /api/checks/{id}` | Opens a saved check |
@@ -34,11 +36,21 @@ Press `Ctrl+C` to stop the server. Only this computer can open it.
 | `DELETE /api/checks/{id}` | Deletes a check and its photo |
 | `DELETE /api/checks` | Deletes the whole history of the user |
 | `GET /api/checks/{id}/areas/{model}` | Marks the parts of a photo that affected one model most (`model` is `cnn` or `hybrid`). The first time it takes some seconds, so the website asks for it after the answer. Then the result is saved |
+| `GET /api/scores` | The real scores of our tests, for everybody |
 | `GET /api/health` | Says `ok` when the server is ready |
 
 The photo functions work only for users who are logged in.
 
-A file that is not a photo, is damaged, is larger than 10 MB or is smaller than 256 x 256 pixels gets a clear message and is not saved. The name of a photo is never written in the log.
+## Which files work
+
+| File | What happens |
+|---|---|
+| JPG, PNG, WebP, HEIC (iPhone), AVIF, BMP, GIF without movement | Works |
+| More than 10 MB, or more than 64 million pixels | Refused. The size is checked before the photo is opened |
+| Less than 256 x 256 pixels | Refused |
+| Moving pictures, videos, documents, damaged photos | Refused |
+
+Each refused file gets a clear message and is not saved. Uploads that are much too big are stopped while they arrive, also before the login. The name of a photo is never written in the log. After an unexpected error the user sees a short text, and the technical details are only in the log.
 
 ## Accounts
 
@@ -104,7 +116,8 @@ A grey square covers one part of the photo at a time, in 81 places. If a model i
 | `main.py` | Starts the server and loads the models once |
 | `accounts.py` | Accounts, login and recovery code |
 | `secret_values.py` | Makes and compares scrambled passwords, codes and keys |
-| `safety.py` | Limits wrong tries, and refuses other websites |
+| `safety.py` | Limits wrong tries and uploads, refuses other websites, and explains errors |
+| `scores.py` | The scores of our tests |
 | `database.py` | The tables of the database |
 | `photo_check.py` | The photo check |
 | `history.py` | The saved checks |
@@ -120,4 +133,12 @@ This starts the server with an empty database, sends 200 photos to it and compar
 
 ```powershell
 .venv\Scripts\python -m scripts.check_server
+```
+
+## Check that many users can work at the same time
+
+This starts a server with an empty database and 8 users. Each one signs up, checks photos, opens them, downloads a report and deletes the account. It looks for errors and for mix-ups between the users:
+
+```powershell
+.venv\Scripts\python -m scripts.check_many_users
 ```

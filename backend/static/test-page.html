@@ -9,6 +9,7 @@
   h1 { font-size: 24px; margin: 0 0 4px; }
   p { margin: 0 0 20px; }
   button { font: inherit; font-weight: 600; color: #fff; background: #0f766e; border: 0; border-radius: 6px; padding: 10px 18px; margin-top: 16px; cursor: pointer; }
+  button.danger { background: #b42318; }
   button:disabled { background: #6b7a78; cursor: default; }
   :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
   img { display: block; max-width: 100%; max-height: 320px; margin-top: 16px; border-radius: 6px; }
@@ -76,7 +77,7 @@
 <section id="member" hidden>
   <p id="who"></p>
   <details>
-    <summary>Change name or password</summary>
+    <summary>Change your account</summary>
     <form id="name-form">
       <label>Name <input name="name" autocomplete="name" maxlength="60" required></label>
       <button>Save name</button>
@@ -86,14 +87,27 @@
       <label>New password (at least 8 characters) <input name="new_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
       <button>Change password</button>
     </form>
+    <form id="code-form">
+      <label>Password, to get a new recovery code <input name="password" type="password" autocomplete="current-password" required></label>
+      <button>Get new code</button>
+    </form>
+    <form id="delete-form">
+      <label>Password, to delete your account with all checks and photos <input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="danger">Delete account</button>
+    </form>
   </details>
   <button class="link" id="logout">Log out</button>
 </section>
 <p id="message" role="status"></p>
+<details>
+  <summary>How good are the models?</summary>
+  <table id="scores"></table>
+  <p class="note">The first two columns are F1 scores: 100 means no mistakes, about 50 is guessing. The other columns show the main answer of the app, in percent of all images.</p>
+</details>
 
 <form id="form" hidden>
-  <label for="photo">Photo (JPG or PNG, up to 10 MB)</label><br>
-  <input id="photo" type="file" accept="image/*" required>
+  <label for="photo">Photo (JPG, PNG, WebP or HEIC, up to 10 MB)</label><br>
+  <input id="photo" type="file" accept="image/*,.heic,.heif" required>
   <img id="preview" alt="Your photo" hidden>
   <button id="send">Check photo</button>
 </form>
@@ -188,9 +202,10 @@ function clearResult() {
 }
 
 // Send a form, and show the message of the server if something is wrong
-function onSubmit(id, method, address, done) {
+function onSubmit(id, method, address, done, mayStart = () => true) {
   $(id).addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (!mayStart()) return;
     const button = $(id).querySelector("button");
     button.disabled = true;
     say("");
@@ -211,6 +226,9 @@ onSubmit("new-form", "POST", "/api/accounts", showAccount);
 onSubmit("recover-form", "POST", "/api/recover", showAccount);
 onSubmit("name-form", "PATCH", "/api/account", (account) => { showAccount(account); say("Name saved."); });
 onSubmit("password-form", "PUT", "/api/account/password", () => say("Password changed. Other browsers are logged out."));
+
+onSubmit("code-form", "POST", "/api/account/recovery-code", showAccount);
+onSubmit("delete-form", "POST", "/api/account/delete", () => { showAccount(null); say("Your account and all its photos are deleted."); }, () => confirm("Delete your account, all checks and all photos? You cannot undo this."));
 
 for (const button of document.querySelectorAll("[data-open]")) {
   button.addEventListener("click", () => { say(""); openForm(button.dataset.open); });
@@ -339,8 +357,12 @@ $("form").addEventListener("submit", async (event) => {
   clearResult();
   try {
     const data = new FormData();
-    data.append("photo", $("photo").files[0]);
+    const file = $("photo").files[0];
+    if (file.size > 10 * 1024 * 1024) throw new Error("This photo is larger than 10 MB. Choose a smaller one.");
+    data.append("photo", file);
     const check = await ask("POST", "/api/checks", data);
+    // The saved copy, because browsers cannot show HEIC photos
+    await showPhoto(check.id);
     showCheck(check, `Checked in ${(check.milliseconds / 1000).toFixed(1)} seconds.`);
     showHistory();
   } catch (error) {
@@ -381,13 +403,17 @@ function addRow(check) {
   }
 }
 
+async function showPhoto(id) {
+  $("preview").src = `/api/checks/${id}/photo`;
+  $("preview").hidden = false;
+  await $("preview").decode();
+}
+
 async function openCheck(id) {
   const check = await ask("GET", `/api/checks/${id}`);
   $("form").reset();
   clearResult();
-  $("preview").src = `/api/checks/${id}/photo`;
-  $("preview").hidden = false;
-  await $("preview").decode();
+  await showPhoto(id);
   showCheck(check, `${check.file_name}, checked on ${new Date(check.checked_at).toLocaleString()}.`);
   $("preview").scrollIntoView({ block: "start" });
 }
@@ -402,6 +428,15 @@ async function deleteCheck(id) {
   }
   showHistory();
 }
+
+ask("GET", "/api/scores").then((scores) => {
+  const head = $("scores").insertRow();
+  for (const title of ["Test", "Model 1", "Model 2", "Right", "Not sure", "Wrong"]) head.append(show("th", title));
+  for (const test of scores.tests) {
+    const row = $("scores").insertRow();
+    for (const value of [test.test, test.cnn.f1, test.hybrid.f1, test.app.right, test.app.not_sure, test.app.wrong]) row.append(show("td", value));
+  }
+}, () => {});
 
 $("search-form").addEventListener("submit", (event) => { event.preventDefault(); showHistory(); });
 $("more").addEventListener("click", () => showHistory(historyPage + 1));

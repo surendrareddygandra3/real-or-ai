@@ -38,6 +38,7 @@ LOG_IN_FIRST = "Log in first."
 WRONG_LOGIN = "The email or password is not correct."
 WRONG_CODE = "The email or recovery code is not correct."
 WRONG_OLD_PASSWORD = "The old password is not correct."
+WRONG_PASSWORD = "The password is not correct."
 WRONG_EMAIL = "This is not a complete email address. Check it, for example name@example.com."
 EMAIL_USED = "This email already has an account. Log in, or use your recovery code."
 NO_NAME = "Enter your name."
@@ -78,6 +79,12 @@ class PasswordForm(BaseModel):
 
     old_password: str
     new_password: str
+
+
+class ProofForm(BaseModel):
+    """The password, as proof that it is really the user."""
+
+    password: str
 
 
 class Account(BaseModel):
@@ -164,6 +171,14 @@ def forget_try(tries: TryLimit, one: str, all_emails: str) -> None:
     """Do not count a try that was correct."""
     tries.forget(one)
     tries.forget_one(all_emails)
+
+
+def prove_password(password: str, user: User, request: Request, message: str) -> None:
+    """Raise HTTPException if this is not the password of the user."""
+    counted = count_try(request, user.email)
+    if not is_password(password, user.password_hash):
+        raise HTTPException(403, message)
+    forget_try(*counted)
 
 
 @router.post("/accounts", status_code=201, summary="Create an account and log in")
@@ -260,12 +275,23 @@ def change_password(
     """Change the password. All other browsers of this user are logged out."""
     user = login.user
     check_new_password(form.new_password, user.email)
-    counted = count_try(request, user.email)
-    if not is_password(form.old_password, user.password_hash):
-        raise HTTPException(403, WRONG_OLD_PASSWORD)
-    forget_try(*counted)
+    prove_password(form.old_password, user, request, WRONG_OLD_PASSWORD)
     user.password_hash = scramble_password(form.new_password)
     others = (Login.user_id == user.id) & (Login.key_hash != login.key_hash)
     database.execute(delete(Login).where(others))
     database.commit()
     logger.info("Account %d changed the password", user.id)
+
+
+@router.post("/account/recovery-code", summary="Get a new recovery code")
+def renew_recovery_code(
+    form: ProofForm, login: CurrentLogin, database: Database, request: Request
+) -> AccountWithCode:
+    """Give a new recovery code, for a user who has lost the old one. The old one stops working."""
+    user = login.user
+    prove_password(form.password, user, request, WRONG_PASSWORD)
+    code = make_recovery_code()
+    user.recovery_hash = scramble_recovery_code(code)
+    database.commit()
+    logger.info("Account %d got a new recovery code", user.id)
+    return AccountWithCode(name=user.name, email=user.email, recovery_code=code)

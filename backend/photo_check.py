@@ -5,11 +5,14 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime
 from io import BytesIO
+from threading import Semaphore
 from typing import Annotated, Literal
 
+import pi_heif
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from PIL import Image
 from pydantic import BaseModel, Field
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from backend.accounts import CurrentLogin
@@ -26,10 +29,24 @@ router = APIRouter(prefix="/api", tags=["Photo check"])
 
 MODEL_NAMES = {"cnn": "Model 1", "hybrid": "Model 2"}
 MOST_MEGABYTES = 10
+MOST_BYTES = MOST_MEGABYTES * 1024 * 1024
+MOST_MEGAPIXELS = 64  # one such photo needs about 200 MB of memory
+READABLE = ["JPEG", "PNG", "WEBP", "HEIF", "AVIF", "BMP", "GIF"]
+CAN_MOVE = {"PNG", "WEBP", "AVIF", "GIF"}
+
+pi_heif.register_heif_opener()  # iPhone photos (HEIC)
+# Only two photos at a time, so that many users cannot fill the memory together
+_two_at_a_time = Semaphore(2)
+
 LONGEST_FILE_NAME = 120
 
-NOT_A_PHOTO = "This file is not a photo we can read. Choose a JPG or PNG file."
+NOT_A_PHOTO = "This file is not a photo we can read. Choose a JPG, PNG, WebP or HEIC file."
 TOO_BIG = f"This photo is larger than {MOST_MEGABYTES} MB. Choose a smaller one."
+TOO_MANY_PIXELS = (
+    f"This photo has more than {MOST_MEGAPIXELS} million pixels. Choose a smaller one."
+)
+MOVING = "This is a moving picture. Choose a normal photo."
+NOT_SAVED = "The photo could not be saved, because the storage is full or busy. Try again later."
 TOO_SMALL = f"This photo is too small. It needs at least {SMALL_SIZE} x {SMALL_SIZE} pixels."
 
 
@@ -77,20 +94,38 @@ class PreparedPhoto:
     kilobytes: int
 
 
+def open_photo(content: bytes) -> Image.Image:
+    """Open the photo of a user. Raises HTTPException if it cannot be used."""
+    try:
+        # This reads only the start of the file, so a huge photo cannot fill the memory
+        with Image.open(BytesIO(content), formats=READABLE) as image:
+            width, height = image.size
+            is_moving = image.format in CAN_MOVE and getattr(image, "n_frames", 1) > 1
+    except Image.DecompressionBombError as error:
+        raise HTTPException(413, TOO_MANY_PIXELS) from error
+    except Exception as error:  # damaged files fail in many different ways
+        raise HTTPException(422, NOT_A_PHOTO) from error
+    if width * height > MOST_MEGAPIXELS * 1_000_000:
+        raise HTTPException(413, TOO_MANY_PIXELS)
+    if is_moving:
+        raise HTTPException(422, MOVING)
+    if min(width, height) < SMALL_SIZE:
+        raise HTTPException(422, TOO_SMALL)
+    try:
+        return load_image(BytesIO(content))
+    except Exception as error:
+        raise HTTPException(422, NOT_A_PHOTO) from error
+
+
 def read_photo(photo: UploadFile) -> PreparedPhoto:
     """Read and prepare the photo of a user. Raises HTTPException for a wrong file."""
     # One byte more than allowed is enough to see that the file is too big
-    content = photo.file.read(MOST_MEGABYTES * 1024 * 1024 + 1)
+    content = photo.file.read(MOST_BYTES + 1)
     kilobytes = len(content) // 1024
     try:
-        if len(content) > MOST_MEGABYTES * 1024 * 1024:
+        if len(content) > MOST_BYTES:
             raise HTTPException(413, TOO_BIG)
-        try:
-            image = load_image(BytesIO(content))
-        except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
-            raise HTTPException(422, NOT_A_PHOTO) from error
-        if min(image.size) < SMALL_SIZE:
-            raise HTTPException(422, TOO_SMALL)
+        image = open_photo(content)
     except HTTPException as error:
         logger.info("Refused a file of %d KB: %s", kilobytes, error.detail)
         raise
@@ -137,8 +172,11 @@ def save_check(
         )
         database.add(check)
         database.commit()
-    except Exception:
+    except Exception as error:
         photos.delete(result.id)  # no photo without a check
+        if isinstance(error, (OSError, OperationalError)):
+            logger.error("A check could not be saved: %s", type(error).__name__)
+            raise HTTPException(507, NOT_SAVED) from error
         raise
 
 
@@ -148,9 +186,10 @@ def create_check(
 ) -> NewCheck:
     """Return the main answer and both model answers for one photo."""
     start = time.perf_counter()
-    prepared = read_photo(photo)
-    pixels = read_square(prepared.square)
-    answers = {kind: model.check(pixels) for kind, model in request.app.state.models.items()}
+    with _two_at_a_time:
+        prepared = read_photo(photo)
+        pixels = read_square(prepared.square)
+        answers = {kind: model.check(pixels) for kind, model in request.app.state.models.items()}
     main = find_main_answer(answers)
     result = NewCheck(
         id=uuid.uuid4().hex,

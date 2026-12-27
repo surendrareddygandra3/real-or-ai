@@ -10,13 +10,20 @@ from pathlib import Path
 
 import uvicorn
 from fastapi import Depends, FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 
-from backend import accounts, history, important_areas, photo_check, report
+from backend import accounts, history, important_areas, photo_check, report, scores
 from backend.database import Check, open_database
 from backend.photo_store import PhotoStore
-from backend.safety import TryLimit, refuse_other_websites
+from backend.safety import (
+    TryLimit,
+    UploadLimit,
+    explain_unexpected_error,
+    explain_wrong_request,
+    refuse_other_websites,
+)
 from src.common.config import DATABASE_FILE, LIGHT_MODELS_DIR
 from src.common.logger import get_logger, setup_logging
 from src.light.checker import LightModel, load_light_models
@@ -50,8 +57,15 @@ def create_app(
 
     app = FastAPI(title="Real or AI", version="0.1.0", lifespan=start_and_stop)
     app.state.tries = TryLimit()
+    # A little more than a photo may have, for the rest of the request
+    most = photo_check.MOST_BYTES + 1024 * 1024
+    app.add_middleware(UploadLimit, photo_path="/api/checks", most_photo_bytes=most)
     app.middleware("http")(refuse_other_websites)
+    app.exception_handler(RequestValidationError)(explain_wrong_request)
+    app.exception_handler(Exception)(explain_unexpected_error)
     app.include_router(accounts.router)
+    app.include_router(history.account_router)
+    app.include_router(scores.router)
     # Only for users who are logged in
     for part in (photo_check, history, important_areas, report):
         app.include_router(part.router, dependencies=[Depends(accounts.get_login)])

@@ -279,3 +279,22 @@ def test_a_text_that_looks_like_a_database_command_is_only_text(server):
 def test_accounts_stay_after_the_server_starts_again(start_server):
     sign_up(start_server())
     assert log_in(start_server()).status_code == 200
+
+
+def test_a_new_recovery_code_replaces_the_old_one(server):
+    old = sign_up(server).json()["recovery_code"]
+    address = "/api/account/recovery-code"
+    assert other_browser(server).post(address, json={"password": "x"}).status_code == 401
+    assert server.post(address, json={"password": "wrong-one"}).status_code == 403
+    new = server.post(address, json={"password": PERSON["password"]}).json()["recovery_code"]
+    assert recover(other_browser(server), old).status_code == 401
+    assert recover(other_browser(server), new).status_code == 200
+
+
+def test_guessing_the_password_inside_an_account_is_stopped(server):
+    sign_up(server)
+    for _ in range(MOST_WRONG_TRIES):
+        server.post("/api/account/recovery-code", json={"password": "wrong-one"})
+    right = {"password": PERSON["password"]}
+    assert server.post("/api/account/recovery-code", json=right).status_code == 429
+    assert server.post("/api/account/delete", json=right).status_code == 429

@@ -5,15 +5,22 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 
-from backend.accounts import CurrentLogin
-from backend.database import Check, Database
+from backend.accounts import (
+    COOKIE,
+    WRONG_PASSWORD,
+    CurrentLogin,
+    ProofForm,
+    prove_password,
+)
+from backend.database import Check, Database, User
 from backend.photo_check import MainResult, ModelAnswer, PhotoCheck
 from src.common.logger import get_logger
 
 logger = get_logger(__name__)
 router = APIRouter(prefix="/api/checks", tags=["History"])
+account_router = APIRouter(prefix="/api/account", tags=["Account"])
 
 PAGE_SIZE = 20
 
@@ -133,3 +140,19 @@ def delete_history(login: CurrentLogin, database: Database, request: Request) ->
     checks = list(database.scalars(select(Check).where(Check.user_id == login.user_id)))
     delete_checks(checks, database, request)
     logger.info("Deleted %d checks", len(checks))
+
+
+@account_router.post("/delete", status_code=204, summary="Delete the account and everything in it")
+def delete_account(
+    form: ProofForm, login: CurrentLogin, database: Database, request: Request, response: Response
+) -> None:
+    """Delete the user, all logins, all checks and all photos for ever."""
+    user = login.user
+    prove_password(form.password, user, request, WRONG_PASSWORD)
+    number = user.id
+    checks = list(database.scalars(select(Check).where(Check.user_id == number)))
+    delete_checks(checks, database, request)
+    database.execute(delete(User).where(User.id == number))  # the logins go with it
+    database.commit()
+    response.delete_cookie(COOKIE, httponly=True, samesite="strict")
+    logger.info("Deleted account %d with %d checks", number, len(checks))
