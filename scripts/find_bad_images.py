@@ -25,7 +25,8 @@ from src.common.config import (
 from src.common.logger import get_logger, setup_logging
 from src.data.balance import find_extra
 from src.data.drawings import DRAWING, MODEL, PHOTO, drawing_scores
-from src.data.prepare import find_copies, find_hidden_groups, load_image, make_square
+from src.data.photo import load_image, make_square
+from src.data.prepare import find_copies, find_hidden_groups
 from src.data.quality import find_reason
 from src.data.sources import read_sources
 

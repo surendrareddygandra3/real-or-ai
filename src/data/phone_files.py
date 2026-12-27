@@ -12,8 +12,9 @@ from src.common.config import SMALL_SIZE
 from src.common.logger import get_logger
 from src.data.commons import PAUSE, download
 from src.data.drawings import MODEL
+from src.data.photo import load_image, make_square
 from src.data.photo_types import NOT_PHOTOS, SENTENCES, find_type
-from src.data.prepare import fingerprint, load_image, make_square
+from src.data.prepare import fingerprint
 from src.data.quality import measure
 
 logger = get_logger("src.data.phone_files")

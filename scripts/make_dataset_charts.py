@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 
 from src.common.config import DOCS_IMAGES_DIR, PREPARED_FILE, REAL_LIFE_DIR, RESULTS_DIR
 from src.common.logger import get_logger, setup_logging
-from src.data.prepare import load_image, make_square
+from src.data.photo import load_image, make_square
 
 logger = get_logger("scripts.make_dataset_charts")
 

@@ -25,6 +25,7 @@ DOWNLOAD_DIR = DATA_DIR / "download"  # collection files, removed after use
 MODELS_DIR = PROJECT_ROOT / "models"  # cnn.pt and hybrid.pt here are the ones in the app
 OLD_MODELS_DIR = MODELS_DIR / "first-round"  # the app models before the second round
 NEW_MODELS_DIR = MODELS_DIR / "second-round"  # where the app models of now came from
+LIGHT_MODELS_DIR = MODELS_DIR / "light"  # the app models in a light format, for the backend
 RESULTS_DIR = PROJECT_ROOT / "results"
 LOGS_DIR = PROJECT_ROOT / "logs"
 DOCS_IMAGES_DIR = PROJECT_ROOT / "docs" / "images"  # pictures of the guides and reports

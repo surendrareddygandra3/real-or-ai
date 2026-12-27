@@ -12,7 +12,8 @@ from PIL import Image
 
 from src.common.config import MEASUREMENTS_FILE, ORIGINAL_DIR, SMALL_SIZE
 from src.common.logger import get_logger, setup_logging
-from src.data.prepare import fingerprint, load_image, make_square
+from src.data.photo import load_image, make_square
+from src.data.prepare import fingerprint
 from src.data.quality import measure
 from src.data.sources import read_sources
 

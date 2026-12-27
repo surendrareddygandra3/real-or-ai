@@ -7,7 +7,8 @@ from pathlib import Path
 from PIL import Image
 
 from src.common.config import SMALL_SIZE
-from src.data.prepare import fingerprint, load_image, make_square
+from src.data.photo import load_image, make_square
+from src.data.prepare import fingerprint
 
 PHONE_TYPES = (
     "00-new",  # photos that are not sorted yet
