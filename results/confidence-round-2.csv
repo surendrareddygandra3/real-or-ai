@@ -1,0 +1,7 @@
+model,damaged_f1,temperature,gap_before,gap_after,in_app
+cnn-42-mix-060,0.9024,3.3375,6.44,1.46,False
+cnn-43-mix-060,0.9003,3.3791,6.82,0.91,False
+cnn-44-mix-060,0.9026,3.1395,6.43,1.17,True
+hybrid-42-mix-060,0.9037,2.7753,7.95,2.72,False
+hybrid-43-mix-060,0.9036,2.7832,8.18,3.2,False
+hybrid-44-mix-060,0.9054,2.7597,7.99,3.19,True

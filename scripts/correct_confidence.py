@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 import torch
+from sklearn.metrics import f1_score
 
 from src.common.config import MODELS_DIR, PREPARED_FILE, RESULTS_DIR, SEED
 from src.common.logger import get_logger, setup_logging
@@ -26,16 +27,21 @@ def read_options() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Correct the confidence of trained models")
     parser.add_argument("--models", type=Path, required=True, help="folder with <name>/<model>.pt")
     parser.add_argument("--scores", type=Path, default=RESULTS_DIR / "validation-scores.csv")
-    parser.add_argument("--images", type=Path, default=PREPARED_FILE, help="list with the groups")
+    parser.add_argument(
+        "--images", type=Path, nargs="+", default=[PREPARED_FILE], help="lists with the groups"
+    )
     parser.add_argument("--output", type=Path, default=MODELS_DIR, help="folder for the app models")
     parser.add_argument("--results", type=Path, default=RESULTS_DIR)
+    parser.add_argument("--table", default="confidence.csv", help="name of the result file")
     return parser.parse_args()
 
 
-def first_half(names: list[str], images_file: Path) -> torch.Tensor:
+def first_half(names: list[str], images_files: list[Path]) -> torch.Tensor:
     """Mark half of the images. Similar images and their copies stay in the same half."""
-    with images_file.open(encoding="utf-8", newline="") as file:
-        group = {row["file_name"]: row["group"] for row in csv.DictReader(file)}
+    group = {}
+    for images_file in images_files:
+        with images_file.open(encoding="utf-8", newline="") as file:
+            group |= {row["file_name"]: row["group"] for row in csv.DictReader(file)}
     groups = sorted({group[name] for name in names})
     chosen = set(random.Random(SEED).sample(groups, len(groups) // 2))
     return torch.tensor([group[name] in chosen for name in names])
@@ -56,6 +62,14 @@ def measure(scores: torch.Tensor, labels: torch.Tensor, half: torch.Tensor) -> d
     }
 
 
+def damaged_f1(rows: list[dict[str, str]], name: str) -> float:
+    """Return the F1 score of one model on the damaged images. A mixed model has none saved."""
+    damaged = [row for row in rows if row["damaged"] == "1"]
+    labels = [int(row["label"]) for row in damaged]
+    says_ai = [int(float(row[name]) > 0) for row in damaged]
+    return round(float(f1_score(labels, says_ai, average="macro")), 4)
+
+
 def main() -> int:
     """Correct every model, and save the best copy of each kind for the app."""
     options = read_options()
@@ -74,6 +88,8 @@ def main() -> int:
             name = path.parent.name
             scores = torch.tensor([float(row[name]) for row in rows], dtype=torch.double)
             saved = torch.load(path, map_location="cpu", weights_only=True)
+            if "damaged_f1" not in saved["details"]:
+                saved["details"]["damaged_f1"] = damaged_f1(rows, name)
             result = {"model": name, "damaged_f1": saved["details"]["damaged_f1"]}
             result |= measure(scores, labels, half)
             text = "%s | temperature %.2f | gap before %.1f, after %.1f points"
@@ -88,7 +104,7 @@ def main() -> int:
         logger.info("For the app: %s", best["model"])
         results += [result | {"in_app": result is best} for result, _ in copies]
 
-    with (options.results / "confidence.csv").open("w", encoding="utf-8", newline="") as file:
+    with (options.results / options.table).open("w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, results[0], lineterminator="\n")
         writer.writeheader()
         writer.writerows(results)

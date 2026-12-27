@@ -23,6 +23,7 @@ NEW_TRAINING_FILE = DATA_DIR / "new_training_images.csv"  # the new training ima
 UPLOAD_DIR = DATA_DIR / "upload"  # zip files for Kaggle
 DOWNLOAD_DIR = DATA_DIR / "download"  # collection files, removed after use
 MODELS_DIR = PROJECT_ROOT / "models"
+NEW_MODELS_DIR = MODELS_DIR / "second-round"  # both new models that may go into the app
 RESULTS_DIR = PROJECT_ROOT / "results"
 LOGS_DIR = PROJECT_ROOT / "logs"
 DOCS_IMAGES_DIR = PROJECT_ROOT / "docs" / "images"  # pictures of the guides and reports

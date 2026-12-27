@@ -9,6 +9,7 @@ from src.common.config import RESULTS_DIR
 
 LOCK_FILE = RESULTS_DIR / "fingerprints.csv"  # made before the final tests
 NEW_LOCK_FILE = RESULTS_DIR / "fingerprints-round-2.csv"  # made before the second round
+NEW_MODELS_LOCK_FILE = RESULTS_DIR / "fingerprints-new-models.csv"  # made before the new exam
 
 
 def fingerprint(folder: Path, names: Iterable[str]) -> str:
@@ -20,9 +21,11 @@ def fingerprint(folder: Path, names: Iterable[str]) -> str:
     return total.hexdigest()
 
 
-def require_unchanged(what: str, folder: Path, names: Iterable[str]) -> None:
+def require_unchanged(
+    what: str, folder: Path, names: Iterable[str], lock_file: Path | None = None
+) -> None:
     """Stop if these files are not the same as when the rules were written."""
-    with LOCK_FILE.open(encoding="utf-8", newline="") as file:
+    with (lock_file or LOCK_FILE).open(encoding="utf-8", newline="") as file:
         locked = {row["what"]: row["fingerprint"] for row in csv.DictReader(file)}
     if locked.get(what) != fingerprint(folder, names):
         raise ValueError(f"Changed since the rules were written: {what}")

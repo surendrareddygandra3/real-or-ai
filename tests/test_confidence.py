@@ -70,3 +70,11 @@ def test_the_best_copy_of_each_model_is_saved_with_its_temperature(honest, tmp_p
     rows = list(csv.DictReader((tmp_path / "results/confidence.csv").open()))
     assert [row["in_app"] for row in rows] == ["False", "True", "False", "True"]
     assert all(float(row["gap_after"]) < float(row["gap_before"]) for row in rows)
+
+
+def test_a_mixed_model_gets_its_score_from_the_damaged_images():
+    rows = [
+        {"label": label, "damaged": damaged, "mix": score}
+        for label, damaged, score in [("1", "1", "2"), ("0", "1", "-2"), ("1", "0", "-9")]
+    ]
+    assert correct_confidence.damaged_f1(rows, "mix") == 1.0

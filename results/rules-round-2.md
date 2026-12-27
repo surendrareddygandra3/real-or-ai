@@ -174,3 +174,14 @@ Each training on damaged images, before and after:
 - Qwen-Image and AI images like quick phone photos are still the weak points.
 - The new exam was not used. Every score is in `validation-scores-round-2-final.csv`, and every round is in `training-rounds-round-2-races-2-3.csv` and `training-rounds-round-2-second-trial.csv`.
 - **Next:** the new exam, once, for the old and the new app models.
+
+## Last details before the new exam
+
+Written on 27 December 2026, **before any model saw the new exam**. The rules above did not say these points exactly.
+
+- **Models:** the two old models in the app (training 43 of the first round) and the two new ones (training 44, 60% mix). The codes of the new ones are in `fingerprints-new-models.csv`. Model 1 is the best model in both rounds.
+- **What decides:** the F1 score on the 400 images as they are. This was also the real-life score of the first round. The compressed copies are reported next to it, but do not decide.
+- **Ranges:** photos of one photographer stay together, because they can be alike.
+- **"Not sure" rule:** the confidence of the new models was corrected with the validation images, as in the first round (`confidence-round-2.csv`). This never changes an answer.
+- **Rehearsal:** first the program runs with the first real-life set. The old models must give the scores that we know already. The scores of the new models there are a second use and decide nothing.
+- The exam runs on the laptop, because the first real-life test also ran there.

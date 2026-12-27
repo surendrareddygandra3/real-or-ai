@@ -49,6 +49,16 @@ They run only once, with the [rules](../results/rules.md). The program stops if 
 3. On the laptop, test the real-life set: `.venv\Scripts\python -m scripts.final_tests --sets real-life`
 4. Make the tables: `.venv\Scripts\python -m scripts.report_final_tests`
 
+## Run the new exam of the second round
+
+It runs only once, on the laptop, with the [rules](../results/rules-round-2.md). The program stops if a model or an image was changed.
+
+1. Make the mixes: `.venv\Scripts\python -m scripts.mix_models --before models/trained-20-rounds --after <new trainings> --output models/mixed-second-round --shares 60`
+2. Choose the two new app models with `scripts.correct_confidence`, saved in `models/second-round/`, and lock them: `.venv\Scripts\python -m scripts.new_exam --lock`
+3. Rehearse with the first real-life set: `.venv\Scripts\python -m scripts.new_exam --rehearse`
+4. Run the exam: `.venv\Scripts\python -m scripts.new_exam`
+5. Make the tables: `.venv\Scripts\python -m scripts.report_new_exam`
+
 ## Run the small trial
 
 The trial of Phase 2 used 500 images. The image package now holds all images, so its steps work only with the code of that time.
