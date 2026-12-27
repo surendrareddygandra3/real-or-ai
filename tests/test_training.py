@@ -96,6 +96,20 @@ def test_training_learns_and_saves_every_round(data, tiny, tmp_path):
     assert (tmp_path / "out/cnn.pt").exists()
 
 
+def test_old_and_new_images_get_their_own_score(data, tiny, tmp_path):
+    path = data / "images.csv"
+    with path.open(newline="") as file:
+        rows = list(csv.DictReader(file))
+    for number, row in enumerate(rows):
+        row["part"] = "old" if number % 4 < 2 else "new"
+    with path.open("w", newline="") as file:
+        writer = csv.DictWriter(file, rows[0])
+        writer.writeheader()
+        writer.writerows(rows)
+    best = engine.train(settings(epochs=1), data, tmp_path / "out")
+    assert {"f1_old", "f1_new", "damaged_f1_old", "damaged_f1_new"} <= set(best)
+
+
 def test_stopped_training_continues_with_the_same_result(data, tiny, tmp_path, monkeypatch):
     engine.train(settings(), data, tmp_path / "full")
 

@@ -64,6 +64,8 @@ class PreparedImages(Dataset):
             rows = random.Random(SEED).sample(rows, min(limit, len(rows)))
         self.items = [(row["file_name"], float(row["label"] == "ai")) for row in rows]
         self.counts = Counter(row["label"] for row in rows)
+        # In the second round, "old" or "new" tells which images were added later
+        self.parts = [row.get("part") or "" for row in rows]
         if len(self.counts) != 2:
             raise ValueError(f"'{split}' needs real and AI images, but has {dict(self.counts)}")
 

@@ -9,6 +9,7 @@ Kaggle notebooks for work that needs the free GPU. They call the code in `src/`,
 | `new_exam_images.ipynb` | Phase 5B | Makes the 100 AI images of the new exam |
 | `training_snapshots.ipynb` | Phase 5B | Makes 800 AI phone snapshots for training |
 | `train_models.ipynb` | Phase 4 | Trains both models with all images, one on each GPU |
+| `train_second_round.ipynb` | Phase 5B | Trains both models again, with the old and the new images |
 | `score_images.ipynb` | Phase 4 | Gives every validation image a score from every trained model |
 | `final_tests.ipynb` | Phase 5 | Runs the final tests, only once |
 
@@ -19,6 +20,13 @@ Kaggle notebooks for work that needs the free GPU. They call the code in `src/`,
 3. On Kaggle, create a notebook and import `train_models.ipynb`.
 4. Add the dataset as input, choose **GPU T4 x2**, turn the internet on, and press **Run All**.
 5. Download `trained-models.zip` from the output, and stop the session.
+
+## Train again with the new images
+
+1. On the laptop, run `.venv\Scripts\python -m scripts.pack_for_kaggle --new`.
+2. On Kaggle, make a new **private** dataset called `real-or-ai-new-images` from `new-training-images.zip`.
+3. Import `train_second_round.ipynb`, add both datasets as input, choose **GPU T4 x2**, and press **Run All**.
+4. Save the notebook with its output, download `trained-models.zip`, and stop the session.
 
 ## Correct the confidence
 

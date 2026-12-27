@@ -10,6 +10,7 @@ import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+import numpy as np
 import torch
 from sklearn.metrics import accuracy_score, f1_score
 from torch import nn
@@ -117,6 +118,9 @@ def train(settings: Settings, data: Path, output: Path, workers: int = 0) -> dic
             *(epoch, settings.epochs, row["train_loss"], row["loss"]),
             *(row["f1"] * 100, row["damaged_f1"] * 100, row["total_seconds"]),
         )
+        if "damaged_f1_new" in row:
+            old, new = row["damaged_f1_old"] * 100, row["damaged_f1_new"] * 100
+            logger.info("  damaged F1 | old images %.1f | new images %.1f", old, new)
         if best_round(history) == row:
             save_model(best_file, settings.model, model, {**row, "settings": asdict(settings)})
             logger.info("Best round so far. Saved %s", best_file.name)
@@ -170,7 +174,10 @@ def train_one_round(
 
 @torch.inference_mode()
 def evaluate(model: nn.Module, loader: DataLoader, device: str) -> dict[str, float]:
-    """Return the loss, accuracy and F1 score on images that the model did not learn from."""
+    """Return the loss, accuracy and F1 score on images that the model did not learn from.
+
+    When the images have parts (old and new), every part also gets its own F1 score.
+    """
     model.eval()
     scores, labels = [], []
     for images, batch_labels in loader:
@@ -180,11 +187,16 @@ def evaluate(model: nn.Module, loader: DataLoader, device: str) -> dict[str, flo
     all_scores, all_labels = torch.cat(scores), torch.cat(labels)
     answers = (all_scores > 0).int().numpy()  # above 0 means AI
     truth = all_labels.int().numpy()
-    return {
+    result = {
         "loss": nn.functional.binary_cross_entropy_with_logits(all_scores, all_labels).item(),
         "accuracy": float(accuracy_score(truth, answers)),
         "f1": float(f1_score(truth, answers, average="macro")),
     }
+    parts = np.array(loader.dataset.parts)
+    for name in sorted(set(parts) - {""}):
+        chosen = parts == name
+        result[f"f1_{name}"] = float(f1_score(truth[chosen], answers[chosen], average="macro"))
+    return result
 
 
 def best_round(history: list[dict]) -> dict:
