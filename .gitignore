@@ -29,8 +29,9 @@ data/descriptions.npz
 models/trial/
 models/trained*/
 
-# Logs and local databases
+# Logs, accounts of the app and local databases
 logs/
+storage/
 *.log
 *.db
 *.sqlite3

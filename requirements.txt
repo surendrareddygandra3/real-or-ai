@@ -16,6 +16,11 @@ fastapi==0.169.0
 uvicorn==0.58.0
 python-multipart==0.0.37
 
+# Accounts
+sqlalchemy==2.1.10
+argon2-cffi==25.1.0
+email-validator==2.4.0
+
 # Data and scores
 numpy==2.4.6
 pandas==3.1.2

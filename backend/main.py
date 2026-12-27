@@ -9,11 +9,13 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.responses import FileResponse
 
-from backend import important_areas, photo_check
-from src.common.config import LIGHT_MODELS_DIR
+from backend import accounts, important_areas, photo_check
+from backend.database import open_database
+from backend.safety import TryLimit, refuse_other_websites
+from src.common.config import DATABASE_FILE, LIGHT_MODELS_DIR
 from src.common.logger import get_logger, setup_logging
 from src.light.checker import LightModel, load_light_models
 
@@ -22,8 +24,10 @@ logger = get_logger("backend.main")
 TEST_PAGE = Path(__file__).parent / "static" / "test-page.html"
 
 
-def create_app(models: dict[str, LightModel] | None = None) -> FastAPI:
-    """Return the server. Tests can give their own models."""
+def create_app(
+    models: dict[str, LightModel] | None = None, database_file: Path = DATABASE_FILE
+) -> FastAPI:
+    """Return the server. Tests can give their own models and their own database."""
 
     @asynccontextmanager
     async def start_and_stop(app: FastAPI) -> AsyncIterator[None]:
@@ -31,13 +35,19 @@ def create_app(models: dict[str, LightModel] | None = None) -> FastAPI:
         app.state.models = models or load_light_models(
             LIGHT_MODELS_DIR, list(photo_check.MODEL_NAMES)
         )
+        app.state.database = open_database(database_file)
         logger.info("Ready with %d models", len(app.state.models))
         yield
+        app.state.database.kw["bind"].dispose()
         logger.info("Stopped")
 
     app = FastAPI(title="Real or AI", version="0.1.0", lifespan=start_and_stop)
-    app.include_router(photo_check.router)
-    app.include_router(important_areas.router)
+    app.state.tries = TryLimit()
+    app.middleware("http")(refuse_other_websites)
+    app.include_router(accounts.router)
+    # Only for users who are logged in
+    for part in (photo_check, important_areas):
+        app.include_router(part.router, dependencies=[Depends(accounts.get_login)])
 
     @app.get("/api/health", tags=["Server"], summary="Is the server ready?")
     def health() -> dict[str, str]:

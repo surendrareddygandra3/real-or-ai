@@ -4,10 +4,8 @@ import logging
 from io import BytesIO
 
 import pytest
-from fastapi.testclient import TestClient
 from PIL import Image
 
-from backend.main import create_app
 from backend.photo_check import MOST_MEGABYTES, NOT_A_PHOTO, TOO_BIG, TOO_SMALL
 from src.light.checker import to_answer
 
@@ -30,9 +28,8 @@ def models():
 
 
 @pytest.fixture
-def server(models):
-    with TestClient(create_app(models)) as client:
-        yield client
+def server(models, start_server):
+    return start_server(models, log_in=True)
 
 
 def photo(size=(400, 300), kind="JPEG", **details):
