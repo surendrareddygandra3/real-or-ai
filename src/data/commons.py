@@ -1,4 +1,4 @@
-"""Read links and details of phone photos from the Wikimedia Commons website."""
+"""Find and download phone photos from the Wikimedia Commons website."""
 
 import html
 import json
@@ -7,6 +7,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 from src.common.logger import get_logger
 
@@ -43,7 +44,12 @@ def ask(question: dict) -> dict:
         try:
             request = urllib.request.Request(address, headers=HEADERS)
             with urllib.request.urlopen(request, timeout=60) as answer:
-                return json.load(answer)
+                content = json.load(answer)
+            if "error" not in content:
+                return content
+            if attempt == TRIES:
+                raise RuntimeError(content["error"].get("info"))
+            wait = 30  # the search is often busy for a moment
         except urllib.error.HTTPError as error:
             if error.code not in (429, 503) or attempt == TRIES:
                 raise
@@ -52,9 +58,29 @@ def ask(question: dict) -> dict:
             if attempt == TRIES:
                 raise
             wait = 30
-        logger.info("[5B.2] The website asks us to wait %d seconds", wait)
+        logger.info("The website asks us to wait %d seconds", wait)
         time.sleep(wait)
     raise RuntimeError("No answer")
+
+
+def download(link: str, path: Path) -> None:
+    """Save one photo. When the website is busy, wait as long as it asks and try again."""
+    for attempt in range(1, TRIES + 1):
+        try:
+            request = urllib.request.Request(link, headers=HEADERS)
+            with urllib.request.urlopen(request, timeout=60) as answer:
+                content = answer.read()
+            # A new name first, so that a stopped download never leaves half a photo
+            unfinished = path.with_suffix(".part")
+            unfinished.write_bytes(content)
+            unfinished.replace(path)
+            return
+        except urllib.error.HTTPError as error:
+            if error.code not in (429, 503) or attempt == TRIES:
+                raise
+            wait = int(error.headers.get("Retry-After") or 10) + 1
+            logger.info("The website asks us to wait %d seconds", wait)
+            time.sleep(wait)
 
 
 def list_phones(smallest: int) -> dict[str, int]:
@@ -114,6 +140,19 @@ def read_group(name: str, start: str) -> list[dict[str, str]]:
     answer = ask(
         {"action": "query", "generator": "categorymembers", "gcmtitle": f"Category:{name}"}
         | {"gcmtype": "file", "gcmlimit": 50, "gcmsort": "timestamp", "gcmstart": start}
+        | {"prop": "imageinfo", "iiprop": "url|user|mime|size|extmetadata|commonmetadata"}
+        | {"iiurlwidth": WIDTH, "iiextmetadatafilter": "LicenseShortName|Artist"}
+    )
+    photos = (read_photo(page) for page in answer.get("query", {}).get("pages", []))
+    return [photo for photo in photos if photo]
+
+
+def search_photos(words: str, groups: list[str], start: int) -> list[dict[str, str]]:
+    """Return usable photos of these phones whose page has one of the words."""
+    names = "|".join(groups)
+    answer = ask(
+        {"action": "query", "generator": "search", "gsrnamespace": 6, "gsrlimit": 50}
+        | {"gsrsearch": f'incategory:"{names}" {words}', "gsroffset": start}
         | {"prop": "imageinfo", "iiprop": "url|user|mime|size|extmetadata|commonmetadata"}
         | {"iiurlwidth": WIDTH, "iiextmetadatafilter": "LicenseShortName|Artist"}
     )

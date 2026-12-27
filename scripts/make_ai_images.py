@@ -5,6 +5,7 @@ Run from the project folder: python -m scripts.make_ai_images --tool flux2-klein
 
 import argparse
 import gc
+import random
 import sys
 from pathlib import Path
 
@@ -126,7 +127,10 @@ def main() -> int:
         (number, folder / f"{file_name}.png", prompt)
         for number, (file_name, prompt) in enumerate(prompts.items())
         if number % options.parts == options.part and not (folder / f"{file_name}.png").exists()
-    ][: options.count]
+    ]
+    # In mixed order, so that every type is there when the time is over
+    todo.sort(key=lambda item: random.Random(item[0]).random())
+    todo = todo[: options.count]
     name, version, settings = TOOLS[options.tool]
     left_out = LEFT_OUT.get(options.tool, {})
     loader = OWN_CLASS.get(options.tool, DiffusionPipeline)

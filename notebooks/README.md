@@ -7,6 +7,7 @@ Kaggle notebooks for work that needs the free GPU. They call the code in `src/`,
 | `small_trial.ipynb` | Phase 2 | Trains both models for 3 rounds with 500 images |
 | `real_life_images.ipynb` | Phase 3 | Makes the 100 AI images of the real-life set |
 | `new_exam_images.ipynb` | Phase 5B | Makes the 100 AI images of the new exam |
+| `training_snapshots.ipynb` | Phase 5B | Makes 800 AI phone snapshots for training |
 | `train_models.ipynb` | Phase 4 | Trains both models with all images, one on each GPU |
 | `score_images.ipynb` | Phase 4 | Gives every validation image a score from every trained model |
 | `final_tests.ipynb` | Phase 5 | Runs the final tests, only once |

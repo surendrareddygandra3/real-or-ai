@@ -15,6 +15,7 @@ data/trial/
 # Private photos: never on GitHub
 data/real-life/
 data/new-exam/
+data/new-training/
 data/measurements.csv
 data/descriptions.npz
 !data/original/.gitkeep

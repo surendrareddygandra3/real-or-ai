@@ -1,0 +1,242 @@
+"""Write prompts for AI images that look like quick phone photos. Used only for training."""
+
+import random
+
+STARTS = [
+    "Phone photo of",
+    "Casual phone photo of",
+    "Quick phone snapshot of",
+    "Amateur phone picture of",
+    "Unedited smartphone photo of",
+    "Ordinary phone photo of",
+]
+# How the photo looks. The empty ones keep the prompt simple
+LOOKS = [
+    "",
+    "",
+    "slightly tilted",
+    "badly framed",
+    "with a bit of noise",
+    "taken in a hurry",
+    "a little out of focus",
+    "flat colours",
+    "no editing",
+    "taken from above",
+    "part of the subject is cut off",
+    "taken through a window",
+]
+DAY = ["daylight", "cloudy day", "late afternoon light", "harsh noon sun", "soft light", ""]
+NIGHT = [
+    "at night, very dark photo",
+    "late at night with one weak lamp",
+    "at night with phone flash",
+    "in a dark place, mostly black",
+    "after sunset, almost dark",
+    "at night with coloured lights far away",
+    "in the dark with strong noise",
+    "at night, lit only by a phone screen",
+]
+PEOPLE = [
+    "a young man",
+    "a young woman",
+    "an old man",
+    "an old woman",
+    "a middle-aged man with a beard",
+    "a middle-aged woman with glasses",
+    "a student with a backpack",
+    "a man in a checked shirt",
+    "a woman in a cotton saree",
+    "a man in a cap",
+    "a woman with curly hair",
+    "two friends",
+    "a couple",
+    "a group of colleagues",
+    "a family of four",
+]
+PEOPLE_PLACES = [
+    "taking a selfie in a kitchen",
+    "taking a mirror selfie in a hallway",
+    "sitting on a sofa at home",
+    "standing at a bus stop",
+    "eating at a small restaurant",
+    "waiting in a railway station",
+    "walking in a park",
+    "standing in front of a shop",
+    "sitting in a classroom",
+    "in a car, taking a selfie",
+    "at a family function in a hall",
+    "on a terrace with buildings behind",
+]
+# The same 10 types and order as in the real-life set, with the number of images
+SCENES = {
+    "Home and rooms": [
+        "a small kitchen with pans on the stove",
+        "a bedroom with clothes on a chair",
+        "a desk with a laptop and cables",
+        "a hallway with shoes on the floor",
+        "a bathroom sink with a mirror",
+        "a living room with a fan and a sofa",
+        "an open cupboard full of clothes",
+        "a balcony with drying clothes",
+        "a fridge door with magnets",
+        "a study table with notebooks",
+        "a store room with boxes",
+        "a window with curtains and a cooler",
+        "a carpet with toys on it",
+        "a kitchen shelf with steel containers",
+    ],
+    "Plain things": [
+        "a white wall with a small crack",
+        "a tiled floor",
+        "a blue sky with thin clouds",
+        "a cream wall with a power socket",
+        "a grey concrete surface",
+        "a wooden door",
+        "a sheet of paper on a table",
+        "a marble floor with a stain",
+        "a ceiling with a fan",
+        "a bed sheet with a simple pattern",
+        "a closed metal shutter",
+        "sand on a beach",
+        "a patch of grass",
+        "a red brick wall",
+        "a plastic table top",
+        "a road surface with small stones",
+    ],
+    "Streets and buildings": [
+        "a busy street with autos and bikes",
+        "a row of small shops",
+        "an apartment building with balconies",
+        "an empty side street",
+        "a temple beside a road",
+        "a college building with a gate",
+        "a bus stop with a few people",
+        "a road under repair",
+        "a market with umbrellas",
+        "a parking place with cars",
+        "a house with a small garden",
+        "a flyover with traffic below",
+        "a church on a corner",
+        "a village road with trees",
+        "an office building with glass windows",
+        "a railway platform",
+    ],
+    "Food": [
+        "a plate of rice and curry",
+        "a cup of tea on a saucer",
+        "a pizza in its box",
+        "dosa with chutney on a steel plate",
+        "a bowl of fruit salad",
+        "a burger and fries on paper",
+        "bananas and apples on a kitchen counter",
+        "a glass of juice with ice",
+        "a homemade cake on a plate",
+        "sweets in a cardboard box",
+        "a half-eaten sandwich",
+        "bread and eggs for breakfast",
+    ],
+    "Pets, plants and nature": [
+        "a street dog sleeping on the pavement",
+        "a cat on a window sill",
+        "a potted plant on a balcony",
+        "a river with trees on both sides",
+        "a cow standing beside a road",
+        "a garden with red flowers",
+        "a hill with green trees",
+        "a parrot in a cage",
+        "a coconut tree against the sky",
+        "a pond with lotus leaves",
+        "a rabbit in a box",
+        "a field after the harvest",
+    ],
+    "People and selfies": [f"{who} {place}" for who in PEOPLE for place in PEOPLE_PLACES],
+    "Objects": [
+        "a pair of old sports shoes",
+        "a wrist watch on a table",
+        "a set of keys",
+        "a screwdriver and some screws",
+        "a water bottle on a desk",
+        "a broken phone screen",
+        "a school bag on the floor",
+        "a pressure cooker",
+        "a pile of coins",
+        "a pair of glasses on a book",
+        "a table fan",
+        "a plastic toy car",
+    ],
+    "Dark photos": [
+        "an empty street with one lamp",
+        "a living room with the television on",
+        "a parked motorbike",
+        "a temple with small lights",
+        "a road seen from a moving car",
+        "a food stall with a bulb",
+        "a building with a few lit windows",
+        "a bedroom with a bed lamp",
+        "the moon behind some clouds",
+        "a dog beside a wall",
+        "a group of friends around a fire",
+        "a staircase",
+        "a concert seen from the back of the crowd",
+        "a corridor in a hostel",
+        "a city seen from a terrace",
+        "a table with a birthday cake and candles",
+        "a tree in a garden",
+        "a man smiling at the camera",
+        "a woman taking a selfie",
+        "a kitchen with only the fridge light",
+        "a festival street with hanging lights",
+        "a bus interior",
+        "a car park",
+        "a beach with small waves",
+        "two friends taking a selfie",
+        "a railway platform with a waiting train",
+        "a cat with shining eyes",
+        "a shop with its shutter half closed",
+        "a computer screen and a keyboard",
+        "an old man sitting at a tea stall",
+    ],
+    "Blurry photos": [
+        "a running dog",
+        "children playing cricket, seen from far away",
+        "a passing train",
+        "a cup on a table",
+        "a hand holding a leaf",
+        "a crowd in a market",
+        "a bird flying away",
+        "a cyclist on a road",
+        "a page of handwriting",
+        "a friend turning the head",
+    ],
+    "Other photos": [
+        "a scooter with a helmet on the seat",
+        "a school sports event",
+        "a direction sign at a crossing",
+        "a wedding stage with flowers",
+        "a white car in front of a gate",
+        "a stage with a microphone",
+        "a truck with painted words",
+        "a notice board with papers",
+        "a boat at a small harbour",
+        "a crane at a building site",
+    ],
+}
+COUNTS = [70, 80, 80, 60, 60, 80, 50, 260, 30, 30]
+BLUR = ["motion blur", "blurry because of a shaky hand", "out of focus", "blurry, moved camera"]
+
+
+def write_prompts(chooser: random.Random) -> dict[str, list[str]]:
+    """Return different prompts for each type. Every scene is used about equally often."""
+    prompts: dict[str, list[str]] = {}
+    for (name, scenes), count in zip(SCENES.items(), COUNTS, strict=True):
+        lights = NIGHT if name == "Dark photos" else BLUR if name == "Blurry photos" else DAY
+        order = chooser.sample(scenes, len(scenes))
+        lines: list[str] = []
+        while len(lines) < count:
+            scene = order[len(lines) % len(order)]
+            details = [scene, chooser.choice(lights), chooser.choice(LOOKS)]
+            line = f"{chooser.choice(STARTS)} {', '.join(part for part in details if part)}"
+            if line not in lines:
+                lines.append(line)
+        prompts[name] = chooser.sample(lines, count)
+    return prompts

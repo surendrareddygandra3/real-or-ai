@@ -7,36 +7,15 @@ Run from the project folder: python -m scripts.get_phone_photos
 import csv
 import sys
 import time
-import urllib.error
-import urllib.request
-from pathlib import Path
 
 from src.common.config import PHONE_PHOTOS_FILE, REAL_LIFE_DIR
 from src.common.logger import get_logger, setup_logging
+from src.data.commons import PAUSE, download
 from src.data.real_life import read_fingerprint
 
 logger = get_logger("scripts.get_phone_photos")
 
-HEADERS = {"User-Agent": "photo-dataset-study/1.0"}
-PAUSE = 5  # seconds between photos, because the website asks programs to go slowly
-TRIES = 4
 MAX_BYTES = 300_000_000
-
-
-def download(link: str, path: Path) -> None:
-    """Save one photo. When the website is busy, wait as long as it asks and try again."""
-    for attempt in range(1, TRIES + 1):
-        try:
-            request = urllib.request.Request(link, headers=HEADERS)
-            with urllib.request.urlopen(request, timeout=60) as answer:
-                path.write_bytes(answer.read())
-            return
-        except urllib.error.HTTPError as error:
-            if error.code != 429 or attempt == TRIES:
-                raise
-            wait = int(error.headers.get("Retry-After") or 10) + 1
-            logger.info("[3.7] The website asks us to wait %d seconds", wait)
-            time.sleep(wait)
 
 
 def main() -> int:
