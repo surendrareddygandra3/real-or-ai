@@ -147,14 +147,26 @@ def read_group(name: str, start: str) -> list[dict[str, str]]:
     return [photo for photo in photos if photo]
 
 
-def search_photos(words: str, groups: list[str], start: int) -> list[dict[str, str]]:
-    """Return usable photos of these phones whose page has one of the words."""
-    names = "|".join(groups)
+def search_photos(word: str, brand: str, start: int) -> list[dict[str, str]] | None:
+    """Return usable photos of one phone brand whose page has this word. None: no more pages."""
     answer = ask(
         {"action": "query", "generator": "search", "gsrnamespace": 6, "gsrlimit": 50}
-        | {"gsrsearch": f'incategory:"{names}" {words}', "gsroffset": start}
-        | {"prop": "imageinfo", "iiprop": "url|user|mime|size|extmetadata|commonmetadata"}
+        | {"gsrsearch": f'{word} "Taken with" {brand} filemime:image/jpeg', "gsroffset": start}
+        | {"prop": "imageinfo|categories", "cllimit": 500}
+        | {"iiprop": "url|user|mime|size|extmetadata|commonmetadata"}
         | {"iiurlwidth": WIDTH, "iiextmetadatafilter": "LicenseShortName|Artist"}
     )
-    photos = (read_photo(page) for page in answer.get("query", {}).get("pages", []))
+    pages = answer.get("query", {}).get("pages", [])
+    if not pages:
+        return None
+    photos = (read_photo(page) for page in pages if is_from_phone(page))
     return [photo for photo in photos if photo]
+
+
+def is_from_phone(page: dict) -> bool:
+    """Tell if one of the groups of a photo is a phone."""
+    groups = [group["title"].removeprefix("Category:") for group in page.get("categories", [])]
+    return any(
+        name.startswith("Taken with ") and PHONES.search(name) and not NOT_PHONES.search(name)
+        for name in groups
+    )

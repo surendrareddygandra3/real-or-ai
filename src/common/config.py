@@ -19,6 +19,7 @@ NEW_TRAINING_DIR = DATA_DIR / "new-training"  # images added in the second round
 PHONE_PHOTOS_FILE = DATA_DIR / "phone_photos.csv"  # where each phone photo came from
 PHONE_LIST_FILE = DATA_DIR / "phone_list.csv"  # links of phone photos for the second round
 NEW_EXAM_FILE = DATA_DIR / "new_exam_photos.csv"  # where its phone photos came from
+NEW_TRAINING_FILE = DATA_DIR / "new_training_images.csv"  # the new training images
 UPLOAD_DIR = DATA_DIR / "upload"  # zip files for Kaggle
 DOWNLOAD_DIR = DATA_DIR / "download"  # collection files, removed after use
 MODELS_DIR = PROJECT_ROOT / "models"

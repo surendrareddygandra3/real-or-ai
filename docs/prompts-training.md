@@ -1,6 +1,6 @@
 # Prompts for the training images of the second round
 
-Z-Image-Turbo and FLUX.2 klein make 400 images each from these 800 prompts, taking turns. The images are used only for training and validation. None of the prompts is used in an exam. The list is written by `python -m scripts.write_snapshot_prompts`.
+FLUX.2 klein makes images from 7 of every 10 prompts, and Z-Image-Turbo from the other 3. The images are used only for training and validation. None of the prompts is used in an exam. The list is written by `python -m scripts.write_snapshot_prompts`.
 
 ### Home and rooms
 1. Quick phone snapshot of a store room with boxes, cloudy day, slightly tilted

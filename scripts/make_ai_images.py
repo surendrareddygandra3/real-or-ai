@@ -115,8 +115,11 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--prompts", default="real-life-set.md", help="guide in docs with prompts")
     parser.add_argument("--count", type=int, help="make only the first images, for a trial")
-    parser.add_argument("--part", type=int, default=0, help="which part of the prompts, from 0")
+    parser.add_argument(
+        "--part", type=int, nargs="+", default=[0], help="parts of the prompts, from 0"
+    )
     parser.add_argument("--parts", type=int, default=1, help="split the prompts for more GPUs")
+    parser.add_argument("--size", type=int, default=SIZE, help="width and height in pixels")
     options = parser.parse_args()
     setup_logging("make_ai_images")
 
@@ -126,7 +129,7 @@ def main() -> int:
     todo = [
         (number, folder / f"{file_name}.png", prompt)
         for number, (file_name, prompt) in enumerate(prompts.items())
-        if number % options.parts == options.part and not (folder / f"{file_name}.png").exists()
+        if number % options.parts in options.part and not (folder / f"{file_name}.png").exists()
     ]
     # In mixed order, so that every type is there when the time is over
     todo.sort(key=lambda item: random.Random(item[0]).random())
@@ -172,8 +175,8 @@ def main() -> int:
         start = torch.Generator("cpu").manual_seed(SEED + number)
         result = pipeline(
             prompt_embeds=[prompt] if options.tool in BIG else prompt,
-            height=SIZE,
-            width=SIZE,
+            height=options.size,
+            width=options.size,
             generator=start,
             output_type="latent",
             **settings,

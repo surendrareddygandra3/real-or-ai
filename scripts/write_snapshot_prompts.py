@@ -17,7 +17,7 @@ FILE = PROJECT_ROOT / "docs" / "prompts-training.md"
 EXAMS = ["prompts-new-exam.md", "real-life-set.md"]  # their prompts are never used for training
 START = """# Prompts for the training images of the second round
 
-Z-Image-Turbo and FLUX.2 klein make 400 images each from these 800 prompts, taking turns. \
+FLUX.2 klein makes images from 7 of every 10 prompts, and Z-Image-Turbo from the other 3. \
 The images are used only for training and validation. None of the prompts is used in an exam. \
 The list is written by `python -m scripts.write_snapshot_prompts`.
 """

@@ -1,6 +1,6 @@
 """Download ready-made AI images for training: Z-Image-Turbo, FLUX.2 klein and Qwen-Image 2.1.
 
-Drawings are left out with rules, not with our models. Qwen images are read one by one out of
+Descriptions of drawings and posters are skipped. Qwen images are read one by one out of
 big files, so that only about 0.9 GB is downloaded instead of 33 GB.
 Run from the project folder: python -m scripts.get_ready_training_images
 """
@@ -12,9 +12,8 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
 from huggingface_hub import HfFileSystem
-from PIL import Image
 
-from scripts.get_ready_images import DRAWING_LIMIT, NOT_PHOTOS, find_drawings
+from scripts.get_ready_images import NOT_PHOTOS
 from src.common.config import NEW_TRAINING_DIR, SEED
 from src.common.logger import get_logger, setup_logging
 
@@ -27,10 +26,9 @@ QWEN = (
     "/data"
 )
 QWEN_SIZES = ["1024x1024", "768x1344", "1344x768"]
-CANDIDATES = {"z-image-turbo": 800, "flux2-klein": 800, "qwen-image-2.1": 490}
+CANDIDATES = {"z-image-turbo": 800, "flux2-klein": 1150, "qwen-image-2.1": 490}
 READERS = 6  # downloads at the same time
 READY_DIR = NEW_TRAINING_DIR / "ai-ready"
-DRAWINGS_FILE = READY_DIR / "drawings.json"  # images that look like drawings
 
 # A file name for us, and the place to read: path, first byte, last byte
 Place = tuple[str, str, int | None, int | None]
@@ -88,28 +86,11 @@ def get_all(tool: str, list_images: Callable[[HfFileSystem], list[Place]]) -> No
 
 
 def main() -> int:
-    """Download the pictures of all tools and note which ones look like drawings."""
+    """Download the pictures of all tools."""
     setup_logging("get_ready_training_images")
     lists = {"z-image-turbo": list_zimage, "flux2-klein": list_flux, "qwen-image-2.1": list_qwen}
     for tool, list_images in lists.items():
         get_all(tool, list_images)
-    paths = sorted(path for tool in lists for path in (READY_DIR / tool).iterdir())
-    drawings = []
-    for start in range(0, len(paths), 200):  # in parts, to save memory
-        part = paths[start : start + 200]
-        images = []
-        for path in part:
-            with Image.open(path) as image:
-                small = image.convert("RGB")
-            small.thumbnail((512, 512))
-            images.append(small)
-        drawings += [
-            path.relative_to(READY_DIR).as_posix()
-            for path, score in zip(part, find_drawings(images), strict=True)
-            if score >= DRAWING_LIMIT
-        ]
-    DRAWINGS_FILE.write_text(json.dumps(drawings, indent=1), encoding="utf-8")
-    logger.info("[5B.3] %d of %d images look like drawings", len(drawings), len(paths))
     return 0
 
 
