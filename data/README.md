@@ -7,6 +7,8 @@
 | `sources.csv` | One row per image: `file_name`, `label` (`real` or `ai`), `source_or_tool`, `link`, `licence` |
 | `left_out.csv` | Images that are not used, each with its reason |
 | `trial/` | The 500 images of the small trial (Phase 2) |
+| `new-training/` | The new training images of the second round |
+| `new_training_images.csv` | One row per new training image |
 
 Images are not on GitHub because they are too big. Only the two lists, `sources.csv` and `left_out.csv`, are.
 
@@ -138,3 +140,33 @@ A simple program gets only numbers about each image, not the picture, and guesse
 - **Fine detail does help to guess.** The real photos of COCO and ImageNet were enlarged before we got them, so their finest details are weaker. AI tools also leave real traces there, and this test cannot separate the two.
 - That is why every training image gets random damage (`src/data/damage.py`). It takes away a large part of this clue. [Which picture size is best?](../docs/picture-size.md) has the details.
 - A trained model must score far above these numbers, also on damaged images.
+
+## New training images of the second round
+
+The models of the first round failed on many phone photos and on images from very new AI tools. So we collected 4,529 more images. They are in their own folder, `new-training/`, and the images of the first round stay as they are. `new_training_images.csv` lists every image with its source, photographer, licence and part.
+
+| Images | Training | Validation | Source |
+|---|---|---|---|
+| Real phone photos, 2020 to 2026, from 947 photographers | 2,040 | 360 | Wikimedia Commons, free licences |
+| AI images like quick phone photos (FLUX.2 klein and Z-Image-Turbo) | 372 | 67 | Made by us from these [prompts](../docs/prompts-training.md) |
+| FLUX.2 klein | 799 | 141 | [Ready-made collection](https://huggingface.co/datasets/agentlans/FLUX.2-klein-4B-stock-photos), CC0 |
+| Qwen-Image 2.1 | 382 | 68 | [Ready-made collection](https://huggingface.co/datasets/webshart/qwen-image-2.1-generated-images), Qwen research licence |
+| Z-Image-Turbo | 255 | 45 | [Ready-made collection](https://huggingface.co/datasets/lrzjason/ZImageTurboGen), Apache 2.0 |
+| **Total** | **3,848** | **681** | |
+
+- No photographer of the new exam is in these images, and no photographer is in both training and validation.
+- Pictures that look the same as a picture of the first round, of an exam or of this set were left out. So were scans, documents and drawings.
+- We made 500 AI images like phone photos and looked at all of them. 60 were left out, because the AI tool drew a phone frame, camera buttons or a border around the picture, or made a drawing. A model could learn "a phone frame means AI".
+- Images of people from the ready-made collections are limited, so that the models do not learn "a new photo of a person is AI".
+- **Two numbers are lower than planned.** We wanted at least 300 dark and 300 plain phone photos and found 282 and 238. We wanted 800 own AI images and use 439, because making them took longer than expected.
+
+Run these in this order:
+
+```powershell
+.venv\Scripts\python -m scripts.list_dark_photos
+.venv\Scripts\python -m scripts.get_training_photos
+.venv\Scripts\python -m scripts.get_ready_training_images
+.venv\Scripts\python -m scripts.prepare_new_training
+```
+
+The own AI images are made on Kaggle with `notebooks/training_snapshots.ipynb` and go into `new-training/snapshots/`.
