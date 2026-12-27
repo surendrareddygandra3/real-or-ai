@@ -1,15 +1,16 @@
-"""Make the AI images of the real-life set with one free AI tool. Needs a GPU, so run it on Kaggle.
+"""Make AI images like phone photos with one free AI tool. Needs a GPU, so run it on Kaggle.
 
 Run from the project folder: python -m scripts.make_ai_images --tool flux2-klein --output images
 """
 
 import argparse
 import gc
+import random
 import sys
 from pathlib import Path
 
 import torch
-from diffusers import DiffusionPipeline
+from diffusers import DiffusionPipeline, ErnieImagePipeline, PipelineQuantizationConfig
 from PIL import Image, ImageStat
 from torch.nn import functional
 
@@ -31,17 +32,33 @@ TOOLS = {
         "e7b7dc27f91deacad38e78976d1f2b499d76a294",
         {"num_inference_steps": 4, "guidance_scale": 1.0},
     ),
+    # Only for the exam of the second round, never for training
+    "ernie-image-turbo": (
+        "baidu/ERNIE-Image-Turbo",
+        "bc68c81e2a1730a394d5fc9fae70713dee940140",
+        {"num_inference_steps": 8, "guidance_scale": 1.0},
+    ),
 }
+# Tools that are too big for one Kaggle GPU. Their image part is loaded with 4-bit numbers,
+# because 8-bit numbers are much slower on this GPU
+BIG = ["ernie-image-turbo"]
+# ERNIE has a part that rewrites prompts. It is left out, so that the prompts stay simple
+LEFT_OUT = {"ernie-image-turbo": {"pe": None, "pe_tokenizer": None}}
+# Only its own class can leave parts out. The general class would load them anyway
+OWN_CLASS = {"ernie-image-turbo": ErnieImagePipeline}
 SIZE = 1024
 
 
-def read_with_tool(name: str, version: str, prompts: list[str]) -> list:
+def read_with_tool(loader: type, name: str, version: str, prompts: list, left_out: dict) -> list:
     """Turn the prompts into numbers with the text part of the tool."""
-    pipeline = DiffusionPipeline.from_pretrained(
-        name, revision=version, torch_dtype=torch.bfloat16, transformer=None, vae=None
+    pipeline = loader.from_pretrained(
+        name, revision=version, torch_dtype=torch.bfloat16, transformer=None, vae=None, **left_out
     ).to("cuda")
     with torch.inference_mode():
-        return [pipeline.encode_prompt(prompt, device="cuda")[0] for prompt in prompts]
+        numbers = [pipeline.encode_prompt(prompt, device="cuda")[0] for prompt in prompts]
+    # Some tools keep their text part in memory. This removes its weights for sure
+    pipeline.text_encoder.to("meta")
+    return numbers
 
 
 def use_fast_numbers() -> None:
@@ -69,6 +86,17 @@ def use_fast_numbers() -> None:
     functional.linear = fast_linear
 
 
+def undo_ernie_form(raw: torch.Tensor, decoder: torch.nn.Module) -> torch.Tensor:
+    """Bring raw ERNIE images back to the form that the decoder needs."""
+    raw = raw.float()
+    numbers = decoder.bn
+    raw = raw * torch.sqrt(numbers.running_var.view(1, -1, 1, 1).to(raw) + 1e-5)
+    raw = raw + numbers.running_mean.view(1, -1, 1, 1).to(raw)
+    count, channels, height, width = raw.shape
+    raw = raw.reshape(count, channels // 4, 2, 2, height, width).permute(0, 1, 4, 2, 5, 3)
+    return raw.reshape(count, channels // 4, height * 2, width * 2)
+
+
 def is_empty(image: Image.Image) -> bool:
     """Tell if an image has only one colour, such as black. Then the calculation failed."""
     return max(ImageStat.Stat(image).stddev) < 2
@@ -85,40 +113,70 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tool", choices=TOOLS, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--prompts", default="real-life-set.md", help="guide in docs with prompts")
     parser.add_argument("--count", type=int, help="make only the first images, for a trial")
+    parser.add_argument(
+        "--part", type=int, nargs="+", default=[0], help="parts of the prompts, from 0"
+    )
+    parser.add_argument("--parts", type=int, default=1, help="split the prompts for more GPUs")
+    parser.add_argument("--size", type=int, default=SIZE, help="width and height in pixels")
     options = parser.parse_args()
     setup_logging("make_ai_images")
 
-    prompts = read_prompts(PROJECT_ROOT / "docs" / "real-life-set.md")
+    prompts = read_prompts(PROJECT_ROOT / "docs" / options.prompts)
     folder = options.output / options.tool
     folder.mkdir(parents=True, exist_ok=True)
     todo = [
         (number, folder / f"{file_name}.png", prompt)
         for number, (file_name, prompt) in enumerate(prompts.items())
-        if not (folder / f"{file_name}.png").exists()
-    ][: options.count]
+        if number % options.parts in options.part and not (folder / f"{file_name}.png").exists()
+    ]
+    # In mixed order, so that every type is there when the time is over
+    todo.sort(key=lambda item: random.Random(item[0]).random())
+    todo = todo[: options.count]
     name, version, settings = TOOLS[options.tool]
+    left_out = LEFT_OUT.get(options.tool, {})
+    loader = OWN_CLASS.get(options.tool, DiffusionPipeline)
 
     # The whole tool does not fit on the GPU, so its three parts work one after the other.
     # Part 1 reads all prompts
     logger.info("[3.7] %s | reading %d prompts", options.tool, len(todo))
     use_fast_numbers()
-    numbers = read_with_tool(name, version, [prompt for _, _, prompt in todo])
+    numbers = read_with_tool(loader, name, version, [prompt for _, _, prompt in todo], left_out)
     empty_gpu()
+    left = torch.cuda.memory_allocated() / 1e9
+    logger.info("[3.7] %s | %.1f GB still used after reading", options.tool, left)
 
     # Part 2 makes all images in a small raw form
     logger.info("[3.7] %s | loading the image part", options.tool)
-    pipeline = DiffusionPipeline.from_pretrained(
-        name, revision=version, torch_dtype=torch.bfloat16, text_encoder=None, tokenizer=None
+    small_numbers = PipelineQuantizationConfig(
+        quant_backend="bitsandbytes_4bit",
+        quant_kwargs={
+            "load_in_4bit": True,
+            "bnb_4bit_quant_type": "nf4",
+            "bnb_4bit_compute_dtype": torch.bfloat16,
+        },
+        components_to_quantize=["transformer"],
+    )
+    pipeline = loader.from_pretrained(
+        name,
+        revision=version,
+        torch_dtype=torch.bfloat16,
+        text_encoder=None,
+        tokenizer=None,
+        quantization_config=small_numbers if options.tool in BIG else None,
+        **left_out,
     ).to("cuda")
     pipeline.set_progress_bar_config(disable=True)
+    used = torch.cuda.memory_allocated() / 1e9
+    logger.info("[3.7] %s | the image part uses %.1f GB", options.tool, used)
     raw_images = []
     for (number, _, _), prompt in zip(todo, numbers, strict=True):
         start = torch.Generator("cpu").manual_seed(SEED + number)
         result = pipeline(
-            prompt_embeds=prompt,
-            height=SIZE,
-            width=SIZE,
+            prompt_embeds=[prompt] if options.tool in BIG else prompt,
+            height=options.size,
+            width=options.size,
             generator=start,
             output_type="latent",
             **settings,
@@ -134,6 +192,8 @@ def main() -> int:
     for (_, path, _), raw in zip(todo, raw_images, strict=True):
         if options.tool == "z-image-turbo":  # FLUX.2 klein does this step itself
             raw = raw / decoder.config.scaling_factor + decoder.config.shift_factor
+        elif options.tool == "ernie-image-turbo":
+            raw = undo_ernie_form(raw, decoder)
         with torch.inference_mode():
             image = processor.postprocess(decoder.decode(raw.float()).sample)[0]
         if is_empty(image):

@@ -7,7 +7,13 @@ Run from the project folder: python -m scripts.lock_final_tests
 import csv
 import sys
 
-from src.common.config import MODELS_DIR, PREPARED_DIR, PREPARED_FILE, REAL_LIFE_DIR
+from src.common.config import (
+    MODELS_DIR,
+    OLD_MODELS_DIR,
+    PREPARED_DIR,
+    PREPARED_FILE,
+    REAL_LIFE_DIR,
+)
 from src.common.logger import get_logger, setup_logging
 from src.data.real_life import list_files
 from src.evaluation.fingerprint import LOCK_FILE, fingerprint
@@ -20,9 +26,11 @@ TRAININGS = MODELS_DIR / "trained-20-rounds"
 def make_fingerprints() -> list[dict[str, str]]:
     """Return one row for every model and every group of test images."""
     groups = {}
-    for path in [*MODELS_DIR.glob("*.pt"), *sorted(TRAININGS.glob("*/*.pt"))]:
-        name = path.relative_to(MODELS_DIR).as_posix()
-        groups[f"model {name}"] = (MODELS_DIR, [name])
+    # The final tests of the first round used the app models of that time
+    for folder, pattern in ((OLD_MODELS_DIR, "*.pt"), (MODELS_DIR, f"{TRAININGS.name}/*/*.pt")):
+        for path in sorted(folder.glob(pattern)):
+            name = path.relative_to(folder).as_posix()
+            groups[f"model {name}"] = (folder, [name])
     with PREPARED_FILE.open(encoding="utf-8", newline="") as file:
         images = list(csv.DictReader(file))
     for split in ("test", "hidden"):

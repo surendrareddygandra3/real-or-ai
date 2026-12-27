@@ -40,7 +40,7 @@ def read_prompts(path: Path) -> dict[str, str]:
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("### "):
             folder = next(types)
-        elif match := re.match(r"(\d)\. (.+)", line):
+        elif match := re.match(r"(\d+)\. (.+)", line):
             prompts[f"{folder}-{match[1]}"] = match[2]
     return prompts
 

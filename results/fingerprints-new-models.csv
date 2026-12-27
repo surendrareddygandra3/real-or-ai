@@ -1,0 +1,3 @@
+what,files,fingerprint
+model new cnn.pt,1,4ae4c6eb69559be23ffde9cddfaaa158c2b907f5170c8cfe8bec38544e62b409
+model new hybrid.pt,1,9375bee63e703fdea316d36e71c46c125c07d2a36698fe94aa8a75a001ea0b05

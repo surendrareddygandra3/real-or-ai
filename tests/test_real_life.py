@@ -44,6 +44,14 @@ def test_making_folders_again_keeps_the_files(tmp_path):
     assert [path.name for path in list_files(tmp_path)] == ["a.jpg"]
 
 
+def test_new_exam_has_a_hundred_other_prompts():
+    first = read_prompts(PROJECT_ROOT / "docs" / "real-life-set.md")
+    second = read_prompts(PROJECT_ROOT / "docs" / "prompts-new-exam.md")
+    assert len(second) == len(set(second.values())) == 100
+    assert "10-random-10" in second
+    assert not set(first.values()) & set(second.values())
+
+
 def test_guide_has_five_prompts_for_each_type():
     prompts = read_prompts(PROJECT_ROOT / "docs" / "real-life-set.md")
     assert len(prompts) == len(set(prompts.values())) == 50

@@ -10,6 +10,7 @@ import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+import numpy as np
 import torch
 from sklearn.metrics import accuracy_score, f1_score
 from torch import nn
@@ -39,6 +40,7 @@ class Settings:
     patience: int | None = None
     seed: int = SEED
     pretrained: bool = True
+    start_from: str | None = None  # a trained model file. None = start with the pretrained CNN
     limit: int | None = None  # use only some images, for a quick test
 
 
@@ -75,7 +77,7 @@ def train(settings: Settings, data: Path, output: Path, workers: int = 0) -> dic
         raise ValueError("The batch size is bigger than the number of training images")
 
     torch.manual_seed(settings.seed)
-    model = create_model(settings.model, settings.pretrained).to(device)
+    model = _first_model(settings).to(device)
     optimizer = torch.optim.AdamW(_learning_rates(model, settings))
     total_steps = settings.epochs * len(train_loader)
     schedule = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda s: _rate_at(s, total_steps))
@@ -117,6 +119,9 @@ def train(settings: Settings, data: Path, output: Path, workers: int = 0) -> dic
             *(epoch, settings.epochs, row["train_loss"], row["loss"]),
             *(row["f1"] * 100, row["damaged_f1"] * 100, row["total_seconds"]),
         )
+        if "damaged_f1_new" in row:
+            old, new = row["damaged_f1_old"] * 100, row["damaged_f1_new"] * 100
+            logger.info("  damaged F1 | old images %.1f | new images %.1f", old, new)
         if best_round(history) == row:
             save_model(best_file, settings.model, model, {**row, "settings": asdict(settings)})
             logger.info("Best round so far. Saved %s", best_file.name)
@@ -170,7 +175,10 @@ def train_one_round(
 
 @torch.inference_mode()
 def evaluate(model: nn.Module, loader: DataLoader, device: str) -> dict[str, float]:
-    """Return the loss, accuracy and F1 score on images that the model did not learn from."""
+    """Return the loss, accuracy and F1 score on images that the model did not learn from.
+
+    When the images have parts (old and new), every part also gets its own F1 score.
+    """
     model.eval()
     scores, labels = [], []
     for images, batch_labels in loader:
@@ -180,11 +188,16 @@ def evaluate(model: nn.Module, loader: DataLoader, device: str) -> dict[str, flo
     all_scores, all_labels = torch.cat(scores), torch.cat(labels)
     answers = (all_scores > 0).int().numpy()  # above 0 means AI
     truth = all_labels.int().numpy()
-    return {
+    result = {
         "loss": nn.functional.binary_cross_entropy_with_logits(all_scores, all_labels).item(),
         "accuracy": float(accuracy_score(truth, answers)),
         "f1": float(f1_score(truth, answers, average="macro")),
     }
+    parts = np.array(loader.dataset.parts)
+    for name in sorted(set(parts) - {""}):
+        chosen = parts == name
+        result[f"f1_{name}"] = float(f1_score(truth[chosen], answers[chosen], average="macro"))
+    return result
 
 
 def best_round(history: list[dict]) -> dict:
@@ -197,6 +210,19 @@ def best_round(history: list[dict]) -> dict:
 
 def _summary(name: str, best: dict) -> tuple[str, int, float]:
     return name, best["epoch"], best["damaged_f1"] * 100
+
+
+def _first_model(settings: Settings) -> nn.Module:
+    """Return the model as it is before the first round."""
+    if settings.start_from is None:
+        return create_model(settings.model, settings.pretrained)
+    saved = torch.load(settings.start_from, map_location="cpu", weights_only=True)
+    if saved["name"] != settings.model:
+        raise ValueError(f"{settings.start_from} is a '{saved['name']}', not '{settings.model}'")
+    model = create_model(settings.model, pretrained=False)
+    model.load_state_dict(saved["weights"])
+    logger.info("Starting from the trained model %s", settings.start_from)
+    return model
 
 
 def _learning_rates(model: nn.Module, settings: Settings) -> list[dict]:
