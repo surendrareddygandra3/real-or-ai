@@ -41,6 +41,8 @@ MEASURED_FILE = NEW_TRAINING_DIR / "measured.json"
 PREPARED = NEW_TRAINING_DIR / "prepared"
 PHONE = "Phone photo"
 PHOTOS = 2400
+NIGHT = 70  # average brightness of a normal night photo, or less (0 to 255)
+DRAWING_LIMIT = 0.5  # chance of being a drawing, for ready-made AI images
 LEAST = {"08-dark": 400, "02-plain": 400}  # rare types that are taken first
 # Folder, name of the tool, images, most images of people, link, licence
 COLLECTIONS = [
@@ -48,23 +50,23 @@ COLLECTIONS = [
         "ai-ready/z-image-turbo",
         "Z-Image-Turbo",
         300,
-        60,
+        30,
         "https://huggingface.co/datasets/lrzjason/ZImageTurboGen",
         "Apache 2.0",
     ),
     (
         "ai-ready/flux2-klein",
         "FLUX.2 klein",
-        900,
-        None,
+        950,
+        190,
         "https://huggingface.co/datasets/agentlans/FLUX.2-klein-4B-stock-photos",
         "CC0",
     ),
     (
         "ai-ready/qwen-image-2.1",
         "Qwen-Image 2.1",
-        400,
-        None,
+        450,
+        50,
         "https://huggingface.co/datasets/webshart/qwen-image-2.1-generated-images",
         "Qwen research",
     ),
@@ -87,8 +89,36 @@ COLLECTIONS = [
 ]
 COLUMNS = ["file_name", "label", "source_or_tool", "group", "split"]
 MORE_COLUMNS = ["type", "link", "photographer", "licence", "phone", "year"]
-# Left out after looking at the images, each with a reason
-LEFT_OUT: dict[str, str] = {}
+# Snapshots left out after looking at them. A phone frame, camera buttons or a border
+# around the picture would teach the models a wrong sign of AI.
+WITH_FRAME = """
+z-image-turbo-01-home-10 z-image-turbo-01-home-39 z-image-turbo-01-home-60
+z-image-turbo-01-home-68 z-image-turbo-01-home-8 z-image-turbo-01-home-9
+z-image-turbo-02-plain-39 z-image-turbo-02-plain-60 z-image-turbo-03-streets-10
+z-image-turbo-03-streets-40 z-image-turbo-03-streets-8 z-image-turbo-04-food-30
+z-image-turbo-05-nature-pets-10 z-image-turbo-05-nature-pets-30 z-image-turbo-05-nature-pets-49
+z-image-turbo-06-selfies-50 z-image-turbo-06-selfies-70 z-image-turbo-08-dark-129
+z-image-turbo-08-dark-18 z-image-turbo-08-dark-188 z-image-turbo-08-dark-198
+z-image-turbo-08-dark-210 z-image-turbo-08-dark-220 z-image-turbo-08-dark-230
+z-image-turbo-08-dark-239 z-image-turbo-08-dark-59 z-image-turbo-08-dark-60
+z-image-turbo-09-blurry-18 z-image-turbo-09-blurry-19 flux2-klein-01-home-52
+flux2-klein-01-home-65 flux2-klein-02-plain-45 flux2-klein-02-plain-53 flux2-klein-02-plain-65
+flux2-klein-03-streets-41 flux2-klein-03-streets-5 flux2-klein-03-streets-51
+flux2-klein-07-objects-1 flux2-klein-08-dark-135 flux2-klein-08-dark-145 flux2-klein-08-dark-155
+flux2-klein-08-dark-191 flux2-klein-08-dark-194 flux2-klein-08-dark-195 flux2-klein-08-dark-202
+flux2-klein-08-dark-254 flux2-klein-08-dark-32 flux2-klein-08-dark-35 flux2-klein-08-dark-6
+flux2-klein-08-dark-91 flux2-klein-08-dark-92 flux2-klein-09-blurry-27 flux2-klein-10-random-7
+""".split()
+# These look like drawings, not like photos
+DRAWN = """
+z-image-turbo-09-blurry-8 flux2-klein-05-nature-pets-44 flux2-klein-07-objects-7
+flux2-klein-08-dark-154 flux2-klein-08-dark-233 flux2-klein-10-random-12
+flux2-klein-10-random-27
+""".split()
+# Phone photos that show only a painting
+PAINTINGS = ["11fe670fc0", "373095d69e", "167efa5e8f"]
+LEFT_OUT = {f"ai/snapshot-{name}.jpg" for name in WITH_FRAME + DRAWN}
+LEFT_OUT |= {f"real/phone-{name}.jpg" for name in PAINTINGS}
 
 
 def measure_all(names: list[str]) -> dict[str, dict]:
@@ -189,9 +219,13 @@ def is_good(row: dict[str, str], numbers: dict) -> bool:
     """Tell if an image can be used. Dark and plain photos are normal for a phone."""
     if numbers["problem"] or row["file_name"] in LEFT_OUT:
         return False
-    if row["label"] == "real":
-        return numbers["type"] != "scan"
-    if row["file"].startswith("ai-ready"):
+    if row["file"].startswith("snapshots"):
+        return True  # they come from our own prompts, which ask for photos only
+    if numbers["type"] == "scan":  # or a document, a map or a logo
+        return False
+    if row["label"] == "ai":
+        if numbers["drawing"] > DRAWING_LIMIT:
+            return False
         values = {key: str(value) for key, value in numbers.items()}
         values["frame"] = str(int(numbers["frame"]))
         return find_reason(values, numbers["drawing"]) is None
@@ -212,6 +246,8 @@ def main() -> int:
     good = [row for row in photos + images if is_good(row, numbers[row["file"]])]
     for row in good:
         row |= {key: str(numbers[row["file"]][key]) for key in ("fingerprint", "type")}
+        if numbers[row["file"]]["brightness"] < NIGHT:
+            row["type"] = "08-dark"
     single = remove_copies(good, read_older())
     logger.info(
         "[5B.3] %d images, %d good, %d without copies",

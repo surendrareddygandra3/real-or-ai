@@ -59,7 +59,12 @@ def main() -> int:
         for step, (start, kind, word, brand) in enumerate(questions, start=1):
             if counts[kind] >= wanted[kind]:
                 continue
-            for photo in search_photos(word, brand, start) or []:
+            try:
+                photos = search_photos(word, brand, start) or []
+            except (RuntimeError, OSError) as error:  # busy for some minutes, so take the next
+                logger.warning("[5B.3] Skipped %s %s: %s", brand, word, error)
+                continue
+            for photo in photos:
                 account = (True, photo["account"])
                 if (
                     photo["page"] in pages

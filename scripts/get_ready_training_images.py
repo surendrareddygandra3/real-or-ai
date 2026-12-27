@@ -1,7 +1,7 @@
 """Download ready-made AI images for training: Z-Image-Turbo, FLUX.2 klein and Qwen-Image 2.1.
 
 Descriptions of drawings and posters are skipped. Qwen images are read one by one out of
-big files, so that only about 0.9 GB is downloaded instead of 33 GB.
+big files, so that only about 1.1 GB is downloaded instead of 33 GB.
 Run from the project folder: python -m scripts.get_ready_training_images
 """
 
@@ -26,7 +26,7 @@ QWEN = (
     "/data"
 )
 QWEN_SIZES = ["1024x1024", "768x1344", "1344x768"]
-CANDIDATES = {"z-image-turbo": 800, "flux2-klein": 1150, "qwen-image-2.1": 490}
+CANDIDATES = {"z-image-turbo": 800, "flux2-klein": 1150, "qwen-image-2.1": 620}
 READERS = 6  # downloads at the same time
 READY_DIR = NEW_TRAINING_DIR / "ai-ready"
 
