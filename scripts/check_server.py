@@ -18,6 +18,7 @@ from scripts.report_new_exam import read_temperatures
 from src.common.config import RESULTS_DIR
 from src.common.logger import get_logger, setup_logging
 from src.light.checker import to_answer
+from src.light.main_answer import find_main_answer
 
 logger = get_logger("scripts.check_server")
 
@@ -39,7 +40,7 @@ def main() -> int:
     options = parser.parse_args()
     setup_logging("check_server")
     temperatures = read_temperatures()
-    same, total, times = 0, 0, []
+    same, total, same_main, times = 0, 0, 0, []
     with httpx.Client(base_url=options.address, timeout=30) as client:
         for folder, file_name in SETS.values():
             rows = read_rows(RESULTS_DIR / file_name)
@@ -51,16 +52,20 @@ def main() -> int:
                 reply = client.post("/api/checks", files={"photo": ("photo", content)})
                 times.append(time.perf_counter() - start)
                 reply.raise_for_status()
-                answers = {answer["model"]: answer for answer in reply.json()["answers"]}
-                for kind in KINDS:
-                    score = float(row[f"new-{kind}"]) / temperatures[f"new-{kind}"]
-                    same += is_same(answers[kind], score)
-                    total += 1
+                result = reply.json()
+                answers = {answer["model"]: answer for answer in result["answers"]}
+                scores = {k: float(row[f"new-{k}"]) / temperatures[f"new-{k}"] for k in KINDS}
+                same += sum(is_same(answers[kind], score) for kind, score in scores.items())
+                total += len(KINDS)
+                expected = find_main_answer({k: to_answer(s) for k, s in scores.items()})
+                same_main += result["main"]["answer"] == expected.answer
     logger.info("[6.2] The same answer and confidence: %d of %d", same, total)
+    logger.info("[6.3] The same main answer: %d of %d", same_main, len(times))
     middle, longest = statistics.median(times), max(times)
     logger.info("[6.2] One photo: %.2f s in the middle, %.2f s at most", middle, longest)
-    logger.info("RESULT: %s", "the server is right" if same == total else "NOT THE SAME")
-    return 0 if same == total else 1
+    all_same = same == total and same_main == len(times)
+    logger.info("RESULT: %s", "the server is right" if all_same else "NOT THE SAME")
+    return 0 if all_same else 1
 
 
 if __name__ == "__main__":

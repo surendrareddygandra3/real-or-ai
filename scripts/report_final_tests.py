@@ -13,6 +13,7 @@ import numpy as np
 from src.common.config import PREPARED_FILE, RESULTS_DIR
 from src.common.logger import get_logger, setup_logging
 from src.evaluation.scores import f1_and_repeats, middle_range
+from src.light.main_answer import SURE
 
 logger = get_logger("scripts.report_final_tests")
 
@@ -26,7 +27,6 @@ TESTS = {
 }
 MOST_LOST = 5.0  # points that a model may lose on damaged images
 HIDDEN_TARGET = 80.0
-SURE = 0.70  # below this the app says "Not sure"
 
 
 def read_rows(path: Path) -> list[dict[str, str]]:
