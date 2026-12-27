@@ -4,6 +4,7 @@ import math
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
+from typing import BinaryIO
 
 import numpy as np
 import onnxruntime
@@ -27,9 +28,9 @@ def to_answer(score: float) -> Answer:
     return Answer("ai" if score > 0 else "real", confidence)
 
 
-def prepare_pixels(path: Path) -> np.ndarray:
+def prepare_pixels(file: Path | BinaryIO) -> np.ndarray:
     """Prepare a photo like the training images: whole numbers with shape (3, 320, 320)."""
-    with Image.open(BytesIO(to_jpeg(make_square(load_image(path))))) as image:
+    with Image.open(BytesIO(to_jpeg(make_square(load_image(file))))) as image:
         pixels = np.asarray(image.convert("RGB"))
     start = (len(pixels) - IMAGE_SIZE) // 2  # keep the middle
     middle = pixels[start : start + IMAGE_SIZE, start : start + IMAGE_SIZE]
