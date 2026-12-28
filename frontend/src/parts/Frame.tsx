@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { CheckingProvider } from "../screens/check/CheckingContext";
 import { APP_NAME, common } from "../texts/common";
@@ -13,6 +14,23 @@ const LINKS = [
   { to: "/account", icon: "account", text: common.account },
 ] as const;
 
+/** Outside of the check screen, a dropped photo would replace the whole website in this tab. */
+function useNoDrop() {
+  useEffect(() => {
+    const refuse = (event: DragEvent) => {
+      if (event.defaultPrevented || !event.dataTransfer?.types.includes("Files")) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "none";
+    };
+    window.addEventListener("dragover", refuse);
+    window.addEventListener("drop", refuse);
+    return () => {
+      window.removeEventListener("dragover", refuse);
+      window.removeEventListener("drop", refuse);
+    };
+  }, []);
+}
+
 /** What is around every screen: the top with the menu. On phones the menu is at the bottom. */
 export function Frame() {
   return (
@@ -25,6 +43,7 @@ export function Frame() {
 function FrameParts() {
   const { user } = useUser();
   const [theme, changeTheme] = useTheme();
+  useNoDrop();
   const isWelcome = useLocation().pathname === "/";
   return (
     <div className={`frame ${isWelcome ? "is-welcome" : ""} ${user ? "is-member" : ""}`}>
@@ -49,16 +68,17 @@ function FrameParts() {
               ))}
             </div>
           ) : (
-            <>
-              <NavLink to="/how-it-works" viewTransition>
-                {common.howItWorks}
-              </NavLink>
-              {user === null && (
+            // Nothing until we know who this is. Otherwise members would see this menu for a moment
+            user === null && (
+              <>
+                <NavLink to="/how-it-works" viewTransition>
+                  {common.howItWorks}
+                </NavLink>
                 <NavLink to="/login" viewTransition>
                   {common.logIn}
                 </NavLink>
-              )}
-            </>
+              </>
+            )
           )}
           <button className="theme" onClick={changeTheme} aria-label={theme === "dark" ? common.toLight : common.toDark}>
             <Icon name={theme === "dark" ? "sun" : "moon"} />

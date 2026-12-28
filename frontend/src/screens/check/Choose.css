@@ -2,7 +2,7 @@
 .choose .again { margin-top: 12px; }
 .desk { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; margin-top: 26px; }
 .empty { transform: rotate(-.8deg); transition: transform .3s var(--swing); }
-.empty .inner { display: grid; place-items: center; align-content: center; gap: 18px; min-height: clamp(270px, 46svh, 430px); padding: 20px; background: #f1e9f3; text-align: center; transition: background .2s; }
+.empty .inner { display: grid; place-items: center; align-content: center; gap: 18px; min-height: clamp(270px, 46svh, 430px); padding: 20px; background: light-dark(#f1e9f3, #e9dfcd); text-align: center; transition: background .2s; }
 .empty svg { width: 74px; fill: none; stroke: var(--plum); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s var(--swing); }
 .empty .big { font-size: clamp(24px, 2.6vw, 34px); font-weight: 800; font-stretch: 116%; line-height: 1.1; letter-spacing: -.022em; }
 .empty .row { justify-content: center; }

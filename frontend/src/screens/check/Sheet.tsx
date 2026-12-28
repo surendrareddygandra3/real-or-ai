@@ -14,7 +14,8 @@ export function Sheet() {
   const isBusy = ready < items.length;
   const count = (answer: string) => items.filter((item) => item.check?.main.answer === answer).length;
   const failed = items.filter((item) => item.state === "failed").length;
-  const title = isBusy ? texts.manyTitle(items.length) : texts.doneTitle;
+  const doneTitle = failed === items.length ? texts.noneTitle : texts.doneTitle;
+  const title = isBusy ? texts.manyTitle(items.length) : doneTitle;
   return (
     <Page title={title} className="screen sheet">
       <div className="head">
@@ -48,7 +49,7 @@ export function Sheet() {
 }
 
 function SheetPrint({ item }: { item: Item }) {
-  const { retry } = useChecking();
+  const { retry, look } = useChecking();
   const { check, file, state } = item;
   const address = `/check/${check?.id ?? ""}`;
   const isMoving = useViewTransitionState(address);
@@ -62,7 +63,13 @@ function SheetPrint({ item }: { item: Item }) {
         aria-label={texts.open(file.name, ANSWER_WORDS[answer])}
         style={isMoving ? { viewTransitionName: "photo" } : undefined}
       >
-        <img src={photoAddress(check.id)} alt="" />
+        {/* The photo of this device is behind it until the one from the server is there */}
+        <img
+          src={photoAddress(check.id)}
+          alt=""
+          style={{ backgroundImage: `url("${item.preview}")` }}
+          onError={() => look(check.id)}
+        />
         <span className={`under on-paper is-${answer}`}>{ANSWER_WORDS[answer]}</span>
         <Stamp answer={answer} />
       </Link>

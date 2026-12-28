@@ -26,7 +26,7 @@ export function Result() {
 }
 
 function OpenResult({ id }: { id: string }) {
-  const { items } = useChecking();
+  const { items, chosen, see } = useChecking();
   const [check, setCheck] = useState<PhotoCheck | undefined>(() => items.find((item) => item.check?.id === id)?.check);
   const [problem, setProblem] = useState<ServerError | null>(null);
   const [tries, setTries] = useState(0);
@@ -40,6 +40,8 @@ function OpenResult({ id }: { id: string }) {
     });
     return () => reading.abort();
   }, [id, isKnown, tries]);
+
+  useEffect(() => see(id), [id, see]);
 
   if (problem) {
     const again = () => {
@@ -77,7 +79,7 @@ function OpenResult({ id }: { id: string }) {
       </Page>
     );
   }
-  const isOneOfMany = items.length > 1 && items.some((item) => item.check?.id === id);
+  const isOneOfMany = chosen > 1 && items.some((item) => item.check?.id === id);
   return (
     <Page title={check.file_name} className="screen">
       {isOneOfMany && (
@@ -86,14 +88,15 @@ function OpenResult({ id }: { id: string }) {
         </Link>
       )}
       <ResultView photo={photoAddress(id)} name={check.file_name} check={check} readAreas={(model) => readAreas(id, model)}>
-        <Actions check={check} />
+        <Actions check={check} next={isOneOfMany && items.length > 1 ? "/check" : "/history"} />
       </ResultView>
     </Page>
   );
 }
 
-function Actions({ check }: { check: PhotoCheck }) {
-  const { clear } = useChecking();
+/** What the user can do with a result. `next` is the screen after a delete. */
+function Actions({ check, next }: { check: PhotoCheck; next: string }) {
+  const { isBusy, clear, remove: takeOut } = useChecking();
   const navigate = useNavigate();
   const { sending, problem, send } = useSending();
   const removing = useSending();
@@ -102,27 +105,27 @@ function Actions({ check }: { check: PhotoCheck }) {
   const confirm = useRef<HTMLDialogElement>(null);
 
   const another = () => {
-    clear();
+    if (!isBusy) clear(); // never stop photos that are still being checked
     void navigate("/check", { viewTransition: true });
   };
-  const give = (next: Feedback) =>
+  const give = (choice: Feedback) =>
     void saving.send(async () => {
-      await sendFeedback(check.id, next);
-      check.feedback = next; // also when this photo is opened again from the sheet
-      setFeedback(next);
+      await sendFeedback(check.id, choice);
+      check.feedback = choice; // also when this photo is opened again from the sheet
+      setFeedback(choice);
     });
   const remove = () =>
     void removing.send(async () => {
       await deleteCheck(check.id);
       confirm.current?.close();
-      clear();
-      await navigate("/history", { replace: true, viewTransition: true });
+      takeOut(check.id);
+      await navigate(next, { replace: true, viewTransition: true });
     });
   return (
     <>
       <div className="row">
         <button className="go" onClick={another}>
-          {texts.another}
+          {isBusy ? texts.running : texts.another}
         </button>
         <button className="line" aria-disabled={sending} onClick={() => void send(() => downloadReport(check.id))}>
           {sending ? texts.making : texts.download}

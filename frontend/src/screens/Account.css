@@ -1,6 +1,5 @@
-.account { max-width: 1060px; }
+.account > * { max-width: 980px; }
 .account .who { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 22px 40px; padding-bottom: clamp(28px, 4vw, 46px); }
-.account h1 { font-size: clamp(34px, 4vw, 50px); }
 /* A small piece of the same paper as the prints */
 .account .name-tag { display: grid; gap: 2px; max-width: 100%; padding: 16px 24px 17px; border-radius: 3px; background: var(--paper); color: var(--plum); box-shadow: var(--shadow); overflow-wrap: anywhere; transform: rotate(-1deg); }
 .account .name-tag strong { font-size: 23px; font-weight: 800; font-stretch: 112%; line-height: 1.2; }

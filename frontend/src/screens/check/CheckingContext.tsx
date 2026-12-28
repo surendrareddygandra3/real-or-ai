@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { checkPhoto, type PhotoCheck } from "../../api/checks";
+import { checkPhoto, readCheck, type PhotoCheck } from "../../api/checks";
 import { ServerError } from "../../api/server";
 import { useUser } from "../../parts/UserContext";
 import { check as texts, MOST_MEGABYTES } from "../../texts/check";
@@ -19,18 +19,28 @@ export interface Item {
   check?: PhotoCheck;
   problem?: string;
   canRetry?: boolean;
+  /** The user has opened the result */
+  seen?: boolean;
 }
 
 interface Checking {
   items: Item[];
   /** How many files the user chose, also if that was too many */
   chosen: number;
+  /** Some photos are not checked yet */
+  isBusy: boolean;
   start: (files: File[]) => void;
   retry: (key: number) => void;
   /** Stop the rest. What is ready stays */
   stop: () => void;
   /** Stop, and forget all photos of this round. The history keeps them */
   clear: () => void;
+  /** The user has opened the result of this check */
+  see: (id: string) => void;
+  /** Take a deleted check out of this round. The others go on */
+  remove: (id: string) => void;
+  /** The photo of a check cannot be shown. Find out if it was deleted, for example in the history */
+  look: (id: string) => void;
 }
 
 const CheckingContext = createContext<Checking | null>(null);
@@ -103,7 +113,6 @@ export function CheckingProvider({ children }: { children: ReactNode }) {
 
   const stop = useCallback(() => {
     round.current.abort();
-    const isOpen = (item: Item) => item.state === "waiting" || item.state === "working";
     setItems((all) => all.map((item) => (isOpen(item) ? { ...item, state: "failed", problem: texts.stopped, canRetry: true } : item)));
   }, []);
 
@@ -117,6 +126,29 @@ export function CheckingProvider({ children }: { children: ReactNode }) {
     [items, work],
   );
 
+  const see = useCallback((id: string) => {
+    setItems((all) => all.map((item) => (item.check?.id === id && !item.seen ? { ...item, seen: true } : item)));
+  }, []);
+
+  const remove = useCallback((id: string) => setItems((all) => all.filter((item) => item.check?.id !== id)), []);
+
+  const look = useCallback((id: string) => {
+    const gone = { state: "failed", check: undefined, problem: texts.deleted } as const;
+    readCheck(id).catch((error: unknown) => {
+      if (!(error instanceof ServerError) || error.status !== 404) return;
+      setItems((all) => all.map((item) => (item.check?.id === id ? { ...item, ...gone } : item)));
+    });
+  }, []);
+
+  // The browser asks before the page is closed, because the photos that wait would be lost
+  const isBusy = user != null && items.some(isOpen);
+  useEffect(() => {
+    if (!isBusy) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isBusy]);
+
   // Another person may use this browser next, so nothing stays after logging out
   useEffect(() => {
     if (user === null) return clear;
@@ -124,10 +156,14 @@ export function CheckingProvider({ children }: { children: ReactNode }) {
   useEffect(() => clear, [clear]);
 
   const own = user ? items : NOTHING;
-  const value = useMemo(() => ({ items: own, chosen, start, retry, stop, clear }), [own, chosen, start, retry, stop, clear]);
+  const value = useMemo(
+    () => ({ items: own, chosen, isBusy, start, retry, stop, clear, see, remove, look }),
+    [own, chosen, isBusy, start, retry, stop, clear, see, remove, look],
+  );
   return <CheckingContext value={value}>{children}</CheckingContext>;
 }
 const NOTHING: Item[] = [];
+const isOpen = (item: Item) => item.state === "waiting" || item.state === "working";
 
 export function useChecking(): Checking {
   const checking = useContext(CheckingContext);

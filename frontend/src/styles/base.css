@@ -3,6 +3,9 @@
 /* light-dark(the colour in light mode, the colour in dark mode) */
 :root {
   color-scheme: light dark;
+  scrollbar-gutter: stable; /* so that nothing moves sideways between short and long screens */
+  /* The space beside the content. The same everywhere, so that all left edges are in one line */
+  --side: calc(max(0px, (100% - 1240px) / 2) + max(3vw, 18px));
   --ground: light-dark(#f2ebf4, #1d0d22);
   --table: light-dark(#e3d6e7, #3a2342);
   --ink: light-dark(#2b1231, #f8f0fa);
@@ -13,6 +16,7 @@
   --yolk: #ffc72c;
   --plum: #2b1231;
   --paper: light-dark(#ffffff, #f7f0e4);
+  --inside: light-dark(#eee3f0, #e9dfcd); /* where a photo is still missing on the paper */
   --real: light-dark(#08774a, #6be0a5);
   --ai: light-dark(#c21e5e, #ff8db5);
   --not_sure: light-dark(#4b4a86, #b9bbf5);
@@ -44,7 +48,7 @@ main:focus { outline: none; }
 .hidden-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* One screen of the app */
-.screen { width: 100%; max-width: 1240px; margin-inline: auto; padding: clamp(14px, 2vw, 28px) max(3vw, 18px) 64px; }
+.screen { width: 100%; padding: clamp(14px, 2vw, 28px) var(--side) 64px; }
 .screen > .go { margin-top: 26px; }
 
 /* Buttons, also for links that look like buttons */

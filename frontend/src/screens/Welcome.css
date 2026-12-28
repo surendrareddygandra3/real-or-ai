@@ -1,5 +1,5 @@
 .welcome { background: light-dark(#ffffff, #1d0d22); }
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(24px, 4vw, 72px); align-items: center; min-height: min(660px, calc(100svh - 68px)); padding: clamp(20px, 3.4vw, 54px) max(4vw, 18px) clamp(52px, 7vw, 100px); background: light-dark(#ffc72c, #2b1231); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(24px, 4vw, 72px); align-items: center; min-height: min(660px, calc(100svh - 68px)); padding: clamp(20px, 3.4vw, 54px) var(--side) clamp(52px, 7vw, 100px); background: light-dark(#ffc72c, #2b1231); }
 .hero h1 { font-size: clamp(42px, 6vw, 90px); font-stretch: 122%; font-weight: 850; line-height: .97; color: light-dark(#2b1231, #ffc72c); }
 .hero p { margin: 24px 0 26px; max-width: 34ch; min-height: 2.8em; font-size: clamp(18px, 1.6vw, 22px); font-weight: 550; line-height: 1.4; }
 .hero .go { background: light-dark(#2b1231, #ffc72c); color: light-dark(#ffffff, #2b1231); }
@@ -14,13 +14,13 @@
 .pair.done .face-real { transform: translateY(8px) rotate(1deg) scale(1.02); }
 @keyframes land { from { transform: translateY(-70px) rotate(9deg) scale(1.12); opacity: 0; } }
 
-.proof { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(30px, 5vw, 80px); align-items: center; padding: clamp(48px, 7vw, 96px) max(4vw, 18px); }
+.proof { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(30px, 5vw, 80px); align-items: center; padding: clamp(48px, 7vw, 96px) var(--side); }
 .proof p { margin: 16px 0 24px; max-width: 42ch; }
 .proof dl div { display: flex; justify-content: space-between; align-items: baseline; max-width: 360px; padding: 9px 0; border-top: 1px solid var(--line); }
 .proof dt { display: flex; align-items: center; gap: 12px; font-weight: 600; }
 .proof dt .cell { width: 16px; }
 .proof dd { font-weight: 800; font-size: 25px; font-stretch: 116%; }
-.try { padding: clamp(48px, 7vw, 96px) max(4vw, 18px); background: light-dark(#f4eff6, #2c1833); }
+.try { padding: clamp(48px, 7vw, 96px) var(--side); background: light-dark(#f4eff6, #2c1833); }
 .try .examples { max-width: 960px; margin-top: 30px; gap: clamp(12px, 3vw, 36px); }
 .hundred { display: grid; grid-template-columns: repeat(20, 1fr); gap: clamp(3px, .5vw, 7px); }
 .cell { display: block; aspect-ratio: 4 / 5; border-radius: 2px; }
