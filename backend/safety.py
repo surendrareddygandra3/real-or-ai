@@ -73,6 +73,18 @@ async def refuse_other_websites(
     return await call_next(request)
 
 
+async def add_safety_headers(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    """Tell the browser to be strict with everything that we send."""
+    reply = await call_next(request)
+    reply.headers["X-Content-Type-Options"] = "nosniff"  # do not guess the type of a file
+    reply.headers["X-Frame-Options"] = "DENY"  # do not show us inside another website
+    reply.headers["Referrer-Policy"] = "same-origin"  # do not tell others which page was open
+    reply.headers["Permissions-Policy"] = "camera=(self), microphone=(), geolocation=()"
+    return reply
+
+
 class UploadLimit:
     """Stops uploads that are too big, also from visitors who are not logged in."""
 

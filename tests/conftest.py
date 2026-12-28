@@ -15,7 +15,7 @@ def start_server(tmp_path):
     clients = []
 
     def start(models=None, log_in=False):
-        app = create_app(models or {"cnn": None}, tmp_path / "test.db")
+        app = create_app(models or {"cnn": None}, tmp_path / "test.db", tmp_path / "website")
         client = TestClient(app)
         client.__enter__()
         clients.append(client)

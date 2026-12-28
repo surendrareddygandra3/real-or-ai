@@ -94,4 +94,3 @@ def test_the_name_of_the_photo_is_not_logged(server, caplog):
 
 def test_the_server_says_that_it_is_ready(server):
     assert server.get("/api/health").json() == {"status": "ok"}
-    assert "test page" in server.get("/").text

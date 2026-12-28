@@ -1,7 +1,7 @@
 """Start the server of the app.
 
 Run from the project folder: python -m backend.main
-Then open http://127.0.0.1:8000 for the test page, or /docs for all functions.
+Then open http://127.0.0.1:8000 for the website, or /docs for all functions.
 """
 
 from collections.abc import AsyncIterator
@@ -11,8 +11,8 @@ from pathlib import Path
 import uvicorn
 from fastapi import Depends, FastAPI
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse
 from sqlalchemy import select
+from starlette.middleware.gzip import GZipMiddleware
 
 from backend import accounts, history, important_areas, photo_check, report, scores
 from backend.database import Check, open_database
@@ -20,21 +20,23 @@ from backend.photo_store import PhotoStore
 from backend.safety import (
     TryLimit,
     UploadLimit,
+    add_safety_headers,
     explain_unexpected_error,
     explain_wrong_request,
     refuse_other_websites,
 )
-from src.common.config import DATABASE_FILE, LIGHT_MODELS_DIR
+from backend.website import Website
+from src.common.config import DATABASE_FILE, LIGHT_MODELS_DIR, WEBSITE_DIR
 from src.common.logger import get_logger, setup_logging
 from src.light.checker import LightModel, load_light_models
 
 logger = get_logger("backend.main")
 
-TEST_PAGE = Path(__file__).parent / "static" / "test-page.html"
-
 
 def create_app(
-    models: dict[str, LightModel] | None = None, database_file: Path = DATABASE_FILE
+    models: dict[str, LightModel] | None = None,
+    database_file: Path = DATABASE_FILE,
+    website_dir: Path = WEBSITE_DIR,
 ) -> FastAPI:
     """Return the server. Tests can give their own models and their own database."""
 
@@ -61,6 +63,7 @@ def create_app(
     most = photo_check.MOST_BYTES + 1024 * 1024
     app.add_middleware(UploadLimit, photo_path="/api/checks", most_photo_bytes=most)
     app.middleware("http")(refuse_other_websites)
+    app.middleware("http")(add_safety_headers)
     app.exception_handler(RequestValidationError)(explain_wrong_request)
     app.exception_handler(Exception)(explain_unexpected_error)
     app.include_router(accounts.router)
@@ -75,11 +78,8 @@ def create_app(
         """Return "ok" when the server can check photos."""
         return {"status": "ok"}
 
-    @app.get("/", include_in_schema=False)
-    def test_page() -> FileResponse:
-        """Show a plain page for trying the check. The real website comes in Phase 7."""
-        return FileResponse(TEST_PAGE)
-
+    # Last, because it answers all other addresses. The files are sent smaller (zipped)
+    app.mount("/", GZipMiddleware(Website(website_dir), minimum_size=1000))
     return app
 
 

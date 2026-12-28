@@ -14,7 +14,7 @@ An app that tells real photos from AI-generated ones. Two models check every pho
 backend/       Server that checks photos (FastAPI)
 data/          Images (not on GitHub) and sources.csv, which records where each one came from
 docs/          Git workflow and logging guide
-frontend/      Website (React, Phase 7)
+frontend/      Website (React)
 logs/          Log files, created when a program runs (not on GitHub)
 storage/       Accounts and saved checks, created by the server (not on GitHub)
 models/        Trained models (not on GitHub)
@@ -43,6 +43,21 @@ python -m venv .venv
 ```
 
 The last command should end with `Setup OK`.
+
+## Start the app
+
+The light models must be in `models/light/` ([how to make them](models/README.md#light-models)). Build the website once, and again after each change in `frontend/`. This needs Node.js 22:
+
+```powershell
+npm --prefix frontend ci
+npm --prefix frontend run build
+```
+
+Then start the app and open http://127.0.0.1:8000:
+
+```powershell
+.venv\Scripts\python -m backend.main
+```
 
 ## Check a photo
 
