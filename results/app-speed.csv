@@ -1,0 +1,10 @@
+what,tries,average_seconds,middle_seconds,slowest_seconds
+Start of the server,1,0.51,0.51,0.51
+Shared photo,50,0.17,0.17,0.26
+Phone photo with 12 megapixels,10,0.61,0.62,0.74
+Important parts of Model 1,6,2.20,2.32,2.82
+Important parts of Model 2,6,2.59,2.55,2.87
+"PDF, after the important parts",6,0.31,0.31,0.38
+Open a saved check,6,0.01,0.01,0.01
+Photo of a saved check,6,0.01,0.01,0.02
+History with 20 checks,6,0.01,0.01,0.02

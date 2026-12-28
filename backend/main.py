@@ -12,6 +12,7 @@ import uvicorn
 from fastapi import Depends, FastAPI
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy import select
+from sqlalchemy.orm.exc import ObjectDeletedError, StaleDataError
 from starlette.middleware.gzip import GZipMiddleware
 
 from backend import accounts, history, important_areas, photo_check, report, scores
@@ -21,6 +22,7 @@ from backend.safety import (
     TryLimit,
     UploadLimit,
     add_safety_headers,
+    explain_deleted,
     explain_unexpected_error,
     explain_wrong_request,
     refuse_other_websites,
@@ -65,6 +67,8 @@ def create_app(
     app.middleware("http")(refuse_other_websites)
     app.middleware("http")(add_safety_headers)
     app.exception_handler(RequestValidationError)(explain_wrong_request)
+    app.exception_handler(ObjectDeletedError)(explain_deleted)
+    app.exception_handler(StaleDataError)(explain_deleted)
     app.exception_handler(Exception)(explain_unexpected_error)
     app.include_router(accounts.router)
     app.include_router(history.account_router)

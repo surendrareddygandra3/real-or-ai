@@ -117,7 +117,7 @@ export function PhotoWithParts({ photo, name, check, readAreas, onBroken }: Phot
           )}
         </div>
         <figcaption className="under">
-          <span>{name}</span>
+          <span title={name}>{name}</span>
         </figcaption>
       </figure>
       {check && readAreas && (

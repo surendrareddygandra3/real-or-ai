@@ -26,10 +26,12 @@ export const check = {
   manyTitle: (count: number) => `Checking ${count} files`,
   manyText: "You can open a photo as soon as it is ready.",
   doneTitle: "All done",
+  noneTitle: "Nothing was checked",
   waiting: "Waiting",
   working: "Checking…",
   notChecked: "Not checked",
   stopped: "You stopped before this one.",
+  deleted: "This photo was deleted.",
   more: "Check more photos",
   open: (name: string, answer: string) => `${name}: ${answer}. Open the result`,
   summary: (real: number, ai: number, notSure: number, failed: number) =>
@@ -51,6 +53,7 @@ export const camera = {
   refused: "This website may not use the camera. Allow it in the settings of your browser, or choose a photo.",
   missing: "We found no camera on this device. You can choose a photo.",
   inUse: "Another app is using the camera. Close that app, then try again.",
+  ended: "The camera has stopped. Check that it is connected, then try again.",
   unsupported: "The camera does not work here. You can choose a photo.",
   again: "Try again",
 };

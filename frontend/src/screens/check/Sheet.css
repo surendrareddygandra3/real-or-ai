@@ -1,12 +1,13 @@
 .sheet .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 24px; }
+.sheet > .go { margin-top: 0; } /* the same place as the Stop button before */
 .sheet .bar { height: 6px; border-radius: 3px; background: var(--table); margin: 18px 0 30px; overflow: hidden; }
 .sheet .bar i { display: block; height: 100%; border-radius: 3px; background: var(--yolk); transform-origin: left; transition: transform .4s var(--calm); }
 .sheet ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: 26px 20px; margin-bottom: 34px; }
 .sheet .print { padding: 8px 8px 0; text-decoration: none; transition: transform .28s var(--swing); }
 .sheet a.print:hover { transform: translateY(-5px) rotate(-1deg); }
-.sheet .print img { aspect-ratio: 1; object-fit: cover; }
+.sheet .print img { aspect-ratio: 1; object-fit: cover; background: center / cover; }
 .sheet a.print img { animation: develop .5s; }
-.sheet .none { display: grid; place-content: center; justify-items: center; gap: 4px; aspect-ratio: 1; overflow: hidden; background: #eee3f0; text-align: center; font-size: 14px; line-height: 1.35; }
+.sheet .none { display: grid; place-content: center; justify-items: center; gap: 4px; aspect-ratio: 1; overflow: hidden; background: var(--inside); text-align: center; font-size: 14px; line-height: 1.35; }
 .sheet .none p { padding: 0 10px; overflow-wrap: anywhere; }
 .sheet .none strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-bottom: 4px; }
 .sheet .none button { min-height: 44px; padding: 0 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }

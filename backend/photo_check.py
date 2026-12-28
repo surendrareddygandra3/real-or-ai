@@ -12,10 +12,10 @@ import pi_heif
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from PIL import Image
 from pydantic import BaseModel, Field
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
-from backend.accounts import CurrentLogin
+from backend.accounts import LOG_IN_FIRST, CurrentLogin
 from backend.database import Check, Database, now
 from backend.photo_store import PhotoStore
 from src.common.config import SMALL_SIZE
@@ -177,6 +177,8 @@ def save_check(
         database.commit()
     except Exception as error:
         photos.delete(result.id)  # no photo without a check
+        if isinstance(error, IntegrityError):  # the account was deleted during the check
+            raise HTTPException(401, LOG_IN_FIRST) from error
         if isinstance(error, (OSError, OperationalError)):
             logger.error("A check could not be saved: %s", type(error).__name__)
             raise HTTPException(507, NOT_SAVED) from error

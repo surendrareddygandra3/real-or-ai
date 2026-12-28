@@ -20,6 +20,7 @@ export const result = {
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
   another: "Check another photo",
+  running: "See the running check",
   download: "Download PDF",
   making: "Making the PDF…",
   back: "Back to all photos",

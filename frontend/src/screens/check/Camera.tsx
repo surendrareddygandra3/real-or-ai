@@ -50,6 +50,11 @@ export function Camera({ onPhoto, onClose }: { onPhoto: (photo: File) => void; o
       });
       if (!isOpen || !video.current) return turnOff();
       video.current.srcObject = stream;
+      // For example, the cable was pulled out
+      stream.getVideoTracks()[0]?.addEventListener("ended", () => {
+        setReady(false);
+        setProblem(texts.ended);
+      });
       const facing = stream.getVideoTracks()[0]?.getSettings().facingMode;
       setMirror(facing !== "environment"); // people expect to see themselves as in a mirror
       const devices = await navigator.mediaDevices.enumerateDevices();
@@ -84,6 +89,12 @@ export function Camera({ onPhoto, onClose }: { onPhoto: (photo: File) => void; o
     );
   }, []);
 
+  const turnOnAgain = (next: Side) => {
+    setProblem(null);
+    setReady(false);
+    setSide(next);
+    setTries(tries + 1);
+  };
   const use = () => {
     if (!taken) return;
     onPhoto(taken.file);
@@ -104,25 +115,14 @@ export function Camera({ onPhoto, onClose }: { onPhoto: (photo: File) => void; o
         />
         {taken ? <img src={taken.address} alt="" /> : ready && !problem && <i style={{ "--shape": shape } as CSSProperties} />}
         {!ready && !problem && <p role="status">{texts.waiting}</p>}
-        <Problem>{problem}</Problem>
+        <Problem>{taken ? null : problem}</Problem>
       </div>
       {ready && !problem && <p className="tip">{texts.hint}</p>}
       <div className="controls">
         <button className="line" onClick={() => dialog.current?.close()}>
           {texts.close}
         </button>
-        {problem ? (
-          <button
-            className="go"
-            onClick={() => {
-              setProblem(null);
-              setReady(false);
-              setTries(tries + 1);
-            }}
-          >
-            {texts.again}
-          </button>
-        ) : taken ? (
+        {taken ? (
           <>
             <button className="line" onClick={() => setTaken(null)}>
               {texts.retake}
@@ -131,10 +131,14 @@ export function Camera({ onPhoto, onClose }: { onPhoto: (photo: File) => void; o
               {texts.use}
             </button>
           </>
+        ) : problem ? (
+          <button className="go" onClick={() => turnOnAgain("environment")}>
+            {texts.again}
+          </button>
         ) : (
           <>
             {hasOther && (
-              <button className="line" onClick={() => setSide(side === "user" ? "environment" : "user")}>
+              <button className="line" onClick={() => turnOnAgain(side === "user" ? "environment" : "user")}>
                 {texts.other}
               </button>
             )}

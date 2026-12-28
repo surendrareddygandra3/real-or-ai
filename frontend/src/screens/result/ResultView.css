@@ -2,7 +2,7 @@
 .result .photo { width: fit-content; max-width: 100%; margin-inline: auto; view-transition-name: photo; }
 .result .photo .under span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .result .photo figcaption { contain: inline-size; }
-.no-preview { display: grid; place-items: center; width: min(420px, 74vw); aspect-ratio: 1; padding: 30px; background: #eee3f0; text-align: center; }
+.no-preview { display: grid; place-items: center; width: min(420px, 74vw); aspect-ratio: 1; padding: 30px; background: var(--inside); text-align: center; }
 .view { position: relative; overflow: hidden; }
 .zoom { position: relative; transition: transform .6s var(--calm); }
 .zoom img { width: auto; max-width: 100%; min-height: 120px; max-height: min(58svh, 540px); }

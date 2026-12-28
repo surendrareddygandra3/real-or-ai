@@ -19,10 +19,14 @@ export function SaveCode({ account, onSaved }: { account: AccountWithCode; onSav
     return () => window.removeEventListener("beforeunload", warn);
   }, [saved]);
 
-  const copy = () => navigator.clipboard.writeText(code).then(
-    () => setCopied(true),
-    () => setCopied(false),
-  );
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code); // some browsers have no clipboard for websites
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
   const save = () =>
     saveFile(new Blob([login.fileText(APP_NAME, account.email, code)], { type: "text/plain" }), "recovery-code.txt");
   return (

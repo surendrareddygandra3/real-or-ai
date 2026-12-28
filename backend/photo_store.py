@@ -14,6 +14,7 @@ logger = get_logger(__name__)
 LONGEST_SIDE = 1280  # pixels. Enough to look at, and much smaller than the original
 QUALITY = 85
 OLD_SECONDS = 60 * 60
+DELETE_TRIES, DELETE_WAIT = 20, 0.1  # seconds
 
 
 def make_small_copy(photo: Image.Image) -> bytes:
@@ -24,6 +25,18 @@ def make_small_copy(photo: Image.Image) -> bytes:
     file = BytesIO()
     small.save(file, "JPEG", quality=QUALITY)
     return file.getvalue()
+
+
+def delete_file(file: Path) -> None:
+    """Delete a file. Windows refuses this while another request reads it, so try a few times."""
+    for tries_left in reversed(range(DELETE_TRIES)):
+        try:
+            file.unlink(missing_ok=True)
+            return
+        except PermissionError:
+            if not tries_left:
+                raise
+            time.sleep(DELETE_WAIT)
 
 
 class PhotoStore:
@@ -48,8 +61,8 @@ class PhotoStore:
 
     def delete(self, check_id: str) -> None:
         """Delete both files. It is fine if they are gone already."""
-        self.photo_file(check_id).unlink(missing_ok=True)
-        self.square_file(check_id).unlink(missing_ok=True)
+        for file in (self.photo_file(check_id), self.square_file(check_id)):
+            delete_file(file)
 
     def delete_leftovers(self, saved_ids: set[str]) -> int:
         """Delete photos without a check, for example after a crash. Returns how many."""

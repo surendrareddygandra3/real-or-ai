@@ -65,12 +65,15 @@ def find_check(check_id: str, login: CurrentLogin, database: Database) -> Check:
 OwnCheck = Annotated[Check, Depends(find_check)]
 
 
-def delete_checks(checks: list[Check], database: Database, request: Request) -> None:
-    """Delete checks with their photos. The photo goes first, so none can stay by mistake."""
+def delete_checks(ids: list[str], database: Database, request: Request) -> None:
+    """Delete checks with their photos. It is fine if another request deletes them too.
+
+    The photo goes first, so none can stay by mistake.
+    """
     try:
-        for check in checks:
-            request.app.state.photos.delete(check.id)
-            database.delete(check)
+        for check_id in ids:
+            request.app.state.photos.delete(check_id)
+            database.execute(delete(Check).where(Check.id == check_id))
             database.commit()
     except OSError as error:
         logger.warning("A photo could not be deleted: %s", type(error).__name__)
@@ -145,16 +148,16 @@ def save_feedback(form: Feedback, check: OwnCheck, database: Database) -> None:
 @router.delete("/{check_id}", status_code=204, summary="Delete a check and its photo")
 def delete_check(check: OwnCheck, database: Database, request: Request) -> None:
     """Delete one check for ever."""
-    delete_checks([check], database, request)
+    delete_checks([check.id], database, request)
     logger.info("Deleted 1 check")
 
 
 @router.delete("", status_code=204, summary="Delete the whole history")
 def delete_history(login: CurrentLogin, database: Database, request: Request) -> None:
     """Delete all checks of this user, with their photos."""
-    checks = list(database.scalars(select(Check).where(Check.user_id == login.user_id)))
-    delete_checks(checks, database, request)
-    logger.info("Deleted %d checks", len(checks))
+    ids = list(database.scalars(select(Check.id).where(Check.user_id == login.user_id)))
+    delete_checks(ids, database, request)
+    logger.info("Deleted %d checks", len(ids))
 
 
 @account_router.post("/delete", status_code=204, summary="Delete the account and everything in it")
@@ -165,9 +168,9 @@ def delete_account(
     user = login.user
     prove_password(form.password, user, request, WRONG_PASSWORD)
     number = user.id
-    checks = list(database.scalars(select(Check).where(Check.user_id == number)))
-    delete_checks(checks, database, request)
+    ids = list(database.scalars(select(Check.id).where(Check.user_id == number)))
+    delete_checks(ids, database, request)
     database.execute(delete(User).where(User.id == number))  # the logins go with it
     database.commit()
     response.delete_cookie(COOKIE, httponly=True, samesite="strict")
-    logger.info("Deleted account %d with %d checks", number, len(checks))
+    logger.info("Deleted account %d with %d checks", number, len(ids))
