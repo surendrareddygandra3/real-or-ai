@@ -27,7 +27,6 @@
 .cell.wrong { background: linear-gradient(to top right, transparent 44%, light-dark(#ffffff, #1d0d22) 44% 56%, transparent 56%), var(--ai); }
 .hundred .cell { opacity: 0; transform: scale(.3); }
 .hundred.seen .cell { opacity: 1; transform: none; transition: .35s var(--swing); transition-delay: calc(var(--i) * 9ms); }
-.welcome footer { padding: 26px max(4vw, 18px); border-top: 1px solid var(--line); color: var(--quiet); font-size: 15px; }
 
 @media (max-width: 860px) {
   .hero, .proof { grid-template-columns: minmax(0, 1fr); }

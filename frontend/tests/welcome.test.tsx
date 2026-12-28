@@ -35,7 +35,7 @@ test("without the scores the rest of the page still works", async () => {
 
 test("the menu is different for visitors and users", async () => {
   openWebsite("/", MEMBER);
-  const menu = screen.getByRole("navigation");
+  const menu = screen.getByRole("navigation", { name: "Main" });
   await within(menu).findByRole("link", { name: "History" });
   expect(within(menu).queryByRole("link", { name: "Log in" })).toBeNull();
 });

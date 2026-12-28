@@ -5,7 +5,7 @@ import { Page } from "../parts/Page";
 import { PencilCircle } from "../parts/Pencil";
 import faceAi from "../pictures/face-ai.webp";
 import faceReal from "../pictures/face-real.webp";
-import { ANSWER_WORDS, common } from "../texts/common";
+import { ANSWER_WORDS } from "../texts/common";
 import { welcome } from "../texts/welcome";
 import "./Welcome.css";
 
@@ -19,9 +19,6 @@ export function Welcome() {
     <Page className="welcome">
       <Game />
       <Proof />
-      <footer>
-        <p>{common.canBeWrong}</p>
-      </footer>
     </Page>
   );
 }

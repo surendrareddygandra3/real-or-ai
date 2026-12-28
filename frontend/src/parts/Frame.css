@@ -15,6 +15,10 @@
 .theme { padding: 0 11px; }
 .tabs .icon { display: none; }
 
+.end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 28px; padding: 22px max(4vw, 18px); border-top: 1px solid var(--line); color: var(--quiet); font-size: 15px; }
+.end nav { display: flex; gap: 22px; }
+.end a { padding: 6px 0; }
+
 @media (max-width: 760px) {
   .top { padding-block: 6px; }
   .brand { font-size: 18px; gap: 7px; }

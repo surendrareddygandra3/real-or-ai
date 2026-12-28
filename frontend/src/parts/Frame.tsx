@@ -57,6 +57,17 @@ export function Frame() {
         </nav>
       </header>
       <Outlet />
+      <footer className="end">
+        <p>{common.canBeWrong}</p>
+        <nav aria-label={common.moreMenu}>
+          <Link to="/questions" viewTransition>
+            {common.questions}
+          </Link>
+          <Link to="/privacy" viewTransition>
+            {common.privacy}
+          </Link>
+        </nav>
+      </footer>
       <ScrollRestoration />
     </div>
   );
