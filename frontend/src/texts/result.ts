@@ -31,6 +31,7 @@ export const result = {
   deleteYes: "Delete",
   deleteNo: "Keep it",
   question: "Was this answer right?",
+  why: "Your answer helps us see how often the app is right. It does not change the result.",
   yes: "Yes",
   no: "No",
   thanks: "Thank you. It is saved with this check.",

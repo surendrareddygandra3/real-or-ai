@@ -138,7 +138,7 @@ function Actions({ check }: { check: PhotoCheck }) {
           {texts.no}
         </button>
         <span role="status" className="small">
-          {feedback && texts.thanks}
+          {feedback ? texts.thanks : texts.why}
         </span>
       </div>
       <button className="plain-link" onClick={() => confirm.current?.showModal()}>

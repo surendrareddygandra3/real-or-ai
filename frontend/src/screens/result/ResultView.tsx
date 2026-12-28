@@ -2,7 +2,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import type { ModelAnswer, ModelKind, PhotoAreas, PhotoCheck } from "../../api/checks";
 import { PencilCircle } from "../../parts/Pencil";
 import { check as checkTexts } from "../../texts/check";
-import { ANSWER_WORDS, common } from "../../texts/common";
+import { ANSWER_WORDS } from "../../texts/common";
 import { result as texts } from "../../texts/result";
 import { PhotoWithParts } from "./PhotoWithParts";
 import "./ResultView.css";
@@ -65,10 +65,7 @@ export function ResultView({ photo, name, check, sent = 0, readAreas, onCancel, 
         )}
         <div className="after">
           {check ? (
-            <>
-              {children}
-              <p className="small">{common.canBeWrong}</p>
-            </>
+            children
           ) : (
             onCancel && (
               <button className="line" onClick={onCancel}>
