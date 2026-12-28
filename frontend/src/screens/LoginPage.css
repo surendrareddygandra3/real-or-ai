@@ -1,0 +1,23 @@
+.login { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: clamp(30px, 7vw, 110px); align-items: center; }
+.login h1 { font-size: clamp(34px, 4vw, 50px); }
+.login form { display: grid; gap: 18px; margin-top: 26px; }
+.login form > [role="alert"]:empty { display: none; }
+.login form .go { margin-top: 6px; }
+.side-link { justify-self: start; font-weight: 600; padding: 4px 0; }
+.other { margin-top: 22px; }
+.other a { font-weight: 700; }
+
+/* Checked photos beside the form. They land one after another */
+.prints { position: relative; aspect-ratio: 1 / .98; max-width: 580px; width: 100%; justify-self: center; }
+.prints .print { position: absolute; width: 50%; animation: land .7s var(--swing) backwards; }
+.prints img { aspect-ratio: 1; object-fit: cover; }
+.prints .print:nth-child(1) { left: 2%; top: 1%; transform: rotate(-5deg); }
+.prints .print:nth-child(2) { right: 0; top: 13%; transform: rotate(4deg); animation-delay: .12s; }
+.prints .print:nth-child(3) { left: 17%; bottom: 0; transform: rotate(-1.500deg); animation-delay: .24s; }
+.prints .stamp, .prints .stamp path { animation-delay: .75s; }
+@keyframes land { from { transform: translateY(-70px) rotate(9deg) scale(1.12); opacity: 0; } }
+
+@media (max-width: 860px) {
+  .login { grid-template-columns: minmax(0, 1fr); }
+  .prints { display: none; }
+}

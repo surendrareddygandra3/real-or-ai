@@ -1,0 +1,28 @@
+.frame { min-height: 100svh; display: flex; flex-direction: column; }
+.frame > main { flex: 1; }
+.skip { position: fixed; top: 8px; left: 8px; z-index: 9; padding: 12px 18px; border-radius: 8px; background: var(--ink); color: var(--ground); font-weight: 700; transform: translateY(-80px); }
+.skip:focus { transform: none; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px max(4vw, 18px); view-transition-name: top; }
+.is-welcome .top { background: light-dark(#ffc72c, #2b1231); }
+.brand { display: flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 800; font-stretch: 112%; font-size: 20px; letter-spacing: -.01em; white-space: nowrap; text-decoration: none; }
+.brand svg { width: 28px; flex: none; }
+.brand path { fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; }
+.top nav, .tabs { display: flex; align-items: center; gap: 2px; }
+.top nav a, .theme { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 22px; font-weight: 600; white-space: nowrap; text-decoration: none; }
+.top nav a:hover, .theme:hover { background: light-dark(#2b123114, #ffffff1c); }
+.top nav a:focus-visible, .theme:focus-visible { border-radius: 22px; }
+.top nav .active { background: var(--ink); color: var(--ground); }
+.theme { padding: 0 11px; }
+.tabs .icon { display: none; }
+
+@media (max-width: 760px) {
+  .top { padding-block: 6px; }
+  .brand { font-size: 18px; gap: 7px; }
+  .top { gap: 4px; }
+  .top nav a, .theme { padding: 0 8px; font-size: 15px; }
+  /* On phones the menu is at the bottom, where the thumb reaches it */
+  .is-member { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  .tabs { position: fixed; inset: auto 0 0; z-index: 5; justify-content: space-around; padding: 5px 6px calc(5px + env(safe-area-inset-bottom)); background: light-dark(#ffffff, #2a1531); box-shadow: 0 -1px 0 var(--line); view-transition-name: tabs; }
+  .top .tabs a { flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 4px 2px; font-size: 13px; border-radius: 12px; }
+  .tabs .icon { display: block; }
+}

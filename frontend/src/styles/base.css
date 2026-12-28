@@ -1,0 +1,86 @@
+@font-face { font-family: "Mona Sans"; src: url("../font/mona-sans.woff2") format("woff2"); font-weight: 200 900; font-stretch: 75% 125%; font-display: swap; }
+
+/* light-dark(the colour in light mode, the colour in dark mode) */
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#f2ebf4, #1d0d22);
+  --table: light-dark(#e3d6e7, #3a2342);
+  --ink: light-dark(#2b1231, #f8f0fa);
+  --quiet: light-dark(#5f4866, #c2adc8);
+  --line: light-dark(#cdbad2, #523a5a);
+  --field: light-dark(#ffffff, #2a1531);
+  --field-line: light-dark(#8d7494, #92779a);
+  --yolk: #ffc72c;
+  --plum: #2b1231;
+  --paper: light-dark(#ffffff, #f7f0e4);
+  --real: light-dark(#08774a, #6be0a5);
+  --ai: light-dark(#c21e5e, #ff8db5);
+  --not_sure: light-dark(#4b4a86, #b9bbf5);
+  --bad: light-dark(#a3231c, #ffa79e);
+  --bad-ground: light-dark(#fbe0dc, #4d1a1c);
+  --shadow: 0 2px 4px light-dark(#2b123130, #00000080), 0 14px 30px light-dark(#2b123128, #00000070);
+  --swing: cubic-bezier(.2, 1.25, .4, 1);
+  --calm: cubic-bezier(.2, .8, .2, 1);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 450 17px/1.5 "Mona Sans", "Segoe UI", system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3, p, figure, ol, ul, dl, dd { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h1, h2, h3 { font-weight: 800; font-stretch: 116%; line-height: 1.04; letter-spacing: -.022em; text-wrap: balance; }
+h1 { font-size: clamp(36px, 5vw, 62px); }
+h2 { font-size: clamp(26px, 3vw, 38px); }
+h3 { font-size: 21px; }
+img { display: block; width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 4px; }
+main:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
+.lead { margin-top: 14px; max-width: 46ch; font-size: 19px; }
+.small { font-size: 15px; color: var(--quiet); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+.icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hidden-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* One screen of the app */
+.screen { width: 100%; max-width: 1240px; margin-inline: auto; padding: clamp(14px, 2vw, 28px) max(3vw, 18px) 64px; }
+.screen > .go { margin-top: 26px; }
+
+/* Buttons, also for links that look like buttons */
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.go, .line { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 0 22px; border-radius: 25px; font-weight: 700; text-decoration: none; transition: transform .16s var(--calm), background .16s; }
+.go { background: var(--yolk); color: var(--plum); }
+.go:hover { background: #ffd65f; }
+.line { box-shadow: inset 0 0 0 2px var(--ink); }
+.line:hover { background: var(--table); }
+.go:active, .line:active { transform: scale(.96); }
+.go:focus-visible, .line:focus-visible { border-radius: 25px; }
+.go:disabled, .line:disabled, [aria-disabled="true"].go { opacity: .5; cursor: default; }
+[aria-busy="true"].go { opacity: 1; background: linear-gradient(90deg, var(--yolk) 35%, #ffe59a 50%, var(--yolk) 65%) 0 0 / 300% 100%; animation: shine 1.1s linear infinite; }
+@keyframes shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* A photo print: the thing that everything in the app is about. It stays light in dark mode */
+.print { position: relative; display: block; padding: 12px 12px 0; background: var(--paper); box-shadow: var(--shadow); border-radius: 3px; color: var(--plum); text-align: left; }
+.under { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 2px; font-weight: 700; font-size: 16px; }
+@keyframes pop { from { transform: scale(.2); opacity: 0; } }
+
+/* Text fields and messages */
+.field { display: grid; gap: 6px; }
+.field label { font-weight: 700; }
+.field .box { position: relative; display: flex; }
+.field input { width: 100%; min-height: 52px; padding: 10px 14px; border: 2px solid var(--field-line); border-radius: 8px; background: var(--field); color: var(--ink); font: inherit; }
+.field input:focus-visible { outline: 3px solid var(--yolk); outline-offset: 0; border-color: var(--ink); border-radius: 8px; }
+.field [aria-invalid="true"] { border-color: var(--bad); }
+.field .box button { position: absolute; right: 5px; top: 5px; min-height: 42px; padding: 0 12px; border-radius: 5px; background: var(--field); font-size: 15px; font-weight: 650; }
+.field .box:has(button) input { padding-right: 76px; }
+.hint { font-size: 15px; color: var(--quiet); }
+.wrong { font-size: 15px; font-weight: 650; color: var(--bad); }
+.problem { display: flex; gap: 11px; padding: 14px 16px; border-radius: 8px; background: var(--bad-ground); font-weight: 600; animation: arrive .3s var(--calm); }
+.problem .icon { color: var(--bad); margin-top: 2px; }
+@keyframes arrive { from { transform: translateY(-8px); opacity: 0; } }
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}

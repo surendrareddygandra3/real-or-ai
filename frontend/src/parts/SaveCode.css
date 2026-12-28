@@ -1,0 +1,5 @@
+.save-code { display: grid; gap: 16px; justify-items: start; margin-top: 26px; }
+.save-code .code { display: block; padding: 20px 24px; border-radius: 3px; background: var(--paper); color: var(--plum); box-shadow: var(--shadow); font-size: clamp(19px, 5.4vw, 28px); font-weight: 750; letter-spacing: .03em; white-space: nowrap; user-select: all; }
+.save-code .hint:empty { display: none; }
+.tick { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; cursor: pointer; }
+.tick input { width: 24px; height: 24px; margin: 0; accent-color: var(--ink); cursor: pointer; }
