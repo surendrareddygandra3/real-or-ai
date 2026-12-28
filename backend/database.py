@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, Request
-from sqlalchemy import JSON, ForeignKey, create_engine, event
+from sqlalchemy import JSON, Engine, ForeignKey, create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 from sqlalchemy.orm import sessionmaker as make_sessions
 
@@ -62,6 +62,15 @@ class Check(Base):
     tip: Mapped[str | None]
     answers: Mapped[list] = mapped_column(JSON)  # of each model
     areas: Mapped[dict] = mapped_column(JSON, default=dict)  # the important parts, by model
+    feedback: Mapped[str | None]  # what the user says about the answer: right or wrong
+
+
+def add_new_columns(engine: Engine) -> None:
+    """Add columns that a database file from an older version does not have yet."""
+    known = {column["name"] for column in inspect(engine).get_columns("checks")}
+    if "feedback" not in known:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE checks ADD COLUMN feedback VARCHAR"))
 
 
 def open_database(file: Path) -> make_sessions[Session]:
@@ -76,6 +85,7 @@ def open_database(file: Path) -> make_sessions[Session]:
         connection.execute("PRAGMA foreign_keys = ON")
 
     Base.metadata.create_all(engine)
+    add_new_columns(engine)
     return make_sessions(engine)
 
 

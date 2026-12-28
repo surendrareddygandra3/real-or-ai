@@ -1,0 +1,150 @@
+/* The colours of the two models. They are not the colours of an answer */
+.how { --cnn: light-dark(#7a2f8f, #b06ac6); --hybrid: light-dark(#a86800, #c98a10); }
+.how .print { --cnn: #7a2f8f; --hybrid: #a86800; }
+.how section { margin-top: clamp(56px, 8vw, 104px); }
+.how h2:focus { outline: none; }
+.how .lead { max-width: 56ch; }
+.how .next { margin-top: 44px; }
+
+.how .model-mark { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--cnn); forced-color-adjust: none; }
+.how .model-mark.hybrid { width: 13px; height: 13px; border-radius: 1px; background: var(--hybrid); transform: rotate(45deg); }
+
+.how .drawing { display: block; width: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.how .drawing .full { fill: currentColor; stroke: none; }
+.how .drawing text { fill: currentColor; stroke: none; font-size: 16px; font-weight: 700; text-anchor: middle; }
+
+/* What happens with a photo: white prints on a yellow table, from side to side */
+.how .band { margin-top: clamp(34px, 4vw, 52px); margin-inline: calc(50% - 50vw); padding: clamp(36px, 5vw, 64px) calc(50vw - 50%); background: light-dark(#ffc72c, #2b1231); }
+.how .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px clamp(28px, 4.4vw, 64px); margin-top: 30px; }
+.how .steps li { position: relative; }
+.how .steps .picture { display: flex; align-items: center; height: 236px; margin-bottom: 18px; }
+.how .steps li:not(:last-child)::after { content: ""; position: absolute; top: 111px; right: calc(clamp(28px, 4.4vw, 64px) / -2 - 5px); width: 13px; height: 13px; border: solid currentColor; border-width: 3px 3px 0 0; border-radius: 2px; transform: rotate(45deg); }
+.how .steps p { margin-top: 8px; }
+.how .steps .whole { width: 164px; padding: 8px; transform: rotate(-2deg); }
+.how .steps .whole div { position: relative; overflow: hidden; }
+.how .steps .whole i { position: absolute; inset: 0; width: 83%; aspect-ratio: 1; margin: auto; border: 3px solid var(--yolk); box-shadow: 0 0 0 200px #2b1231a8; }
+.how .steps .drawing { width: 206px; max-width: 100%; }
+.how .steps .slips { flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px; }
+.how .steps .slips .print { width: 172px; padding: 12px 16px; font-size: 15px; font-weight: 600; transform: rotate(-2deg); }
+.how .steps .slips .print + .print { margin-left: 16px; transform: rotate(1.5deg); }
+.how .steps .slips b { display: block; font-size: 19px; font-weight: 800; }
+.how .steps .ends { flex-direction: column; align-items: flex-start; justify-content: center; gap: 13px; font-size: 18px; font-weight: 750; }
+.how .steps .ends div { display: flex; align-items: center; gap: 12px; }
+.how .steps .stamp { position: relative; inset: auto; flex: none; }
+
+/* The two models */
+.how .models { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px clamp(28px, 6vw, 88px); margin-top: 32px; }
+.how .models .print { padding: 20px 20px 0; }
+.how .models article:first-child .print { transform: rotate(-.7deg); }
+.how .models article:last-child .print { transform: rotate(.6deg); }
+.how .models .under { min-height: 54px; line-height: 1.3; }
+.how .models h3 { display: flex; align-items: center; gap: 11px; margin-top: 26px; font-size: 25px; }
+.how .models p { margin-top: 10px; max-width: 54ch; }
+.how .models .tile { fill: #f4eff6; stroke: #cdbad2; stroke-width: 1.5; }
+.how .models .faint { opacity: .5; stroke-width: 2; }
+.how .models .grid { stroke: #cdbad2; stroke-width: 1; }
+.how .models .link { stroke: var(--hybrid); stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.how .models .seen .link { stroke-dashoffset: 0; transition: stroke-dashoffset .5s var(--calm); transition-delay: calc(var(--i) * 55ms); }
+.how .models .chosen { fill: var(--hybrid); stroke: #ffffff; stroke-width: 2; }
+
+/* When there is a clear answer */
+.how .rule { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 34px clamp(30px, 5vw, 80px); align-items: center; }
+.how .rule div > p + p { margin-top: 14px; max-width: 50ch; }
+.how .rule li { padding: 20px 0; border-top: 1px solid var(--line); }
+.how .rule li p { margin-top: 10px; }
+.how .rule b { font-weight: 800; white-space: nowrap; }
+.how .meter { display: flex; align-items: flex-end; gap: 12px; padding-top: 20px; font-size: 15px; font-weight: 650; line-height: 1; }
+.how .meter > div { position: relative; flex: 1; height: 14px; border-radius: 7px; background: linear-gradient(to right, var(--real) calc(100% - var(--limit)), var(--table) 0 var(--limit), var(--ai) 0); forced-color-adjust: none; }
+.how .meter div span { position: absolute; top: -20px; display: flex; transform: translateX(-50%); }
+.how .meter.unknown { visibility: hidden; }
+
+/* The graphs */
+.how .graph { margin-top: 44px; }
+.how .graph h3 { font-size: clamp(22px, 2.3vw, 29px); }
+.how .graph .story { margin-top: 12px; max-width: 72ch; }
+.how .graph > .small { margin-top: 10px; max-width: 80ch; }
+.how .legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 22px; font-weight: 650; }
+.how .legend li { display: flex; align-items: center; gap: 9px; }
+.how .graph .lines li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 0 clamp(20px, 3vw, 44px); align-items: center; }
+.how .about { padding: 12px 0; }
+.how .about h4 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.how .about .small { margin-top: 3px; line-height: 1.4; }
+.how .about span { white-space: nowrap; }
+.how .plot { position: relative; align-self: stretch; display: flex; align-items: center; min-height: 74px; border-radius: 4px; }
+.how .plot:hover, .how .plot:focus-visible { background: light-dark(#2b12310d, #ffffff12); }
+/* Space at both sides, so that signs and numbers at the end of the line fit */
+.how .field-of-plot { position: relative; flex: 1; align-self: stretch; margin: 0 50px 0 14px; display: grid; align-content: center; gap: 12px; }
+.how .tick-line { position: absolute; inset-block: 0; width: 1px; background: var(--line); }
+.how .lane { position: relative; height: 16px; }
+.how .lane .range { position: absolute; top: 7px; height: 2px; border-radius: 1px; background: var(--cnn); forced-color-adjust: none; }
+.how .lane.hybrid .range { background: var(--hybrid); }
+.how .lane .spot { position: absolute; top: 1px; display: flex; transform: translateX(-50%); }
+.how .lane .model-mark { box-shadow: 0 0 0 2px var(--ground); }
+.how .lane .value { position: absolute; top: -4px; margin-left: 9px; font-size: 16px; line-height: 24px; }
+.how .axis { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 0 clamp(20px, 3vw, 44px); margin-top: 18px; color: var(--quiet); font-size: 14px; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.how .axis div { grid-column: 2; position: relative; height: 38px; margin: 0 50px 0 14px; }
+.how .axis span { position: absolute; transform: translateX(-50%); text-align: center; }
+.how .axis small { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); font-size: 13px; white-space: nowrap; }
+.how .lines + .axis { margin-top: 6px; }
+
+.how .plot.bar { min-height: 52px; gap: 12px; padding: 0 8px; }
+.how .plot.bar .value { width: 76px; flex: none; font-size: 16px; white-space: nowrap; }
+.how .pieces { flex: 1; display: flex; gap: 2px; height: 28px; }
+.how .piece { display: block; flex: 0 0 0; min-width: 2px; border-radius: 4px; font-style: normal; font-size: 15px; font-weight: 700; line-height: 28px; text-indent: 8px; forced-color-adjust: none; }
+.how .piece.right { background: var(--real); color: light-dark(#ffffff, #2b1231); }
+.how .piece.not_sure { box-shadow: inset 0 0 0 2px var(--not_sure); }
+.how .piece.wrong { background: repeating-linear-gradient(135deg, var(--ai) 0 7px, var(--ground) 7px 9px); }
+.how .legend .piece, .how .tip .piece { flex: none; width: 18px; height: 18px; }
+
+.how .tip { position: absolute; top: calc(100% - 6px); left: 14px; z-index: 3; display: grid; gap: 4px; max-width: 100%; padding: 11px 15px; border-radius: 8px; background: var(--field); box-shadow: 0 0 0 1px var(--line), var(--shadow); font-size: 15px; line-height: 1.4; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .12s; }
+.how .plot:hover .tip, .how .plot:focus .tip { opacity: 1; visibility: visible; }
+.how .tip span { display: flex; align-items: center; gap: 9px; }
+.how .tip b { min-width: 2.8em; font-weight: 800; }
+
+.how .numbers { margin-top: 18px; }
+.how .numbers summary { width: fit-content; padding: 10px 0; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.how .numbers table { width: 100%; max-width: 860px; margin-top: 8px; border-collapse: collapse; font-size: 15px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.how .numbers caption { padding-bottom: 8px; color: var(--quiet); text-align: left; }
+.how .numbers th, .how .numbers td { padding: 10px 12px 10px 0; border-top: 1px solid var(--line); text-align: right; vertical-align: top; }
+.how .numbers th:first-child { width: 40%; text-align: left; }
+.how .numbers tbody th { font-weight: 550; }
+.how .numbers small { color: var(--quiet); font-size: 14px; white-space: nowrap; }
+
+/* While the results load, their place is kept free */
+.how .empty-graph { min-height: 1560px; }
+.how .empty-graph::before { content: ""; display: block; height: 700px; margin-top: 44px; border-radius: 4px; background: repeating-linear-gradient(var(--table) 0 14px, transparent 14px 88px); opacity: .7; }
+.how .no-scores { display: grid; justify-items: start; gap: 16px; margin-top: 26px; }
+
+.how .limits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(30px, 5vw, 80px); margin-top: 28px; }
+.how .limits div { padding: 20px 0 22px; border-top: 1px solid var(--line); }
+.how .limits dt { font-size: 20px; font-weight: 750; }
+.how .limits dd { margin-top: 6px; max-width: 58ch; }
+
+@media (max-width: 980px) {
+  .how .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .how .steps li:nth-child(2)::after { display: none; }
+  .how .rule { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .how .models, .how .limits { grid-template-columns: minmax(0, 1fr); }
+  .how .models .print { padding: 14px 14px 0; }
+  .how .graph .lines li, .how .axis { grid-template-columns: minmax(0, 1fr); }
+  .how .axis div { grid-column: 1; }
+  .how .about { padding: 16px 0 4px; }
+  .how .plot { min-height: 64px; }
+  .how .plot.bar { padding: 0; }
+  .how .piece { font-size: 14px; text-indent: 5px; }
+  .how .plot.bar .value { width: 74px; }
+  .how .numbers th, .how .numbers td { padding-right: 8px; }
+  .how .numbers th:last-child, .how .numbers td:last-child { padding-right: 0; }
+  .how .numbers table { font-size: 14px; }
+  .how .numbers th:first-child { width: 34%; }
+  .how .numbers td small { display: block; font-size: 13px; }
+  .how .empty-graph { min-height: 2100px; }
+}
+@media (max-width: 540px) {
+  .how .steps { grid-template-columns: minmax(0, 1fr); gap: 52px; }
+  .how .steps li:nth-child(n)::after { display: block; top: auto; bottom: -34px; left: 6px; right: auto; transform: rotate(135deg); }
+  .how .steps li:last-child::after { display: none; }
+  .how .steps .picture { height: auto; min-height: 150px; }
+}

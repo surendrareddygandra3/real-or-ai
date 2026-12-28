@@ -1,0 +1,21 @@
+.camera { width: min(860px, 100vw - 24px); max-width: none; max-height: calc(100svh - 24px); padding: 14px; border: 0; border-radius: 6px; background: #1d0d22; color: #f8f0fa; }
+.camera[open] { display: flex; flex-direction: column; gap: 12px; animation: arrive .3s var(--calm); }
+.camera::backdrop { background: #14081ad9; }
+.camera .lens { position: relative; flex: 0 1 66svh; min-height: 240px; overflow: hidden; container-type: size; display: grid; place-items: center; border-radius: 3px; background: #000000; }
+.camera video, .camera .lens img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000000; }
+.camera .mirror { transform: scaleX(-1); }
+.camera .lens p { position: relative; max-width: 40ch; margin: 20px; text-align: center; }
+.camera .lens .problem { text-align: left; background: #4d1a1c; }
+.camera .problem .icon { color: #ffa79e; }
+/* The square that the models see: the shorter side of the picture on the screen, without a small edge */
+.camera i { position: absolute; inset: 0; margin: auto; width: calc(min(100cqw, 100cqh * var(--shape)) / max(1, var(--shape)) * 320 / 384); height: max-content; aspect-ratio: 1; pointer-events: none; --l: #ffc72c 0 0; background: conic-gradient(var(--l)) 0 0 / 34px 4px, conic-gradient(var(--l)) 0 0 / 4px 34px, conic-gradient(var(--l)) 100% 0 / 34px 4px, conic-gradient(var(--l)) 100% 0 / 4px 34px, conic-gradient(var(--l)) 0 100% / 34px 4px, conic-gradient(var(--l)) 0 100% / 4px 34px, conic-gradient(var(--l)) 100% 100% / 34px 4px, conic-gradient(var(--l)) 100% 100% / 4px 34px; background-repeat: no-repeat; }
+.camera .tip { text-align: center; font-size: 15px; }
+.camera .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.camera .line { box-shadow: inset 0 0 0 2px #f8f0fa; }
+.camera .line:hover { background: #ffffff24; }
+.camera :focus-visible { outline-color: #ffffff; }
+@media (max-width: 560px) {
+  .camera { width: 100vw; height: 100svh; max-height: none; border-radius: 0; }
+  .camera .lens { flex-grow: 1; }
+  .camera .go, .camera .line { padding: 0 16px; font-size: 16px; }
+}

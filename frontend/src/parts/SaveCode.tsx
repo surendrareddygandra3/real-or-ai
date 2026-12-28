@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { AccountWithCode } from "../api/account";
 import { APP_NAME } from "../texts/common";
 import { login } from "../texts/login";
+import { saveFile } from "./saveFile";
 import "./SaveCode.css";
 
 /** Shows a recovery code one time. The user can go on after saying that it is saved. */
@@ -22,13 +23,8 @@ export function SaveCode({ account, onSaved }: { account: AccountWithCode; onSav
     () => setCopied(true),
     () => setCopied(false),
   );
-  const saveFile = () => {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([login.fileText(APP_NAME, account.email, code)], { type: "text/plain" }));
-    link.download = "recovery-code.txt";
-    link.click();
-    URL.revokeObjectURL(link.href);
-  };
+  const save = () =>
+    saveFile(new Blob([login.fileText(APP_NAME, account.email, code)], { type: "text/plain" }), "recovery-code.txt");
   return (
     <div className="save-code">
       <output className="code">{code}</output>
@@ -36,7 +32,7 @@ export function SaveCode({ account, onSaved }: { account: AccountWithCode; onSav
         <button className="line" onClick={() => void copy()}>
           {copied ? login.copied : login.copy}
         </button>
-        <button className="line" onClick={saveFile}>
+        <button className="line" onClick={save}>
           {login.saveFile}
         </button>
       </div>

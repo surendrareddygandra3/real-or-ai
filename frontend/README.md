@@ -31,7 +31,7 @@ The first time, run `npm --prefix frontend ci` to install the packages.
 | Folder in `src/` | What it holds |
 |---|---|
 | `routes.tsx` | All addresses of the website, and which screen each one shows |
-| `screens/` | One file for each screen |
+| `screens/` | One file for each screen. The folders beside them hold the parts of one screen |
 | `parts/` | Parts that several screens use: photo print, pencil, text field, menu |
 | `api/` | Everything that talks to the backend |
 | `texts/` | All texts that users read. The name of the app is in `common.ts` |

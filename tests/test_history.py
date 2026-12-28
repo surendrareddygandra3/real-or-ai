@@ -1,7 +1,9 @@
 """Tests for the history: saving, searching, opening and deleting, only for the owner."""
 
 import os
+import sqlite3
 import time
+from contextlib import closing
 from io import BytesIO
 
 import numpy as np
@@ -11,6 +13,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from backend import photo_check
+from backend.database import Check, open_database
 from backend.history import NO_CHECK, PAGE_SIZE
 from backend.photo_check import clean_file_name
 from src.light.checker import to_answer
@@ -235,3 +238,32 @@ def test_delete_an_account_with_everything_in_it(server, other_user, folder, tmp
     assert server.post("/api/accounts", json=PERSON).status_code == 201
     assert names(server) == []
     assert server.get(f"/api/checks/{mine['id']}").status_code == 404
+
+
+def test_the_user_can_say_if_the_answer_was_right(server, other_user):
+    address = f"/api/checks/{check(server)['id']}"
+    assert server.get(address).json()["feedback"] is None
+    for feedback in ("wrong", "right"):  # it can be changed
+        assert server.put(f"{address}/feedback", json={"feedback": feedback}).status_code == 204
+        assert server.get(address).json()["feedback"] == feedback
+    assert server.put(f"{address}/feedback", json={"feedback": "maybe"}).status_code == 422
+    assert other_user.put(f"{address}/feedback", json={"feedback": "wrong"}).status_code == 404
+    assert server.get(address).json()["feedback"] == "right"
+
+
+def test_a_database_from_an_older_version_still_opens(tmp_path):
+    file = tmp_path / "old.db"
+    open_database(file)
+    with closing(sqlite3.connect(file)) as old:
+        old.execute("ALTER TABLE checks DROP COLUMN feedback")
+        old.execute("INSERT INTO users VALUES (1, 'Asha', 'a@example.com', '', '', '2026-12-01')")
+        old.execute(
+            "INSERT INTO checks (id, user_id, created_at, file_name, width, height, answer,"
+            " reason, answers, areas) VALUES ('one', 1, '2026-12-01 10:00:00', 'tree.jpg', 400,"
+            " 300, 'ai', '', '[]', '{}')"
+        )
+        old.commit()
+    for _ in range(2):  # the second time, the column is already there
+        with open_database(file)() as database:
+            saved = database.get(Check, "one")
+            assert (saved.file_name, saved.feedback) == ("tree.jpg", None)

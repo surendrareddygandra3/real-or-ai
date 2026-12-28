@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
+import { CheckingProvider } from "../screens/check/CheckingContext";
 import { APP_NAME, common } from "../texts/common";
 import { Icon } from "./Icon";
 import { useTheme } from "./useTheme";
@@ -14,6 +15,14 @@ const LINKS = [
 
 /** What is around every screen: the top with the menu. On phones the menu is at the bottom. */
 export function Frame() {
+  return (
+    <CheckingProvider>
+      <FrameParts />
+    </CheckingProvider>
+  );
+}
+
+function FrameParts() {
   const { user } = useUser();
   const [theme, changeTheme] = useTheme();
   const isWelcome = useLocation().pathname === "/";
@@ -68,7 +77,8 @@ export function Frame() {
           </Link>
         </nav>
       </footer>
-      <ScrollRestoration />
+      {/* A page that was opened by its address has the key "default". It must not get the place of another page */}
+      <ScrollRestoration getKey={({ key, pathname }) => (key === "default" ? pathname : key)} />
     </div>
   );
 }

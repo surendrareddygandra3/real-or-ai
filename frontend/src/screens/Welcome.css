@@ -20,6 +20,8 @@
 .proof dt { display: flex; align-items: center; gap: 12px; font-weight: 600; }
 .proof dt .cell { width: 16px; }
 .proof dd { font-weight: 800; font-size: 25px; font-stretch: 116%; }
+.try { padding: clamp(48px, 7vw, 96px) max(4vw, 18px); background: light-dark(#f4eff6, #2c1833); }
+.try .examples { max-width: 960px; margin-top: 30px; gap: clamp(12px, 3vw, 36px); }
 .hundred { display: grid; grid-template-columns: repeat(20, 1fr); gap: clamp(3px, .5vw, 7px); }
 .cell { display: block; aspect-ratio: 4 / 5; border-radius: 2px; }
 .cell.right { background: var(--real); }

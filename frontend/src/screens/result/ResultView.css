@@ -1,0 +1,96 @@
+.result { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(28px, 5vw, 76px); align-items: start; }
+.result .photo { width: fit-content; max-width: 100%; margin-inline: auto; view-transition-name: photo; }
+.result .photo .under span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.result .photo figcaption { contain: inline-size; }
+.no-preview { display: grid; place-items: center; width: min(420px, 74vw); aspect-ratio: 1; padding: 30px; background: #eee3f0; text-align: center; }
+.view { position: relative; overflow: hidden; }
+.zoom { position: relative; transition: transform .6s var(--calm); }
+.zoom img { width: auto; max-width: 100%; min-height: 120px; max-height: min(58svh, 540px); }
+.zoom canvas { position: absolute; animation: fade .3s; }
+.view input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.view:has(input:focus-visible) { outline: 3px solid var(--plum); outline-offset: 3px; }
+.handle { position: absolute; inset-block: 0; width: 3px; margin-left: -1.5px; background: #ffffff; box-shadow: 0 0 5px #0006; pointer-events: none; }
+.handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 38px; height: 38px; translate: -50% -50%; border-radius: 50%; background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38'%3E%3Cpath d='M15 12l-7 7 7 7M23 12l7 7-7 7' fill='none' stroke='%232b1231' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); box-shadow: 0 1px 6px #0006; }
+@keyframes fade { from { opacity: 0; } }
+
+/* A grey square covers one part after another. This is what really happens on the server */
+.measuring::after { content: ""; position: absolute; left: 0; top: 0; width: 25%; height: 25%; background: #808080d9; animation: cover 3.2s steps(1) infinite; }
+@keyframes cover {
+  0% { transform: translate(0, 0); } 6.25% { transform: translate(100%, 0); } 12.5% { transform: translate(200%, 0); } 18.75% { transform: translate(300%, 0); }
+  25% { transform: translate(0, 100%); } 31.25% { transform: translate(100%, 100%); } 37.5% { transform: translate(200%, 100%); } 43.75% { transform: translate(300%, 100%); }
+  50% { transform: translate(0, 200%); } 56.25% { transform: translate(100%, 200%); } 62.5% { transform: translate(200%, 200%); } 68.75% { transform: translate(300%, 200%); }
+  75% { transform: translate(0, 300%); } 81.25% { transform: translate(100%, 300%); } 87.5% { transform: translate(200%, 300%); } 93.75% { transform: translate(300%, 300%); }
+}
+
+.parts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 20px; }
+.parts p { flex-basis: 100%; font-size: 15px; min-height: 3em; }
+.switch { display: flex; padding: 3px; border-radius: 25px; background: var(--table); }
+.switch button { min-height: 44px; padding: 0 16px; border-radius: 22px; font-weight: 650; font-size: 15px; }
+.switch button:focus-visible { border-radius: 22px; }
+.switch [aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+.slim { padding: 0 16px; font-size: 15px; }
+
+.right h1 { padding: 18px 0 26px; font-size: clamp(38px, 4.7vw, 64px); font-stretch: 122%; font-weight: 850; white-space: nowrap; }
+.verdict { position: relative; display: inline-block; }
+.reason { max-width: 46ch; min-height: 3em; font-size: 19px; font-weight: 550; }
+
+/* The line between real and AI, with one mark for each model */
+.scale { position: relative; padding: 50px 0 72px; margin: 14px 0 6px; overflow: hidden; }
+.track { position: relative; height: 16px; border-radius: 8px; background: linear-gradient(to right, var(--real) 0 30%, var(--table) 30% 70%, var(--ai) 70%); }
+.track i { position: absolute; inset: 0 30%; background: repeating-linear-gradient(115deg, transparent 0 7px, var(--line) 7px 9px); }
+.mark { position: absolute; left: 0; width: 100%; transform: translateX(calc(var(--p) * 1%)); pointer-events: none; animation: slide .9s cubic-bezier(.3, 1.35, .45, 1) backwards; }
+.mark b { position: absolute; left: 0; padding: 5px 12px; border-radius: 16px; background: var(--ink); color: var(--ground); font-size: 14px; line-height: 1.45; font-weight: 650; white-space: nowrap; transform: translateX(calc(var(--p) * -1%)); }
+.mark::before { content: ""; position: absolute; left: -2.5px; width: 5px; height: 30px; border-radius: 3px; background: var(--ink); box-shadow: 0 0 0 2.5px var(--ground); }
+.mark.one { top: 0; } .one::before { top: 37px; }
+.mark.two { top: 60px; animation-duration: 1.06s; } .two b { top: 21px; } .two::before { top: -8px; }
+.scale .ends { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: 30% 40% 30%; font-size: 14px; font-weight: 600; color: var(--quiet); }
+.scale .ends :nth-child(2) { text-align: center; } .scale .ends :last-child { text-align: right; }
+@keyframes slide { from { transform: translateX(50%); } }
+
+.result .models li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 16px; padding: 11px 0; border-top: 1px solid var(--line); }
+.result .models li:last-child { border-bottom: 1px solid var(--line); }
+.result .models em { font-style: normal; font-size: 14px; color: var(--quiet); }
+.after { display: grid; justify-items: start; gap: 16px; margin-top: 24px; }
+
+/* The photo develops like a print in a darkroom while it is checked */
+.is-busy .zoom img { filter: saturate(0) brightness(1.75) contrast(.28); transition: filter 1.1s; }
+.half .zoom img { filter: saturate(.35) brightness(1.3) contrast(.62); }
+.is-done .zoom img { animation: develop-photo .7s; }
+@keyframes develop-photo { from { filter: saturate(.35) brightness(1.3) contrast(.62); } }
+.is-done .verdict .pencil path { animation-delay: .5s; }
+.is-done .models, .is-done .after { animation: fade .4s .25s backwards; }
+.is-busy .mark { animation: look 1.1s ease-in-out infinite alternate; }
+.is-busy .two { animation-duration: 1.45s; animation-direction: alternate-reverse; }
+@keyframes look { from { transform: translateX(36%); } to { transform: translateX(64%); } }
+
+@media (max-width: 860px) {
+  /* Answer, photo, then the details */
+  .result { display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
+  .result .right { display: contents; }
+  .right h1, .reason { order: -1; }
+  .right h1 { padding: 14px 6px 6px; }
+  .reason { min-height: 0; }
+  .scale, .after { margin: 0; }
+  .zoom img { max-height: 44svh; }
+}
+@media (max-width: 480px) {
+  .parts { gap: 10px 6px; }
+  .switch button { padding: 0 12px; }
+  .parts .slim { padding: 0 13px; }
+}
+
+/* Below the answer: feedback and the other buttons */
+.feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 48px; }
+.feedback p { font-weight: 650; }
+@media (max-width: 480px) { .feedback p { flex-basis: 100%; } }
+.feedback .line { min-width: 64px; }
+.feedback [aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+.plain-link { min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 6px; font-weight: 650; }
+.result .confirm { max-width: min(440px, 100vw - 32px); padding: 26px; border: 0; border-radius: 8px; background: var(--ground); color: var(--ink); box-shadow: var(--shadow); }
+.result .confirm[open] { animation: arrive .25s var(--calm); }
+.result .confirm::backdrop { background: #14081a99; }
+.result .confirm p { margin: 12px 0 22px; }
+.result .confirm .danger { background: var(--bad); color: var(--ground); }
+.no-photo { width: 100%; max-width: 520px; aspect-ratio: 1; }
+@media (max-width: 860px) { .no-photo { margin-top: 90px; } }

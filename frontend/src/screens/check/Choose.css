@@ -1,0 +1,29 @@
+.choose .problem { margin-top: 20px; max-width: 640px; }
+.choose .again { margin-top: 12px; }
+.desk { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; margin-top: 26px; }
+.empty { transform: rotate(-.8deg); transition: transform .3s var(--swing); }
+.empty .inner { display: grid; place-items: center; align-content: center; gap: 18px; min-height: clamp(270px, 46svh, 430px); padding: 20px; background: #f1e9f3; text-align: center; transition: background .2s; }
+.empty svg { width: 74px; fill: none; stroke: var(--plum); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s var(--swing); }
+.empty .big { font-size: clamp(24px, 2.6vw, 34px); font-weight: 800; font-stretch: 116%; line-height: 1.1; letter-spacing: -.022em; }
+.empty .row { justify-content: center; }
+.empty .line { box-shadow: inset 0 0 0 2px var(--plum); }
+.empty .line:hover { background: #ffffff; }
+.empty :focus-visible { outline-color: var(--plum); }
+.empty .under { font-weight: 550; }
+/* Nobody can drop files with a finger */
+.empty .touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .empty .touch { display: block; }
+  .empty .mouse { display: none; }
+}
+.empty.over { transform: scale(1.02); }
+.empty.over .inner { background: var(--yolk); }
+.empty.over svg { transform: translateY(12px) scale(1.15); }
+.aside h2 { font-size: 24px; }
+.aside p { margin-top: 6px; }
+.aside .examples { margin: 20px 0 22px; gap: 10px; }
+
+@media (max-width: 860px) {
+  .desk { grid-template-columns: minmax(0, 1fr); margin-top: 18px; }
+  .empty .inner { min-height: 300px; }
+}

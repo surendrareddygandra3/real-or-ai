@@ -1,8 +1,11 @@
 import type { MainAnswer } from "../parts/Pencil";
+import { saveFile } from "../parts/saveFile";
 import { common } from "../texts/common";
 import { ask, LOGIN_ENDED, ServerError, toServerError } from "./server";
 
 export type ModelKind = "cnn" | "hybrid";
+/** What the user says about the main answer */
+export type Feedback = "right" | "wrong";
 
 export interface ModelAnswer {
   model: ModelKind;
@@ -20,6 +23,7 @@ export interface PhotoCheck {
   checked_at: string;
   main: { answer: MainAnswer; confidence: number | null; reason: string; tip: string | null };
   answers: ModelAnswer[];
+  feedback: Feedback | null;
 }
 
 export interface PhotoAreas {
@@ -45,13 +49,29 @@ export interface HistoryPage {
 }
 
 export const photoAddress = (id: string) => `/api/checks/${id}/photo`;
-/** The PDF. A link with this address downloads it. */
-export const reportAddress = (id: string) =>
-  `/api/checks/${id}/report?utc_minutes=${-new Date().getTimezoneOffset()}`;
+
+/** Get the PDF and save it on this device. The first time it takes some seconds. */
+export async function downloadReport(id: string): Promise<void> {
+  let reply: Response;
+  let file: Blob;
+  try {
+    reply = await fetch(`/api/checks/${id}/report?utc_minutes=${-new Date().getTimezoneOffset()}`);
+    file = await reply.blob();
+  } catch {
+    throw new ServerError(common.noConnection, 0);
+  }
+  if (!reply.ok) {
+    if (reply.status === 401) window.dispatchEvent(new Event(LOGIN_ENDED));
+    throw toServerError(reply.status, await file.text().then(JSON.parse).catch(() => null));
+  }
+  const name = /filename\*=UTF-8''([^;]+)/i.exec(reply.headers.get("content-disposition") ?? "")?.[1];
+  saveFile(file, name ? decodeURIComponent(name) : "report.pdf");
+}
 
 export const readCheck = (id: string, signal?: AbortSignal) => ask<PhotoCheck>("GET", `/checks/${id}`, undefined, signal);
 export const readAreas = (id: string, model: ModelKind, signal?: AbortSignal) =>
   ask<PhotoAreas>("GET", `/checks/${id}/areas/${model}`, undefined, signal);
+export const sendFeedback = (id: string, feedback: Feedback) => ask<null>("PUT", `/checks/${id}/feedback`, { feedback });
 export const deleteCheck = (id: string) => ask<null>("DELETE", `/checks/${id}`);
 export const deleteHistory = () => ask<null>("DELETE", "/checks");
 

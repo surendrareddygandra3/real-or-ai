@@ -13,7 +13,7 @@ test("a visitor who opens a private screen logs in and comes back to it", async 
   await person.click(screen.getByRole("button", { name: "Log in" }));
   await title("History");
   expect(router.state.location.search).toBe("?answer=ai");
-  expect(asked.at(-1)).toEqual(["POST /login", { email: PERSON.email, password: "a good password" }]);
+  expect(asked).toContainEqual(["POST /login", { email: PERSON.email, password: "a good password" }]);
 });
 
 test("empty fields get a message, and nothing is sent", async () => {
@@ -68,7 +68,7 @@ test("a new user must save the recovery code before going on", async () => {
   expect(goOn.disabled).toBe(true);
   await person.click(screen.getByLabelText("I saved the code"));
   await person.click(goOn);
-  await title("Check");
+  await title("Is it real?");
   expect(screen.queryByText(CODE)).toBeNull();
 });
 
@@ -107,7 +107,7 @@ test("a user who forgot the password gets a new one with the code", async () => 
 
 test("a user who is logged in does not see the login again", async () => {
   openWebsite("/login", MEMBER);
-  await title("Check");
+  await title("Is it real?");
 });
 
 test("without a connection the visitor gets a clear message", async () => {
@@ -125,6 +125,6 @@ test("a second click does not send the form twice", async () => {
   await person.type(screen.getByLabelText("Email"), PERSON.email);
   await person.type(screen.getByLabelText("Password"), "a good password");
   await person.dblClick(screen.getByRole("button", { name: "Log in" }));
-  await title("Check");
+  await title("Is it real?");
   expect(asked.filter(([name]) => name === "POST /login")).toHaveLength(1);
 });

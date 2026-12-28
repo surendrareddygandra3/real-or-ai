@@ -33,6 +33,7 @@ Press `Ctrl+C` to stop the server. Only this computer can open it.
 | `GET /api/checks/{id}` | Opens a saved check |
 | `GET /api/checks/{id}/photo` | The photo of a saved check |
 | `GET /api/checks/{id}/report` | Downloads the PDF report. `utc_minutes` is the time zone of the user, for example 330 for India |
+| `PUT /api/checks/{id}/feedback` | Saves if the user thinks the answer was right. `feedback` is `right` or `wrong` |
 | `DELETE /api/checks/{id}` | Deletes a check and its photo |
 | `DELETE /api/checks` | Deletes the whole history of the user |
 | `GET /api/checks/{id}/areas/{model}` | Marks the parts of a photo that affected one model most (`model` is `cnn` or `hybrid`). The first time it takes some seconds, so the website asks for it after the answer. Then the result is saved |

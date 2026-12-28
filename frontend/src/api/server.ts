@@ -15,8 +15,10 @@ export const LOGIN_ENDED = "login-ended";
 /** Read the message of the server from an answer that was not good. */
 export function toServerError(status: number, result: unknown): ServerError {
   const detail = (result as { detail?: unknown } | null)?.detail;
+  if (typeof detail === "string") return new ServerError(detail, status);
+  // Without a text of our server, the answer came from something in between
   if (status >= 502 && status <= 504) return new ServerError(common.noConnection, 0);
-  return new ServerError(typeof detail === "string" ? detail : common.notWorked, status);
+  return new ServerError(common.notWorked, status);
 }
 
 /** Send something to the server. Returns its answer, or throws a ServerError. */

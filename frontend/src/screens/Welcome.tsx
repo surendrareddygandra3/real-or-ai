@@ -6,7 +6,9 @@ import { PencilCircle } from "../parts/Pencil";
 import faceAi from "../pictures/face-ai.webp";
 import faceReal from "../pictures/face-real.webp";
 import { ANSWER_WORDS } from "../texts/common";
+import { result } from "../texts/result";
 import { welcome } from "../texts/welcome";
+import { Examples } from "./result/Examples";
 import "./Welcome.css";
 
 const FACES = [
@@ -19,6 +21,10 @@ export function Welcome() {
     <Page className="welcome">
       <Game />
       <Proof />
+      <section className="try">
+        <h2>{result.examples}</h2>
+        <Examples />
+      </section>
     </Page>
   );
 }
