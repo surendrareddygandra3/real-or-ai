@@ -2,11 +2,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { checkPhoto, type PhotoCheck } from "../../api/checks";
 import { ServerError } from "../../api/server";
 import { useUser } from "../../parts/UserContext";
-import { check as texts } from "../../texts/check";
+import { check as texts, MOST_MEGABYTES } from "../../texts/check";
 import { common } from "../../texts/common";
 
 export const MOST_PHOTOS = 10;
-const MOST_BYTES = 10 * 1024 * 1024;
+const MOST_BYTES = MOST_MEGABYTES * 1024 * 1024;
 
 export interface Item {
   key: number;

@@ -110,9 +110,9 @@ test("wrong files are found before the upload", () => {
   expect(findProblem(photo("phone.HEIC", ""))).toBeNull(); // some browsers do not know this type
   expect(findProblem(photo("notes.pdf", "application/pdf"))).toMatch(/not a photo/);
   expect(findProblem(new File([], "empty.jpg", { type: "image/jpeg" }))).toMatch(/empty/);
-  const big = photo();
-  Object.defineProperty(big, "size", { value: 10 * 1024 * 1024 + 1 });
-  expect(findProblem(big)).toMatch(/10 MB/);
+  const sized = (size: number) => Object.defineProperty(photo(), "size", { value: size });
+  expect(findProblem(sized(25 * 1024 * 1024))).toBeNull();
+  expect(findProblem(sized(25 * 1024 * 1024 + 1))).toMatch(/25 MB/);
 });
 
 test("several photos are checked one after another, and a wrong file stops nothing", async () => {

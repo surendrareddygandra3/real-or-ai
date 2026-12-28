@@ -47,7 +47,7 @@ The photo functions work only for users who are logged in.
 | File | What happens |
 |---|---|
 | JPG, PNG, WebP, HEIC (iPhone), AVIF, BMP, GIF without movement | Works |
-| More than 10 MB, or more than 64 million pixels | Refused. The size is checked before the photo is opened |
+| More than 25 MB, or more than 64 million pixels | Refused. The size is checked before the photo is opened |
 | Less than 256 x 256 pixels | Refused |
 | Moving pictures, videos, documents, damaged photos | Refused |
 

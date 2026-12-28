@@ -32,6 +32,7 @@ test("a saved check shows the main answer and both models", async () => {
   expect(screen.getByText("93% sure")).toBeTruthy(); // never rounded up
   expect(screen.getByText("61% sure")).toBeTruthy();
   expect(screen.getByText("best in our tests")).toBeTruthy();
+  expect(screen.getAllByText(/The answer can be wrong/)).toHaveLength(1);
   expect(screen.getByAltText(/market\.jpg/).getAttribute("src")).toBe("/api/checks/abc/photo");
 });
 
@@ -74,6 +75,7 @@ test("a problem with the important parts leaves the photo as it is", async () =>
 test("feedback is saved, and shown when the check is opened again", async () => {
   const { asked, person } = openWebsite("/check/abc", { ...SAVED, "PUT /checks/abc/feedback": [204] });
   await title();
+  expect(screen.getByText(/It does not change the result/)).toBeTruthy();
   await person.click(screen.getByRole("button", { name: "No" }));
   expect(await screen.findByText(/Thank you/)).toBeTruthy();
   expect(asked).toContainEqual(["PUT /checks/abc/feedback", { feedback: "wrong" }]);

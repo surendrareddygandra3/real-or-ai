@@ -15,6 +15,7 @@ from tiny_heic import TINY_HEIC
 from backend import photo_check
 from backend.photo_check import (
     MOST_BYTES,
+    MOST_MEGABYTES,
     MOVING,
     NOT_A_PHOTO,
     NOT_SAVED,
@@ -155,7 +156,7 @@ def test_a_huge_upload_is_stopped_before_the_login(server):
 def test_a_huge_upload_without_a_size_is_stopped(server):
     def parts():
         yield b'--x\r\nContent-Disposition: form-data; name="photo"; filename="a.jpg"\r\n\r\n'
-        for _ in range(20):
+        for _ in range(MOST_MEGABYTES + 5):
             yield bytes(1024 * 1024)
 
     kind = {"content-type": "multipart/form-data; boundary=x"}
