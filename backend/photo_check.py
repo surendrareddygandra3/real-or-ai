@@ -28,7 +28,7 @@ logger = get_logger(__name__)
 router = APIRouter(prefix="/api", tags=["Photo check"])
 
 MODEL_NAMES = {"cnn": "Model 1", "hybrid": "Model 2"}
-MOST_MEGABYTES = 10
+MOST_MEGABYTES = 25  # the website has the same number in src/texts/check.ts
 MOST_BYTES = MOST_MEGABYTES * 1024 * 1024
 MOST_MEGAPIXELS = 64  # one such photo needs about 200 MB of memory
 READABLE = ["JPEG", "PNG", "WEBP", "HEIF", "AVIF", "BMP", "GIF"]

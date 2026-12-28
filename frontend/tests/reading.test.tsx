@@ -20,7 +20,7 @@ test("a question opens and closes, and others stay as they are", async () => {
 test("the answer about files has the real limits", () => {
   openWebsite("/questions", VISITOR);
   const answer = details("Which files work?").textContent;
-  for (const fact of ["JPG", "PNG", "WebP", "HEIC", "10 MB", "256 x 256", "10 photos"]) expect(answer).toContain(fact);
+  for (const fact of ["JPG", "PNG", "WebP", "HEIC", "25 MB", "256 x 256", "10 photos"]) expect(answer).toContain(fact);
 });
 
 test("there are 9 to 12 questions, and their links go to the right screens", () => {

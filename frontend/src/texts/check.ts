@@ -1,5 +1,8 @@
 import { common } from "./common";
 
+/** The largest photo. The server has the same number in photo_check.py */
+export const MOST_MEGABYTES = 25;
+
 export const check = {
   title: "Is it real?",
   drop: "Drop photos here",
@@ -7,12 +10,12 @@ export const check = {
   dropNow: "Let go to check",
   choose: "Choose photos",
   camera: "Take a photo",
-  limits: "Up to 10 photos, 10 MB each",
+  limits: `Up to 10 photos, ${MOST_MEGABYTES} MB each`,
   aside: "No photo at hand?",
   asideText: "Look at one of these results.",
   files: "JPG, PNG, WebP and HEIC work. You can also paste a photo. Original photos give better answers than screenshots.",
   tooMany: (all: number, most: number) => `You chose ${all} files. Only the first ${most} are checked.`,
-  tooBig: "This photo is larger than 10 MB. Choose a smaller one.",
+  tooBig: `This photo is larger than ${MOST_MEGABYTES} MB. Choose a smaller one.`,
   notPhoto: "This file is not a photo we can read. Choose a JPG, PNG, WebP or HEIC file.",
   empty: "This file is empty. Choose another one.",
   again: "Try again",

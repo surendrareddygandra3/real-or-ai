@@ -1,3 +1,5 @@
+import { MOST_MEGABYTES } from "./check";
+
 interface Question {
   question: string;
   /** Each text is one paragraph */
@@ -62,7 +64,7 @@ export const questions: { title: string; lead: string; groups: { title: string; 
         {
           question: "Which files work?",
           answer: [
-            "JPG, PNG, WebP and HEIC, the format of iPhones. A photo can have up to 10 MB and must be at least 256 x 256 pixels. Moving pictures and videos do not work.",
+            `JPG, PNG, WebP and HEIC, the format of iPhones. A photo can have up to ${MOST_MEGABYTES} MB and must be at least 256 x 256 pixels. Moving pictures and videos do not work.`,
             "You can check up to 10 photos at a time.",
           ],
           link: { to: "/check", text: "Check a photo" },
