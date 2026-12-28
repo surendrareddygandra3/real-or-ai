@@ -1,0 +1,13 @@
+.pencil { position: absolute; overflow: visible; pointer-events: none; z-index: 2; }
+.pencil path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; animation: draw .75s cubic-bezier(.5, .1, .2, 1) backwards; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.is-real { color: var(--real); }
+.is-ai { color: var(--ai); }
+.is-not_sure { color: var(--not_sure); }
+.is-real.on-paper { color: #08774a; }
+.is-ai.on-paper { color: #c21e5e; }
+.is-not_sure.on-paper { color: #4b4a86; }
+
+.stamp { position: absolute; right: 0; bottom: 30px; width: 50px; height: 50px; border-radius: 50%; background: #ffffff; box-shadow: 0 2px 7px #2b123155; animation: pop .35s var(--swing) backwards; }
+.stamp .pencil { inset: 9px; }
+.stamp path { animation-duration: .42s; }

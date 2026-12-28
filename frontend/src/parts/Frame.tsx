@@ -1,0 +1,63 @@
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
+import { APP_NAME, common } from "../texts/common";
+import { Icon } from "./Icon";
+import { useTheme } from "./useTheme";
+import { useUser } from "./UserContext";
+import "./Frame.css";
+
+const LINKS = [
+  { to: "/check", icon: "check", text: common.check },
+  { to: "/history", icon: "history", text: common.history },
+  { to: "/how-it-works", icon: "howItWorks", text: common.howItWorks },
+  { to: "/account", icon: "account", text: common.account },
+] as const;
+
+/** What is around every screen: the top with the menu. On phones the menu is at the bottom. */
+export function Frame() {
+  const { user } = useUser();
+  const [theme, changeTheme] = useTheme();
+  const isWelcome = useLocation().pathname === "/";
+  return (
+    <div className={`frame ${isWelcome ? "is-welcome" : ""} ${user ? "is-member" : ""}`}>
+      <a className="skip" href="#content">
+        {common.skip}
+      </a>
+      <header className="top">
+        <Link to="/" className="brand" viewTransition>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M12 5C22 2 29 8 28 17 27 27 17 30 9 27 2 23 3 8 20 6" />
+          </svg>
+          {APP_NAME}
+        </Link>
+        <nav aria-label={common.mainMenu}>
+          {user ? (
+            <div className="tabs">
+              {LINKS.map(({ to, icon, text }) => (
+                <NavLink key={to} to={to} viewTransition>
+                  <Icon name={icon} />
+                  {text}
+                </NavLink>
+              ))}
+            </div>
+          ) : (
+            <>
+              <NavLink to="/how-it-works" viewTransition>
+                {common.howItWorks}
+              </NavLink>
+              {user === null && (
+                <NavLink to="/login" viewTransition>
+                  {common.logIn}
+                </NavLink>
+              )}
+            </>
+          )}
+          <button className="theme" onClick={changeTheme} aria-label={theme === "dark" ? common.toLight : common.toDark}>
+            <Icon name={theme === "dark" ? "sun" : "moon"} />
+          </button>
+        </nav>
+      </header>
+      <Outlet />
+      <ScrollRestoration />
+    </div>
+  );
+}
