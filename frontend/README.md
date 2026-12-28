@@ -2,7 +2,11 @@
 
 The website of the app, made with React and TypeScript. `design/` shows the first clickable design of the look and the motion.
 
+The backend sends the finished website from `frontend/dist`, so users need only one address: http://127.0.0.1:8000.
+
 ## Start it while building
+
+This way, each change is visible at once, without a new build.
 
 Start the backend in one terminal, in the project folder:
 

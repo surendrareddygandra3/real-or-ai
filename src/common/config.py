@@ -30,6 +30,7 @@ RESULTS_DIR = PROJECT_ROOT / "results"
 LOGS_DIR = PROJECT_ROOT / "logs"
 STORAGE_DIR = PROJECT_ROOT / "storage"  # accounts and photos of the app, private
 DATABASE_FILE = STORAGE_DIR / "app.db"
+WEBSITE_DIR = PROJECT_ROOT / "frontend" / "dist"  # the finished website
 DOCS_IMAGES_DIR = PROJECT_ROOT / "docs" / "images"  # pictures of the guides and reports
 
 # Columns of sources.csv, in order

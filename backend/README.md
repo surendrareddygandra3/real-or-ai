@@ -12,7 +12,7 @@ The light models must be in `models/light/` ([how to make them](../models/README
 
 | Address | What you see |
 |---|---|
-| http://127.0.0.1:8000 | A plain test page: create an account, choose a photo and see the answer |
+| http://127.0.0.1:8000 | The website. Build it first: `npm --prefix frontend ci`, then `npm --prefix frontend run build` |
 | http://127.0.0.1:8000/docs | A list of all functions, made by FastAPI. It needs the internet |
 
 Press `Ctrl+C` to stop the server. Only this computer can open it.
@@ -117,7 +117,7 @@ A grey square covers one part of the photo at a time, in 81 places. If a model i
 | `main.py` | Starts the server and loads the models once |
 | `accounts.py` | Accounts, login and recovery code |
 | `secret_values.py` | Makes and compares scrambled passwords, codes and keys |
-| `safety.py` | Limits wrong tries and uploads, refuses other websites, and explains errors |
+| `safety.py` | Limits wrong tries and uploads, refuses other websites, tells the browser to be strict, and explains errors |
 | `scores.py` | The scores of our tests |
 | `database.py` | The tables of the database |
 | `photo_check.py` | The photo check |
@@ -126,7 +126,7 @@ A grey square covers one part of the photo at a time, in 81 places. If a model i
 | `report_page.py` | Draws the page of the report |
 | `photo_store.py` | Saves and deletes the photos |
 | `important_areas.py` | The important parts of a photo |
-| `static/test-page.html` | The test page, until the real website is ready |
+| `website.py` | Sends the finished website, so that the app has one address |
 
 ## Check that the answers are right
 
