@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design of the website</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffc72c'/%3E%3Cpath d='M12 6C22 3 28 9 27 17 26 26 17 29 10 26 3 22 4 9 19 7' fill='none' stroke='%232b1231' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="font/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button class="brand" data-go="welcome"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 5C22 2 29 8 28 17 27 27 17 30 9 27 2 23 3 8 20 6"/></svg><span data-name></span></button>
+  <nav aria-label="Main">
+    <button data-go="check" class="inside">Check</button>
+    <button data-later="History comes in step 7.5." class="inside">History</button>
+    <button data-later="How it works comes in step 7.6.">How it works</button>
+    <button data-go="check" class="outside">Log in</button>
+  </nav>
+</header>
+
+<main id="welcome" class="screen">
+  <section class="hero">
+    <div class="say">
+      <h1 tabindex="-1">One of these people does not exist.</h1>
+      <p id="ask" role="status">Which photo is real? Tap it.</p>
+      <button class="go" data-go="check">Check your own photo</button>
+    </div>
+    <div class="pair">
+      <button class="print" data-face="face-ai"><img src="pictures/face-ai.webp" alt="A smiling person with grey hair and glasses" width="900" height="900"><span class="under"></span></button>
+      <button class="print" data-face="face-real"><img src="pictures/face-real.webp" alt="A smiling person with a moustache and glasses" width="640" height="640"><span class="under"></span></button>
+    </div>
+  </section>
+  <section class="proof">
+    <div>
+      <h2>It says so when it is not sure</h2>
+      <p>This is what happened with 100 everyday pictures that our models had never seen before.</p>
+      <dl>
+        <div><dt><i class="cell right"></i>Right answer</dt><dd>64</dd></div>
+        <div><dt><i class="cell unsure"></i>“Not sure”</dt><dd>26</dd></div>
+        <div><dt><i class="cell wrong"></i>Wrong answer</dt><dd>10</dd></div>
+      </dl>
+    </div>
+    <div id="hundred" role="img" aria-label="100 small frames: 64 right, 26 not sure, 10 wrong"></div>
+  </section>
+  <section class="try">
+    <h2>See a result</h2>
+    <div class="samples"></div>
+  </section>
+  <footer><p>The answer can be wrong. Don’t use it as the only proof.</p></footer>
+</main>
+
+<main id="check" class="screen" hidden>
+  <h1 tabindex="-1">Is it real?</h1>
+  <div class="desk">
+    <div id="drop" class="print empty">
+      <div class="inner">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="9" y="13" width="46" height="38" rx="2"/><path d="M9 43l13-13 11 11 7-7 15 13"/><circle cx="41" cy="24" r="4"/></svg>
+        <p class="big">Drop photos here</p>
+        <div class="row"><button class="go" id="choose">Choose photos</button><button class="line" data-later="The camera comes in step 7.3.">Take a photo</button></div>
+      </div>
+      <span class="under">Up to 10 photos, 10 MB each</span>
+    </div>
+    <div class="aside">
+      <h2>No photo at hand?</h2>
+      <p>Try one of these.</p>
+      <div class="samples"></div>
+      <p class="small">JPG, PNG, WebP and HEIC work. Original photos give better answers than screenshots.</p>
+    </div>
+  </div>
+</main>
+
+<main id="many" class="screen" hidden>
+  <div class="head"><h1 tabindex="-1" id="many-title"></h1><p id="many-text" role="status"></p></div>
+  <div class="bar" aria-hidden="true"><i></i></div>
+  <ol id="sheet"></ol>
+  <div class="row"><button class="go" data-go="check">Check more photos</button></div>
+</main>
+
+<main id="result" class="screen" hidden>
+  <button class="back" id="back">Back to all photos</button>
+  <div class="answer">
+    <div class="left">
+      <figure class="print" id="photo">
+        <div class="view"><div class="zoom"><img alt="Your photo"><canvas width="320" height="320"></canvas></div><i class="handle"></i><input type="range" min="0" max="100" value="100" aria-label="Show less or more of the coloured parts"></div>
+        <figcaption class="under"></figcaption>
+      </figure>
+      <div class="parts">
+        <div class="switch" role="group" aria-label="Important parts for"><button data-part="off">Photo</button><button data-part="0">Model 1</button><button data-part="1">Model 2</button></div>
+        <button class="line slim" id="zoom">Zoom in</button>
+        <p id="part-text" role="status"></p>
+      </div>
+    </div>
+    <div class="right">
+      <h1 tabindex="-1"><span id="verdict"></span></h1>
+      <p id="reason" role="status"></p>
+      <div class="scale" role="img">
+        <div class="track"><i></i></div>
+        <div class="mark one"><b>Model 1 <span></span></b></div>
+        <div class="mark two"><b>Model 2 <span></span></b></div>
+        <div class="ends"><span>Real</span><span>Too close</span><span>AI</span></div>
+      </div>
+      <ul id="models"></ul>
+      <div class="row" id="after"><button class="go" data-go="check">Check another photo</button><button class="line" data-later="The PDF is ready in the backend. The button is connected in step 7.4.">Download PDF</button></div>
+      <button class="line" id="cancel" data-go="check">Cancel</button>
+      <p class="small" id="care">The answer can be wrong. Don’t use it as the only proof.</p>
+    </div>
+  </div>
+</main>
+
+<p id="toast" role="status" hidden></p>
+
+<aside class="tools" aria-label="Only for looking at the design">
+  <span>Design</span>
+  <button data-go="welcome">Welcome</button><button data-go="check">Check</button><button data-open="rickshaw">AI</button><button data-open="temple">Real</button><button data-open="boats">Not sure</button><button id="ten">10 photos</button>
+  <label>Name <select id="names"><option>Real or AI</option><option>Nijam</option><option>Verilens</option><option>Realyze</option><option>Pixtrue</option><option>Fotrue</option></select></label>
+  <button id="theme">Dark</button>
+</aside>
+<script src="answers.js"></script>
+<script src="design.js"></script>
+</body>
+</html>
