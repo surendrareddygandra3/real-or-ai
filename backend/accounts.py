@@ -5,7 +5,7 @@ from typing import Annotated
 
 from email_validator import EmailNotValidError, validate_email
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -45,46 +45,56 @@ NO_NAME = "Enter your name."
 LONG_NAME = f"This name is too long. Use at most {LONGEST_NAME} characters."
 
 
+def refuse_broken_letters(text: str) -> str:
+    """Refuse half letters, such as half of an emoji. Nothing can save or scramble them."""
+    if any("\ud800" <= letter <= "\udfff" for letter in text):
+        raise ValueError("broken letter")
+    return text
+
+
+Text = Annotated[str, AfterValidator(refuse_broken_letters)]
+
+
 class NewAccount(BaseModel):
     """What a person fills in to create an account."""
 
-    name: str
-    email: str
-    password: str
+    name: Text
+    email: Text
+    password: Text
 
 
 class LoginForm(BaseModel):
     """What a person fills in to log in."""
 
-    email: str
-    password: str
+    email: Text
+    password: Text
 
 
 class RecoveryForm(BaseModel):
     """What a person fills in after forgetting the password."""
 
-    email: str
-    recovery_code: str
-    new_password: str
+    email: Text
+    recovery_code: Text
+    new_password: Text
 
 
 class NameForm(BaseModel):
     """A new name."""
 
-    name: str
+    name: Text
 
 
 class PasswordForm(BaseModel):
     """A new password, with the old one as proof."""
 
-    old_password: str
-    new_password: str
+    old_password: Text
+    new_password: Text
 
 
 class ProofForm(BaseModel):
     """The password, as proof that it is really the user."""
 
-    password: str
+    password: Text
 
 
 class Account(BaseModel):

@@ -16,6 +16,7 @@ MOST_FORM_BYTES = 64 * 1024  # much more than any name, email or password needs
 
 UPLOAD_TOO_BIG = "This is too much data. Choose a smaller file."
 WRONG_REQUEST = "Something is missing or wrong in this request."
+DELETED = "This was deleted in the meantime."
 UNEXPECTED = "Something went wrong on our side. Try again in a moment."
 
 
@@ -121,6 +122,11 @@ async def explain_wrong_request(_: Request, error: RequestValidationError) -> JS
     """Send a short text for a wrong request. Never repeat what the user typed."""
     fields = sorted({str(problem["loc"][-1]) for problem in error.errors()})
     return JSONResponse({"detail": WRONG_REQUEST, "fields": fields}, 422)
+
+
+async def explain_deleted(_: Request, __: Exception) -> JSONResponse:
+    """Say that something is gone, if it was deleted while a request was still using it."""
+    return JSONResponse({"detail": DELETED}, 404)
 
 
 async def explain_unexpected_error(_: Request, __: Exception) -> JSONResponse:
