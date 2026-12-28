@@ -20,6 +20,8 @@
 .proof dt { display: flex; align-items: center; gap: 12px; font-weight: 600; }
 .proof dt .cell { width: 16px; }
 .proof dd { font-weight: 800; font-size: 25px; font-stretch: 116%; }
+.try { padding: clamp(48px, 7vw, 96px) max(4vw, 18px); background: light-dark(#f4eff6, #2c1833); }
+.try .examples { max-width: 960px; margin-top: 30px; gap: clamp(12px, 3vw, 36px); }
 .hundred { display: grid; grid-template-columns: repeat(20, 1fr); gap: clamp(3px, .5vw, 7px); }
 .cell { display: block; aspect-ratio: 4 / 5; border-radius: 2px; }
 .cell.right { background: var(--real); }
@@ -27,7 +29,6 @@
 .cell.wrong { background: linear-gradient(to top right, transparent 44%, light-dark(#ffffff, #1d0d22) 44% 56%, transparent 56%), var(--ai); }
 .hundred .cell { opacity: 0; transform: scale(.3); }
 .hundred.seen .cell { opacity: 1; transform: none; transition: .35s var(--swing); transition-delay: calc(var(--i) * 9ms); }
-.welcome footer { padding: 26px max(4vw, 18px); border-top: 1px solid var(--line); color: var(--quiet); font-size: 15px; }
 
 @media (max-width: 860px) {
   .hero, .proof { grid-template-columns: minmax(0, 1fr); }

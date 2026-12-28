@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { vi } from "vitest";
 import { UserProvider } from "../src/parts/UserContext";
@@ -26,9 +27,11 @@ export function openWebsite(address: string, replies: Replies) {
   });
   const router = createMemoryRouter(routes, { initialEntries: [address] });
   render(
-    <UserProvider>
-      <RouterProvider router={router} />
-    </UserProvider>,
+    <StrictMode>
+      <UserProvider>
+        <RouterProvider router={router} />
+      </UserProvider>
+    </StrictMode>,
   );
   return { asked, router, person: userEvent.setup() };
 }

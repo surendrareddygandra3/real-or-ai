@@ -2,12 +2,18 @@ import type { RouteObject } from "react-router";
 import { Frame } from "./parts/Frame";
 import { MembersOnly, VisitorsOnly } from "./parts/Doors";
 import { Crash, NotFound } from "./screens/Lost";
-import { NotReady } from "./screens/NotReady";
+import { Account } from "./screens/Account";
+import { Check } from "./screens/Check";
+import { Example } from "./screens/Example";
+import { History } from "./screens/History";
+import { HowItWorks } from "./screens/HowItWorks";
 import { LogIn } from "./screens/LogIn";
+import { Privacy } from "./screens/Privacy";
+import { Questions } from "./screens/Questions";
 import { Recover } from "./screens/Recover";
+import { Result } from "./screens/Result";
 import { SignUp } from "./screens/SignUp";
 import { Welcome } from "./screens/Welcome";
-import { common } from "./texts/common";
 
 export const routes: RouteObject[] = [
   {
@@ -15,7 +21,10 @@ export const routes: RouteObject[] = [
     errorElement: <Crash />,
     children: [
       { path: "/", element: <Welcome /> },
-      { path: "/how-it-works", element: <NotReady title={common.howItWorks} /> },
+      { path: "/example/:name", element: <Example /> },
+      { path: "/how-it-works", element: <HowItWorks /> },
+      { path: "/questions", element: <Questions /> },
+      { path: "/privacy", element: <Privacy /> },
       {
         element: <VisitorsOnly />,
         children: [
@@ -27,9 +36,10 @@ export const routes: RouteObject[] = [
       {
         element: <MembersOnly />,
         children: [
-          { path: "/check", element: <NotReady title={common.check} /> },
-          { path: "/history", element: <NotReady title={common.history} /> },
-          { path: "/account", element: <NotReady title={common.account} /> },
+          { path: "/check", element: <Check /> },
+          { path: "/check/:id", element: <Result /> },
+          { path: "/history", element: <History /> },
+          { path: "/account", element: <Account /> },
         ],
       },
       { path: "*", element: <NotFound /> },

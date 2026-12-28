@@ -38,6 +38,12 @@ class HistoryRow(BaseModel):
     confidence: float | None
 
 
+class Feedback(BaseModel):
+    """What the user says about the main answer."""
+
+    feedback: Literal["right", "wrong"]
+
+
 class History(BaseModel):
     """One page of the history, with the newest checks first."""
 
@@ -113,6 +119,7 @@ def read_check(check: OwnCheck) -> PhotoCheck:
             answer=check.answer, confidence=check.confidence, reason=check.reason, tip=check.tip
         ),
         answers=[ModelAnswer(**answer) for answer in check.answers],
+        feedback=check.feedback,
     )
 
 
@@ -125,6 +132,14 @@ def read_photo_file(check: OwnCheck, request: Request) -> Response:
         raise HTTPException(404, NO_CHECK) from error
     # no-store: the browser must not keep it, so it cannot be seen after logging out
     return Response(content, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+@router.put("/{check_id}/feedback", status_code=204, summary="Say if the answer was right")
+def save_feedback(form: Feedback, check: OwnCheck, database: Database) -> None:
+    """Save what the user says about the answer. The answer itself stays the same."""
+    check.feedback = form.feedback
+    database.commit()
+    logger.info("A user says that the answer %s was %s", check.answer, form.feedback)
 
 
 @router.delete("/{check_id}", status_code=204, summary="Delete a check and its photo")

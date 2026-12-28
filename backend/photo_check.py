@@ -77,6 +77,9 @@ class PhotoCheck(BaseModel):
     checked_at: datetime
     main: MainResult
     answers: list[ModelAnswer]
+    feedback: Literal["right", "wrong"] | None = Field(
+        default=None, description="What the user says about the main answer"
+    )
 
 
 class NewCheck(PhotoCheck):

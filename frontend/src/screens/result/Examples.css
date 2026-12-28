@@ -1,0 +1,12 @@
+.examples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.examples .print { padding: 8px 8px 0; text-decoration: none; transition: transform .28s var(--swing); }
+.examples img { aspect-ratio: 1; object-fit: cover; }
+.examples .under { min-height: 40px; font-size: 15px; }
+.examples .print:nth-child(1) { transform: rotate(-1.6deg); }
+.examples .print:nth-child(3) { transform: rotate(1.4deg); }
+.examples .print:hover { transform: translateY(-6px); }
+@media (max-width: 860px) {
+  .examples { gap: 8px; }
+  .examples .print { padding: 6px 6px 0; }
+  .examples .under { font-size: 14px; min-height: 36px; }
+}
