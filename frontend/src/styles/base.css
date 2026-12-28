@@ -5,7 +5,7 @@
   color-scheme: light dark;
   scrollbar-gutter: stable; /* so that nothing moves sideways between short and long screens */
   /* The space beside the content. The same everywhere, so that all left edges are in one line */
-  --side: calc(max(0px, (100% - 1240px) / 2) + max(3vw, 18px));
+  --side: calc(max(0px, (100% - 1240px) / 2) + clamp(18px, 3vw, 42px));
   --ground: light-dark(#f2ebf4, #1d0d22);
   --table: light-dark(#e3d6e7, #3a2342);
   --ink: light-dark(#2b1231, #f8f0fa);
